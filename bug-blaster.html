@@ -103,6 +103,15 @@ body{
 .name{ display: flex; gap: 8px; font-size: 20px; margin: 4px 0; }
 .name span{ width: 30px; padding: 6px 0; border-bottom: 3px solid #555b88; }
 .name span.cur{ border-color: #ffe14a; color: #ffe14a; }
+.kb{ display: grid; grid-template-columns: repeat(7, 30px); gap: 4px; justify-content: center; margin: 2px 0; }
+.kb button{
+  font: inherit; font-size: 10px; height: 26px; padding: 0;
+  color: #fff; background: #1a1840; border: 2px solid #6f8bff;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.kb button:hover, .kb button:active{ background: #3a2a9a; color: #ffe14a; }
+.kb .del{ grid-column: span 2; color: #ff9ad0; border-color: #ff9ad0; }
+.hud span{ white-space: nowrap; }
 .err{ color: #ff5a5a; min-height: 1.5em; }
 
 .pbtn{ font: inherit; font-size: 10px; color: #000; background: #ffe14a; border: 3px solid #fff; padding: 8px 12px; cursor: pointer; box-shadow: 3px 3px 0 #000; }
@@ -798,7 +807,7 @@ body{
       '<p class="blink">PRESS A TO PLAY AGAIN</p><a class="plink" href="fun.html">BACK TO FUN ROOM</a>');
   }
 
-  var nameBuf = [], nameAt = 0, nameErr = "", lockUntil = 0;
+  var nameStr = "", nameAt = 0, nameFresh = true, nameErr = "", lockUntil = 0;
   function locked() { return t < lockUntil; }
   var ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   function rot13(s) { return s.replace(/[A-Z]/g, function (ch) { return String.fromCharCode((ch.charCodeAt(0) - 52) % 26 + 65); }); }
@@ -812,44 +821,58 @@ body{
   }
   function startName() {
     state = "name"; lockUntil = t + 0.9;
-    var last = (store("adPopLastName") || "").replace(/[^A-Z]/g, "").slice(0, 4);
-    nameBuf = last ? last.split("") : ["A"];
-    nameAt = nameBuf.length - 1;
+    nameStr = (store("adPopLastName") || "").replace(/[^A-Z]/g, "").slice(0, 4);
+    nameAt = nameStr.length ? nameStr.length - 1 : 0;
+    nameFresh = true;                 /* the first letter typed starts a new name */
     nameErr = "";
     renderName();
   }
   function renderName() {
-    var slots = "";
-    for (var i = 0; i < 4; i++) slots += '<span' + (i === nameAt ? ' class="cur"' : '') + '>' + (nameBuf[i] || "&nbsp;") + '</span>';
-    showPanel('<h2>NEW RECORD!</h2><p>SCORE ' + pad6(score) + '</p><p>ENTER YOUR NAME</p>' +
+    var slots = "", keys = "";
+    for (var i = 0; i < 4; i++) slots += '<span' + (i === nameAt ? ' class="cur"' : '') + '>' + (nameStr[i] || "&nbsp;") + '</span>';
+    for (var j = 0; j < 26; j++) keys += '<button type="button" data-key="' + ALPHA[j] + '">' + ALPHA[j] + '</button>';
+    keys += '<button type="button" data-key="DEL" class="del">DEL</button>';
+    showPanel('<h2>NEW RECORD!</h2><p>SCORE ' + pad6(score) + '</p><p>TAP YOUR NAME (4 LETTERS)</p>' +
       '<div class="name">' + slots + '</div><p class="err">' + nameErr + '</p>' +
-      '<p class="dim">&#9650;&#9660; LETTER &nbsp; &#9664;&#9654; MOVE<br>A: OK &nbsp; B: ERASE</p>' +
+      '<div class="kb">' + keys + '</div>' +
+      '<p class="dim">&#9650;&#9660; LETTER &#9654; NEXT &#9664; ERASE</p>' +
       '<button class="pbtn" type="button" data-act="ok">OK</button>');
+  }
+  function typeLetter(k) {
+    if (nameFresh) { nameStr = ""; nameFresh = false; }
+    nameStr = nameStr.length < 4 ? nameStr + k : nameStr.slice(0, 3) + k;
+    nameAt = Math.min(nameStr.length, 3);
+    SFX.tick();
   }
   function nameKey(k) {
     nameErr = "";
-    if (k === "up" || k === "down") {
-      var i = ALPHA.indexOf(nameBuf[nameAt] || "A");
-      nameBuf[nameAt] = ALPHA[(i + (k === "up" ? 1 : 25)) % 26]; SFX.tick();
+    if (/^[A-Z]$/.test(k)) {
+      typeLetter(k);
+    } else if (k === "del" || k === "b" || k === "left") {
+      nameFresh = false;
+      nameStr = nameStr.slice(0, -1);
+      nameAt = Math.min(nameStr.length, 3);
+      SFX.tick();
+    } else if (k === "up" || k === "down") {      /* the arcade way: roll the letter */
+      nameFresh = false;
+      if (nameAt >= nameStr.length) { if (nameStr.length < 4) nameStr += "A"; nameAt = nameStr.length - 1; }
+      var i = ALPHA.indexOf(nameStr[nameAt]);
+      i = (i + (k === "up" ? 1 : 25)) % 26;
+      nameStr = nameStr.slice(0, nameAt) + ALPHA[i] + nameStr.slice(nameAt + 1);
+      SFX.tick();
     } else if (k === "right") {
-      if (nameAt < 3) { nameAt++; if (!nameBuf[nameAt]) nameBuf[nameAt] = "A"; SFX.tick(); }
-    } else if (k === "left") {
-      if (nameAt > 0) { nameAt--; SFX.tick(); }
-    } else if (k === "b") {
-      if (nameBuf.length > 1) { nameBuf.splice(nameAt, 1); if (nameAt >= nameBuf.length) nameAt = nameBuf.length - 1; }
-      else nameBuf = ["A"];
+      nameFresh = false;
+      if (nameStr.length < 4 && nameAt < nameStr.length) nameAt = nameStr.length;
       SFX.tick();
     } else if (k === "a") {
       finishName(); return;
-    } else if (/^[A-Z]$/.test(k)) {
-      nameBuf[nameAt] = k; if (nameAt < 3) nameAt++; SFX.tick();
     }
     renderName();
   }
   function finishName() {
-    var name = nameBuf.join("").replace(/[^A-Z]/g, "").slice(0, 4);
+    var name = nameStr.replace(/[^A-Z]/g, "").slice(0, 4);
     if (!name) { nameErr = "TYPE A NAME"; renderName(); return; }
-    if (isBad(name)) { nameErr = "OOPS! TRY AGAIN!"; nameBuf = ["A"]; nameAt = 0; beep(110, 70, 0.25); renderName(); return; }
+    if (isBad(name)) { nameErr = "OOPS! TRY AGAIN!"; nameStr = ""; nameAt = 0; nameFresh = false; beep(110, 70, 0.25); renderName(); return; }
     store("adPopLastName", name);
     var b = board(), idx = 0;
     while (idx < b.length && b[idx].score >= score) idx++;
@@ -864,6 +887,8 @@ body{
     if (e.target.closest && e.target.closest("a")) return;
     wake();
     if (locked()) return;
+    var key = e.target.closest && e.target.closest("[data-key]");
+    if (key && state === "name") { var kk = key.getAttribute("data-key"); nameKey(kk === "DEL" ? "del" : kk); return; }
     var act = e.target.closest && e.target.closest("[data-act]");
     if (act) { if (act.getAttribute("data-act") === "ok") nameKey("a"); return; }
     if (state === "title" || state === "board") newGame();
