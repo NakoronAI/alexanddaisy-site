@@ -17,6 +17,8 @@
    FUN ROOM — the one room in the house that went full Famicom.
    A pixel title screen: pick a game from the menu, while Daisy and
    Lumo play on the brick floor at the bottom (tag, bumps, naps...).
+   The sign is the wooden one from the front of the house, with Alex
+   and Giga on the left and Daisy with the glowing egg on the right.
 
    To add a game later: edit the GAMES list in the script below
    (give it an href and it stops saying SOON).
@@ -77,24 +79,129 @@ body{
 }
 .hud .hi{ color: #ff5ad1; }
 
+/* ---------- the sign, with Alex and Daisy on either side ----------
+   Phones and tablets: FUN / ROOM on two lines, the two of them standing
+   on the menu box. PC: one line, and they stand on blocks of their own. */
+.marquee{
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+}
+.dots{                        /* a picture made of dots; --dot is the size of one dot, --f the frame showing */
+  display: block;
+  width: calc(var(--w) * var(--dot));
+  height: calc(var(--h) * var(--dot));
+  background-size: calc(var(--sw) * var(--dot)) 100%;
+  background-position: calc(var(--f, 0) * (var(--w) + 1) * var(--dot) * -1) 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.cast{
+  --dot: 2px;
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.cast .block{ display: none; }
+.cast .say{ bottom: calc(100% - 4 * var(--dot)); z-index: 3; }
+.cast .say.r{ left: 58%; }
+.cast .say.l{ right: 62%; }
+.cast.hop .who{ animation: cast-hop 0.42s steps(6, end); }
+@keyframes cast-hop{
+  0%, 100%{ transform: translateY(0); }
+  50%{ transform: translateY(calc(var(--dot) * -6)); }
+}
+
+.sign{                        /* the planks are drawn by the script, one dot at a time */
+  --dot: 2px;
+  position: relative;
+  margin: 12px 6px 14px;
+  padding: 16px 4px 4px;
+  background-color: #674225;
+  background-size: calc(96 * var(--dot)) calc(30 * var(--dot));
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 var(--dot) #8f6038, 0 0 0 var(--dot) #3a2213,
+    0 calc(var(--dot) * -2) 0 #1a0f07, 0 calc(var(--dot) * 3) 0 #1a0f07,
+    calc(var(--dot) * -2) 0 0 #1a0f07, calc(var(--dot) * 2) 0 0 #1a0f07;
+}
+.sign::before, .sign::after{  /* phones: two short posts. Anything wider: two chains, see below */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: -24px;
+  width: 12px;
+  height: 18px;
+  background: linear-gradient(90deg, #7a5030 0 4px, #5d3a22 4px 8px, #3a2213 8px);
+}
+.sign::before{ left: 20%; }
+.sign::after{ right: 20%; }
+.vine, .fossil{ position: absolute; pointer-events: none; }
+.vine.tl{ left: -10px; top: -10px; }
+.vine.br{ right: -10px; bottom: -12px; }
+.fossil{ bottom: 11px; }
+.fossil.l{ left: 6px; }
+.fossil.r{ right: 6px; }
+
 .ptitle{
   margin: 0;
-  font-size: clamp(28px, 8.6vw, 60px);
+  font-size: min(60px, calc((100vw - 216px) / 4.2));
   font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.12;
   letter-spacing: 0.06em;
-  text-shadow: 4px 4px 0 #000, 6px 6px 0 #2a1e7a;
+  text-shadow: 4px 4px 0 #1a0f07, 6px 6px 0 #1a0f07;
 }
+.ptitle .word{ display: block; }
 .psub{
-  margin: 12px 0 0;
+  margin: 10px 0 12px;
   font-size: clamp(9px, 2.4vw, 12px);
-  letter-spacing: 0.2em;
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+}
+.psub span{ display: block; }
+
+@media (min-width: 600px){
+  .cast, .sign{ --dot: 3px; }
+  .ptitle{ font-size: 60px; }
+  .sign{ margin: 12px 14px 18px; padding: 22px 4px 12px; }
+  .sign::before, .sign::after{ display: none; }
+  body{                       /* the chains are part of the page background: no extra layer for tablets */
+    --chain: repeating-linear-gradient(0deg, #8d93ad 0 8px, #3c4160 8px 12px, #6b7192 12px 20px, #3c4160 20px 24px);
+    --chain-x: calc((min(720px, 100vw) - 292px) / 2 - 20px);
+    background-image: var(--chain), var(--chain);
+    background-repeat: no-repeat;
+    background-size: 12px var(--chain-h, 0px);
+    background-position: calc(50% - var(--chain-x)) 0, calc(50% + var(--chain-x)) 0;
+  }
+  .vine.tl{ left: -20px; top: -12px; }
+  .vine.br{ right: -20px; bottom: -16px; }
+  .fossil{ bottom: 12px; }
+  .fossil.l{ left: 28px; }
+  .fossil.r{ right: 28px; }
+}
+@media (min-width: 1010px){
+  .marquee{ display: block; position: relative; }
+  .cast, .sign{ --dot: 4px; }
+  .cast{ position: absolute; bottom: -126px; }
+  .cast-alex{ right: calc(50% + 330px); }
+  .cast-daisy{ left: calc(50% + 330px); }
+  .cast .block{ display: block; margin: -4px auto 0; }
+  .sign{ width: 584px; margin: 10px auto 0; padding: 20px 0 24px; }
+  body{ --chain-x: 166px; }
+  .vine.tl{ left: -32px; top: -14px; }
+  .vine.br{ right: -32px; bottom: -20px; }
+  .fossil{ bottom: 8px; }
+  .fossil.l{ left: 60px; }
+  .fossil.r{ right: 60px; }
+  .ptitle{ line-height: 1.15; }
+  .ptitle .word, .psub span{ display: inline; }
+  .psub{ margin: 12px 0 0; line-height: normal; letter-spacing: 0.2em; }
 }
 
 /* ---------- the menu box ---------- */
 .menu{
   list-style: none;
-  margin: 24px auto 0;
+  margin: 8px auto 0;         /* so their feet touch the box; see the PC size below */
   max-width: 620px;
   padding: 6px 14px;
   background: #000;
@@ -104,6 +211,7 @@ body{
   text-align: left;
 }
 .menu li + li{ border-top: 2px dashed #2a2a5a; }
+@media (min-width: 1010px){ .menu{ margin-top: 30px; } }
 
 .row{
   display: grid;
@@ -219,7 +327,7 @@ body{
 }
 
 @media (prefers-reduced-motion: reduce){
-  .blink, .row.sel .cur{ animation: none; }
+  .blink, .row.sel .cur, .cast.hop .who{ animation: none; }
   .bubble{ animation-duration: 1.1s; }
 }
 </style>
@@ -232,8 +340,14 @@ body{
 
 <main class="wrap">
   <div class="hud" aria-hidden="true"><span>1UP 000000</span><span class="hi">HI 012000</span></div>
-  <h1 class="ptitle" aria-label="Fun Room"></h1>
-  <p class="psub">ALEX &amp; DAISY PRESENTS</p>
+  <div class="marquee">
+    <div class="cast cast-alex" aria-hidden="true"></div>
+    <div class="sign">
+      <h1 class="ptitle" aria-label="Fun Room"></h1>
+      <p class="psub"><span>ALEX &amp; DAISY</span> <span>PRESENTS</span></p>
+    </div>
+    <div class="cast cast-daisy" aria-hidden="true"></div>
+  </div>
   <ul class="menu" id="menu"></ul>
   <p class="press blink">TAP A GAME TO PLAY</p>
   <p class="foot">&copy; 2026 ALEX &amp; DAISY</p>
@@ -313,14 +427,174 @@ body{
   /* ---------- title ---------- */
   var TITLE_COLORS = ["#ff4d4d","#ff9a1f","#ffe14a",null,"#3bdc5a","#3fc8ff","#6f8bff","#ff5ad1"];
   var title = document.querySelector(".ptitle");
+  var word = null;            /* each word is its own box, so the two can stack on small screens */
   "FUN ROOM".split("").forEach(function (ch, i) {
-    if (ch === " ") { title.appendChild(document.createTextNode(" ")); return; }
+    if (ch === " ") { title.appendChild(document.createTextNode(" ")); word = null; return; }
+    if (!word) { word = document.createElement("span"); word.className = "word"; title.appendChild(word); }
     var s = document.createElement("span");
     s.setAttribute("aria-hidden", "true");
     s.style.color = TITLE_COLORS[i];
     s.textContent = ch;
-    title.appendChild(s);
+    word.appendChild(s);
   });
+
+  /* ============================================================
+     Beside the sign: Alex with Giga in the crate, Daisy with the egg.
+     One letter = one dot. "faces" are small patches: [row, column, dots].
+     Alex and Daisy are both 64 dots tall (Daisy counted to her ear tips).
+     ============================================================ */
+  var ALEX_ART = {
+    rows: [".........KKKKKKKK.....................", ".......KKHHHHHHHHKK...................", ".....KKHHHHHHHHHHHHKK.................", "....KHHHHHHHHHHHHHHHHK................", "...KHHHHhhHHhhhhHHHHHHK...............", "..KHHHhhhHHhhhHHhhhHHHHK..............", ".KHHHhhHHHhhHHHHHhhHHHHHK.............", ".KHHhhHHHHHHHHHHHHHhHHHHK.............", "KHHHHHHdHHHHHHHHHHHHHHHHHK............", "KHHHHHdHHHHdHHHHHdHHHHdHHK............", "KHHHHHdHHHHdHHHHHdHHHHdHHK............", "KHHHHdHHHHdHHHHHdHHHHHdHHK............", "KHHHHdHHHHdHHHHHdHHHHdHHHK............", "KHHHHdHHHdHHHHHdHHHHdHHHHK............", "KHHHHdssbbbbbSSSSSbbbbsHHK............", "KHHHHdsSSSSSSSSSSSSSSSsHHK............", "KdHHHdsSSEEESSSSSSSEESsHK.............", ".KdHHssSEWWEESSSSSEWEESsK.............", ".KdHHSsSEWEEESSSSSEWEESsK.............", "..KdHSsSwEIIESSSSSwEIESsK.............", "..KdHssSSEIESSSSsSSEISSK..............", "...KdHsSSSSSSSSSNNSSSSSK.K..K.........", "...KddHsSccSSSSSSSSSScSKK2KK2K........", "....KddHsSSSSSSSSmSSSSKK222222KKKK....", ".....KKdssSSSSmmmSSSSKK22111111222K...", ".....KVVVVssSSSSSSssKK2211444111112KK.", "....KVuVuVuVuVuVuVvK..K21144541111111K", "....KVuVuVuVuVuVuVvK.K221144541111121K", "....KVvvvvvvvvvvvvvvK.K21114411111111K", "...KuVVVVVVVVVVVVvvvvK221111111111111K", "..KuVVVvVVvVvVvVVvvvvvK2111686868686K.", "..KuVVVvVVVVVVVVVvvvvx2211187777778K..", ".KuVVVVvVVvVvVvVVVxxyyy2111877778KK...", ".KuVVVVvVVVVVYxxyyyyyy22113636363KK...", ".KuVVVVvVVYxyyyYyyyyyyy2113333333xXK..", ".KuVVVVvXXXYYyyyyyyyyyyy11333xYXXXXK..", ".KuVVVVvxxxXXXYyyyYyyyyY11XXXXXCCCCK..", ".KuVVVVvxxxxxxXXXYyYxXXXXXCCCCCCXCCK..", ".KuVVVvvKKKxxxxxXXXXXCCCCCXCCCCxxxCK..", ".KvuvuvvxxxKKKxxXCCCCCCCCCxxxxxCCCCK..", "..KSSSSSsKKKxxKKXCCCXxxxxxCCCCCCXCCK..", "..KsSSSSSSSKxxxxXxxxxCCCCCCCCCCCCCCK..", "...KSSSsSSSSxxxxXCCCCCCCCXCCCCCKKKK...", "....KSSSssssjjxxXCXCCCCCCCKKKKK.......", "...KKKsSSSKKjjjjXCCCCKKKKK............", "..KiiiiiJJjjjjjjjjKKK.................", "..KiJJJiJJjjjjjjjjK...................", "..KiJJJjJJjjjjjjJjK...................", "..KiJJJjJJjjjjjjJjK...................", "..KJjjjjJJjjjjjjjjK...................", "..KJjjjjJJjjjjjjjjK...................", "..KJJJJJJJjjjjjjjjK...................", "..KJJJJJJJjjjjjjjK....................", "..KJJJJJJJjjjjjjjK....................", "..KJJJJJJJjJjJjJjK....................", "..KjJjJjJjjjvvvvjjK...................", "...KqqqqqKKtttttKK....................", "...KTTTTTKKKKKtttKK...................", "...KTtTtTTTKKKtttttK..................", "...KTTtTTTTTTKttttttK.................", "...KTTTTnnTTTTKKKKKKK.................", "...KTTTTTTTTTTKKKKKK..................", "..KtttttttttttK.......................", "...KKKKKKKKKKK........................"],
+    pal: {"K": "#120b1c", "H": "#46302f", "h": "#8d6a5e", "d": "#2a1a1c", "S": "#f7c997", "s": "#dc9260", "c": "#f0a07c", "E": "#1b1016", "I": "#7a451f", "W": "#ffffff", "w": "#f3e6dd", "b": "#2a1a1c", "m": "#a8503c", "V": "#cfc5ea", "v": "#9f90cb", "u": "#f1edfb", "J": "#5d90bd", "j": "#3d6891", "i": "#93bfdf", "T": "#8a4430", "t": "#54271f", "n": "#c07a58", "q": "#b9addb", "C": "#85522f", "x": "#5f371f", "X": "#bd8450", "Y": "#f0cb7c", "y": "#b98a3e", "1": "#73a336", "2": "#42651f", "3": "#bcd374", "4": "#ffe14a", "5": "#1b1016", "6": "#ffffff", "7": "#ff7a3a", "8": "#7a2018", "N": "#cf8450"},
+    faces: {"blink": [[16, 9, "SSSSSSSSSSSS"], [17, 8, "SSSSSSSSSSSSSS"], [18, 9, "SSSESSSSSESS"], [19, 8, "SEEESSSSSSSEES"], [20, 9, "SSSSSSSsSSSS"]], "happy": [[16, 9, "SSSSSSSSSSSS"], [17, 8, "SSSSSSSSSSSSSS"], [18, 8, "SEEESSSSSSSEES"], [19, 8, "ESSSESSSSSESS"], [20, 9, "SSSSSSSsSSSS"], [23, 13, "m"]], "shut": [[30, 27, "111111111"], [31, 27, "6868686868K"], [32, 27, "133333333K"], [33, 26, "133333333K"], [34, 26, "13333Yx"]]} };
+  var DAISY_ART = {
+    rows: ["..................................KKK.", "........KKKK..................KKKKaaaK", ".......KaaaaKKK.............KKaaaaAAaK", ".......KaAAAaaaKKKKKKKKKKKKKaaAAeeAAaK", "........KaAeeeAAaaAAAAAAAAaaAAeeeeAaK.", "........KaAeeeeAAAAAAAcAAAAAAeeeeeAaK.", ".........KaAeeeAAAAAAcccAAAAAeeeeAaK..", ".........KaAeeeAAAAARccccAAAAAeeeAaK..", ".........KaAAeeAAAARccccccAAAAAeeAaK..", "..........KaAeAAAAARcccccccAAAAeAaK...", "..........KAAAAAAARcccccccccAAAAAAK...", "..........KAAAAAARcccccccccccRAAAAK...", ".........KAAAAAARcccccccccccccRAAAAK..", ".........KAAAAARcccccccccccccccRAAAK..", ".........KAAAARcccccccccccccccccRAAK..", ".........KAAARnnnccccccccnnnnccccccK..", ".........KAARnnnnnccccccnnnnnncccccK..", ".........KARcnWWbncccccnnWWbbncccccK..", ".........KcccnWbbncccccnbWWbbncccczK..", ".........KcccnbblncccccnbbbblncccczK..", ".........KcccnbllncccccnbblWlncccczK..", ".........KccccnlncccccccnlllnccccczK..", "..........KcccccccrrrcccccccccccczK...", "..........KqqccccccrcccccccqqqqcczK...", "..........KqccccccccccccccccqqqzzK....", "...........KKccccrcccrcccccccczzK.....", ".............KccccrrrcccccccczzK......", "..............KccccccccccccczzK.......", "............KKKKKccccccccczzwwwK......", "...........KwwwwwwwcccczzzwwwwwK......", "......KKKKKKwwwwwwwwwwwGGGGwwwwwK.....", ".....KOOOOOKwvvvvvvvvGgGGGGgGvvwK.....", "....KOPPPOOOKGGGgGwDGGgGGGGgGGKK......", "...KOPQQPOOOOgggggwDggggggggggK.......", "..KOPQQPOOOOOoGGgGwDGGgGGGGgGGDK......", "..KOPQPOOOOOOoGGgGwDGGgGGGGgGGDK......", ".KOOPPOOOOOOOooGgGwDGGgGGGGgGGKKKK....", ".KOOPOOOOOOOOtcgggwDggggggggggKwwwK...", "KOOOOOOOOOOOcccccGwDwGgGyycccccwwwwK..", "KOOOOOOOOOOcccccccccycccccccccwvvwwK..", "KOOOOOOOOOtccccccccycccccccccyvwwwwK..", "KOOOOOOOOOccycccccccycccccczyKwwwwK...", "KOOOOOOOOtcccccccccycccczzyygGKwwwK...", "KOOOOOOOOccyccccccczyzzzyyDGGDKKvwK...", "KOOOOOOOOOtccccccczyyyywvgDGGDGKvwK...", ".KOOOOOOOOOccyccczywwwwwvggggggKwvwK..", ".KOOOOOOOOOotczzywwwwwwwvgGDGgDGKvwK..", "..KKoooooooooNNNNNNNNNNNvgGDGGgDKwvwK.", "....KKoooooNNwwwwwwwwwwwvGgDGGgGDKwK..", ".....KwwwwwwwwwwwwwwwwwwvggggggggKK...", ".....KwwwwwwwwwwwwwwwwwwvGgDGGGgGDK...", "......KwvwvwvwvwvwvwvwvwvGgDGGGgGDK...", "......KDwDwDwDwDwDwDwDwDvGgGDGGgGGDK..", ".......KGGGGGGGGGGGGGGGGGGgGDGGGgGDK..", ".......KwwwwwwwwwwwwwwwwwwwwwwwwwwwK..", ".......KwvwwvwwvwwvwwvwwvwwvwwvwwvwK..", "........KKKKKzzzzzzKyccccczKKKKKKKK...", "...........KKzzzzzzKyccccczNK.........", "..........KzzzzzzzzzcccccczNK.........", ".........KzyzzyzzzccccccccczK.........", ".........KtytztycccccccccczK..........", "..........KKKKKcyccycccccczK..........", "..............KtytctycccczzK..........", "...............KKKKKKKKKKKK..........."],
+    pal: {"K": "#120b1c", "c": "#fffaf2", "z": "#d9cedb", "y": "#9b8bad", "A": "#a44c27", "a": "#6b2c17", "R": "#c86f40", "e": "#f0a3ad", "n": "#141c48", "b": "#2b6fd0", "l": "#6ccbf5", "W": "#ffffff", "r": "#dd5348", "q": "#f8bdbd", "G": "#93a93a", "g": "#cbd987", "D": "#61742a", "w": "#ffffff", "v": "#cfc6de", "N": "#2b3450", "O": "#ff9a1f", "o": "#d8620a", "Q": "#fff1b0", "P": "#ffc25a", "t": "#f0746c"},
+    faces: {"blink": [[15, 14, "ccccccccccccccc"], [16, 13, "ccccccccccccccccc"], [17, 13, "ccccccccccccccccc"], [18, 14, "cccncccccnccccc"], [19, 13, "cnnncccccccnnnnnc"], [20, 13, "ccccccccccccccccc"], [21, 14, "ccccccccccccccc"]], "happy": [[15, 14, "ccccccccccccccc"], [16, 13, "ccccccccccccccccc"], [17, 13, "cnnnccccccccnnncc"], [18, 14, "cccnccccccncccnc"], [19, 13, "ccccccccccnccccc"], [20, 13, "ccccccccccccccccc"], [21, 14, "ccccccccccccccc"]]} };
+  var BLOCK = { rows: [
+      "gGgggGgggggGggggGgggggGgggGgggggGgggg",
+      "ggggggggggggggggggggggggggggggggggggg",
+      "dddgddddgdddddgdddgddddgddddgdddddgdd",
+      "bbbbbbbbmbbbbbbbbmbbbbbbbbmbbbbbbbbmb",
+      "bbbbbbbbmbbbbbbbbmbbbbbbbbmbbbbbbbbmb",
+      "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+      "bbbmbbbbbbbbmbbbbbbbbmbbbbbbbbmbbbbbb",
+      "bbbmbbbbbbbbmbbbbbbbbmbbbbbbbbmbbbbbb"],
+    pal: { g: "#3bdc5a", G: "#8cf59a", d: "#1f9a3a", b: "#b5651d", m: "#8a4a12" } };
+  var VINE = { rows: [
+      "........gg......gg..",
+      "...gg..gGGd.dg.gGGg.",
+      "..gGGgd.ggd.dGg.ggd.",
+      "...ggd.d..dd.gd..d..",
+      ".gg..ddgg.ddddddd.gg",
+      "gGGgd.gGGg.gg...dgGg",
+      ".ggd...ggd.gGg....g.",
+      "..d.gg......g.......",
+      ".dd.gGg.............",
+      "gg..dgg.............",
+      "gGgd................",
+      ".ggd................",
+      "...gg...............",
+      "..gGg..............."],
+    pal: { g: "#3aa648", G: "#7ddc6a", d: "#1d6b35" } };
+  var FOSSIL = { rows: [
+      "....kkkkk...",
+      "..kksssbbkk.",
+      ".kssbkkkbsk.",
+      ".ksbksssksbk",
+      "kssksbbskssk",
+      "ksbksbksksbk",
+      "kssksskkbssk",
+      "ksbkssssssbk",
+      ".kssbbbbbsk.",
+      ".kkssssssk..",
+      "...kkkkkk..."],
+    pal: { k: "#3a2412", s: "#d8c19a", b: "#a5875a" } };
+  var EGG_GLOW = [null, { O: "#ffa830", P: "#ffd074", Q: "#fff6cc", o: "#e26c14" }, { O: "#ffb747", P: "#ffe08e", Q: "#fffce6", o: "#ee8022" }];
+
+  /* Pictures are drawn once and used as backgrounds (frames side by side), so no canvas stays on the page. */
+  function pic(cv, cls, w) {
+    var el = document.createElement("i");
+    el.className = "dots " + cls;
+    el.style.backgroundImage = "url(" + cv.toDataURL() + ")";
+    el.style.setProperty("--w", w || cv.width);
+    el.style.setProperty("--sw", cv.width);
+    el.style.setProperty("--h", cv.height);
+    return el;
+  }
+  function dots(art, cls) { return pic(paint(art.rows, art.pal, 1), cls); }
+  function flip(art) { return { rows: art.rows.slice().reverse().map(mirror), pal: art.pal }; }
+  function mirror(row) { return row.split("").reverse().join(""); }
+  function patched(rows, lists) {
+    var out = rows.slice();
+    lists.forEach(function (list) {
+      (list || []).forEach(function (p) { out[p[0]] = out[p[0]].slice(0, p[1]) + p[2] + out[p[0]].slice(p[1] + p[2].length); });
+    });
+    return out;
+  }
+  function planks() {
+    var W = 96, H = 30, cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = W; cv.height = H;
+    function r(c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h || 1); }
+    [["#6b4527", "#7f5532", "#553419", 61], ["#5f3b20", "#734a2b", "#4b2d16", 22], ["#674225", "#7b5230", "#513118", 84]].forEach(function (p, k) {
+      var y = k * 10;
+      r(p[0], 0, y, W, 10); r(p[1], 0, y, W, 1); r("#2c190c", 0, y + 9, W, 1);
+      [[3, 3, 13], [24, 2, 9], [40, 4, 16], [70, 3, 12], [11, 6, 18], [47, 7, 11], [66, 6, 20], [89, 5, 6], [33, 6, 5]].forEach(function (q) {
+        r(p[2], (q[0] + k * 17) % W, y + q[1], Math.min(q[2], W - (q[0] + k * 17) % W));
+      });
+      [[18, 4, 5], [58, 3, 7], [80, 7, 4]].forEach(function (q) { r(p[1], (q[0] + k * 29) % W, y + q[1], Math.min(q[2], W - (q[0] + k * 29) % W)); });
+      r("#2c190c", p[3], y, 1, 10);
+      r("#c79a5e", (p[3] + 3) % W, y + 2); r("#c79a5e", (p[3] + 3) % W, y + 6); r("#c79a5e", p[3] - 3, y + 2); r("#c79a5e", p[3] - 3, y + 6);
+    });
+    return cv.toDataURL();
+  }
+
+  function makeStar(name, art) {
+    var box = document.querySelector(".cast-" + name), w = art.rows[0].length;
+    var kinds = art.faces.shut ? 2 : 3;        /* Alex: Giga's mouth open / shut. Daisy: three steps of egg glow */
+    var sheet = document.createElement("canvas"), g = sheet.getContext("2d");
+    sheet.width = (w + 1) * 3 * kinds;
+    sheet.height = art.rows.length;
+    ["", "blink", "happy"].forEach(function (face, i) {
+      for (var k = 0; k < kinds; k++) {
+        var pal = {}, c, glow = art.faces.shut ? null : EGG_GLOW[k];
+        for (c in art.pal) pal[c] = (glow && glow[c]) || art.pal[c];
+        g.drawImage(paint(patched(art.rows, [art.faces[face], k && art.faces.shut]), pal, 1), (i * kinds + k) * (w + 1), 0);
+      }
+    });
+    var who = pic(sheet, "who", w);
+    box.appendChild(who);
+    box.appendChild(dots(BLOCK, "block"));
+
+    var me = { frame: -1, blinkIn: 1.5 + Math.random() * 3, blink: 0, happy: 0, snapIn: 2.5, snap: 0, glow: 0 };
+    me.draw = function () {
+      var face = me.happy > 0 ? 2 : me.blink > 0 ? 1 : 0;
+      var k = art.faces.shut ? (me.snap > 0 && Math.floor(me.snap / 0.16) % 2 === 0 ? 1 : 0) : me.glow;
+      if (face * kinds + k !== me.frame) { me.frame = face * kinds + k; who.style.setProperty("--f", me.frame); }
+    };
+    box.addEventListener("pointerdown", function () {
+      var left = name === "daisy", say = left ? LOVE.map(mirror) : NOTE;
+      me.happy = 1; me.snap = 0.64; me.draw();
+      box.classList.remove("hop"); void box.offsetWidth; box.classList.add("hop");
+      var el = dots({ rows: say, pal: BUBBLE_PAL }, "bubble say " + (left ? "l" : "r"));
+      box.appendChild(el);
+      el.addEventListener("animationend", function () { el.remove(); });
+    });
+    box.addEventListener("animationend", function (e) { if (e.animationName === "cast-hop") box.classList.remove("hop"); });
+    me.draw();
+    return me;
+  }
+
+  var sign = document.querySelector(".sign");
+  sign.style.backgroundImage = "url(" + planks() + ")";
+  sign.appendChild(dots(VINE, "vine tl"));
+  sign.appendChild(dots(flip(VINE), "vine br"));
+  sign.appendChild(dots(FOSSIL, "fossil l"));
+  sign.appendChild(dots(FOSSIL, "fossil r"));
+  /* the chains hang from the top of the page down to the sign, wherever it sits */
+  function hang() {
+    document.body.style.setProperty("--chain-h", Math.max(0, Math.round(sign.getBoundingClientRect().top + window.pageYOffset) - 6) + "px");
+  }
+  hang();
+  window.addEventListener("resize", hang);
+  window.addEventListener("load", hang);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hang);
+  var signStars = [makeStar("alex", ALEX_ART), makeStar("daisy", DAISY_ART)], signClock = 0;
+  setInterval(function () {
+    if (document.hidden) return;
+    var dt = 0.08;
+    signClock += dt;
+    signStars.forEach(function (s) {
+      if (s.happy > 0) s.happy -= dt;
+      if (s.snap > 0) s.snap -= dt;
+      if (!REDUCED) {
+        if (s.blink > 0) s.blink -= dt;
+        s.blinkIn -= dt; if (s.blinkIn <= 0) { s.blink = 0.15; s.blinkIn = 2 + Math.random() * 3.5; }
+        s.snapIn -= dt; if (s.snapIn <= 0) { s.snap = 0.64; s.snapIn = 4 + Math.random() * 4; }
+        s.glow = [0, 1, 2, 1][Math.floor(signClock / 0.45) % 4];
+      }
+      s.draw();
+    });
+  }, 80);
 
   /* ---------- menu ---------- */
   var menu = document.getElementById("menu");
