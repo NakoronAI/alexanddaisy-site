@@ -99,10 +99,12 @@ body{
 .cast{
   --dot: 2px;
   position: relative;
+  width: calc(38 * var(--dot)); /* the same room for both, so the sign stays in the middle */
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
+.cast .who{ margin: 0 auto; }
 .cast .block{ display: none; }
 .cast .say{ bottom: calc(100% - 4 * var(--dot)); z-index: 3; }
 .cast .say.r{ left: 58%; }
@@ -441,7 +443,8 @@ body{
   /* ============================================================
      Beside the sign: Alex with Giga in the crate, Daisy with the egg.
      One letter = one dot. "faces" are small patches: [row, column, dots].
-     Alex and Daisy are both 64 dots tall (Daisy counted to her ear tips).
+     Both are drawn 64 dots tall, but Daisy is the smaller one of the two,
+     as in the picture of the house: her dots are DAISY_SIZE of his.
      ============================================================ */
   var ALEX_ART = {
     rows: [".........KKKKKKKK.....................", ".......KKHHHHHHHHKK...................", ".....KKHHHHHHHHHHHHKK.................", "....KHHHHHHHHHHHHHHHHK................", "...KHHHHhhHHhhhhHHHHHHK...............", "..KHHHhhhHHhhhHHhhhHHHHK..............", ".KHHHhhHHHhhHHHHHhhHHHHHK.............", ".KHHhhHHHHHHHHHHHHHhHHHHK.............", "KHHHHHHdHHHHHHHHHHHHHHHHHK............", "KHHHHHdHHHHdHHHHHdHHHHdHHK............", "KHHHHHdHHHHdHHHHHdHHHHdHHK............", "KHHHHdHHHHdHHHHHdHHHHHdHHK............", "KHHHHdHHHHdHHHHHdHHHHdHHHK............", "KHHHHdHHHdHHHHHdHHHHdHHHHK............", "KHHHHdssbbbbbSSSSSbbbbsHHK............", "KHHHHdsSSSSSSSSSSSSSSSsHHK............", "KdHHHdsSSEEESSSSSSSEESsHK.............", ".KdHHssSEWWEESSSSSEWEESsK.............", ".KdHHSsSEWEEESSSSSEWEESsK.............", "..KdHSsSwEIIESSSSSwEIESsK.............", "..KdHssSSEIESSSSsSSEISSK..............", "...KdHsSSSSSSSSSNNSSSSSK.K..K.........", "...KddHsSccSSSSSSSSSScSKK2KK2K........", "....KddHsSSSSSSSSmSSSSKK222222KKKK....", ".....KKdssSSSSmmmSSSSKK22111111222K...", ".....KVVVVssSSSSSSssKK2211444111112KK.", "....KVuVuVuVuVuVuVvK..K21144541111111K", "....KVuVuVuVuVuVuVvK.K221144541111121K", "....KVvvvvvvvvvvvvvvK.K21114411111111K", "...KuVVVVVVVVVVVVvvvvK221111111111111K", "..KuVVVvVVvVvVvVVvvvvvK2111686868686K.", "..KuVVVvVVVVVVVVVvvvvx2211187777778K..", ".KuVVVVvVVvVvVvVVVxxyyy2111877778KK...", ".KuVVVVvVVVVVYxxyyyyyy22113636363KK...", ".KuVVVVvVVYxyyyYyyyyyyy2113333333xXK..", ".KuVVVVvXXXYYyyyyyyyyyyy11333xYXXXXK..", ".KuVVVVvxxxXXXYyyyYyyyyY11XXXXXCCCCK..", ".KuVVVVvxxxxxxXXXYyYxXXXXXCCCCCCXCCK..", ".KuVVVvvKKKxxxxxXXXXXCCCCCXCCCCxxxCK..", ".KvuvuvvxxxKKKxxXCCCCCCCCCxxxxxCCCCK..", "..KSSSSSsKKKxxKKXCCCXxxxxxCCCCCCXCCK..", "..KsSSSSSSSKxxxxXxxxxCCCCCCCCCCCCCCK..", "...KSSSsSSSSxxxxXCCCCCCCCXCCCCCKKKK...", "....KSSSssssjjxxXCXCCCCCCCKKKKK.......", "...KKKsSSSKKjjjjXCCCCKKKKK............", "..KiiiiiJJjjjjjjjjKKK.................", "..KiJJJiJJjjjjjjjjK...................", "..KiJJJjJJjjjjjjJjK...................", "..KiJJJjJJjjjjjjJjK...................", "..KJjjjjJJjjjjjjjjK...................", "..KJjjjjJJjjjjjjjjK...................", "..KJJJJJJJjjjjjjjjK...................", "..KJJJJJJJjjjjjjjK....................", "..KJJJJJJJjjjjjjjK....................", "..KJJJJJJJjJjJjJjK....................", "..KjJjJjJjjjvvvvjjK...................", "...KqqqqqKKtttttKK....................", "...KTTTTTKKKKKtttKK...................", "...KTtTtTTTKKKtttttK..................", "...KTTtTTTTTTKttttttK.................", "...KTTTTnnTTTTKKKKKKK.................", "...KTTTTTTTTTTKKKKKK..................", "..KtttttttttttK.......................", "...KKKKKKKKKKK........................"],
@@ -570,6 +573,17 @@ body{
   sign.appendChild(dots(flip(VINE), "vine br"));
   sign.appendChild(dots(FOSSIL, "fossil l"));
   sign.appendChild(dots(FOSSIL, "fossil r"));
+  /* Daisy next to Alex: 1 = as tall as he is. Where it stays close to that size, her dots are
+     rounded to whole screen pixels, which keeps her face clean. */
+  var DAISY_SIZE = 5 / 6;
+  function sizeDaisy() {
+    var box = document.querySelector(".cast-daisy"), dpr = window.devicePixelRatio || 1;
+    var alexDot = parseFloat(getComputedStyle(box).getPropertyValue("--dot"));
+    var dot = alexDot * DAISY_SIZE, whole = Math.round(dot * dpr) / dpr;
+    if (Math.abs(whole / alexDot - DAISY_SIZE) < 0.1) dot = whole;
+    box.querySelector(".who").style.setProperty("--dot", dot + "px");
+  }
+
   /* the chains hang from the top of the page down to the sign, wherever it sits */
   function hang() {
     document.body.style.setProperty("--chain-h", Math.max(0, Math.round(sign.getBoundingClientRect().top + window.pageYOffset) - 6) + "px");
@@ -579,6 +593,8 @@ body{
   window.addEventListener("load", hang);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(hang);
   var signStars = [makeStar("alex", ALEX_ART), makeStar("daisy", DAISY_ART)], signClock = 0;
+  sizeDaisy();
+  window.addEventListener("resize", sizeDaisy);
   setInterval(function () {
     if (document.hidden) return;
     var dt = 0.08;
