@@ -1065,36 +1065,57 @@ body{
    transformと相性が悪い既知の地雷。べた塗りにすることで機構ごと撤去できる。
    シマーのアニメも廃止（タッチ端末では元々止めてあった）。
    @keyframes vrShimmer / --vr-shimmer-speed / --vr-glow は未使用になるが無害なので残置。
-   色・傾き・上下ズレは下の :nth-child で1文字1行。気に入らない文字だけ直せる。 */
+   色・傾き・上下ズレは下の :nth-child で1文字1行。気に入らない文字だけ直せる。
+
+   2026-12-15 「地味で小さい」→ 厚みのある木の文字に（見本A〜Cからナコロンが B を選択）。
+   色は前と同じ4色のまま、それぞれの濃い色で厚みをつけ、こげ茶でふちどった。
+   ・大きさ: PC 56px→84.8px、幅440pxのiPhone 34.4px→51.9px。
+   ・line-height は前の文字の大きさで計算した行の高さのまま（1.602 は Baloo 2 の行の高さ）。
+     文字だけが上下にふくらむので、下の札も水の長さも動かない。上下の位置は top で動かす。
+   ・601px以上は箱（最大728px）に必ず収まる大きさ。はみ出すと Galaxy で合成レイヤーが
+     1枚増える（試して確認済み）。大きくしたいときは 8.6 と 5.3rem を一緒に見直すこと。
+   ・厚みもふちも影も text-shadow だけの動かない絵。前の filter:drop-shadow は使っていない。 */
 .visit-rooms h2{
   font-family: 'Baloo 2', system-ui, -apple-system, sans-serif;
-  /* 2026-08-26 上限 2.9rem(46.4px) → 3.5rem(56px)。
-     PCで箱728pxに対し66%しか使っていなかったため。56pxで使用率80.1%（余裕19.9pt）。
-     0.07*600=42px なので下限側の帯には届かず、600px以下の見え方は一切変わらない。
-     ★スマホ側は別課題：箱が max-width:360px で止まるのに字は 7vw で伸び続けるため
-       520〜600px の帯で溢れる。卵2個が幅の30%(2.88em)を占めているのが主因。次回対応。 */
-  font-size: clamp(2.15rem, 7vw, 3.5rem);
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  word-spacing: 0.25em;
+  font-size: min((100vw - 32px) / 8.6, 5.3rem);
+  font-weight: 800;
+  line-height: calc(1.602 * clamp(2.15rem, 7vw, 3.5rem));
+  letter-spacing: 0.075em;
+  word-spacing: -0.02em;
+  white-space: nowrap;
   margin: 0 0 58px;
-  color: #ffd08a;
-  filter: drop-shadow(0 2px 2px rgba(54,36,10,0.7))
-          drop-shadow(0 0 3px rgba(30,20,6,0.85));
+  position: relative;
+  top: -6px;
+  color: #ffcf86;
 }
 
-.visit-rooms h2 span{ display: inline-block; }
+.visit-rooms h2 span{
+  display: inline-block;
+  text-shadow:
+     /* 厚み（札の色ちがい＝--side） */
+     0 0.024em 0 var(--side),  0 0.048em 0 var(--side),  0 0.072em 0 var(--side),  0 0.095em 0 var(--side),
+     /* こげ茶のふち。上の輪・横・下の輪 */
+     -0.032em 0 0 #40260d,  -0.028em -0.016em 0 #40260d,  -0.016em -0.028em 0 #40260d,  0 -0.032em 0 #40260d,
+     0.016em -0.028em 0 #40260d,  0.028em -0.016em 0 #40260d,  0.032em 0 0 #40260d,
+     -0.032em 0.032em 0 #40260d,  -0.028em 0.048em 0 #40260d,  0.032em 0.032em 0 #40260d,  0.028em 0.048em 0 #40260d,
+     -0.032em 0.065em 0 #40260d,  -0.028em 0.081em 0 #40260d,  0.032em 0.065em 0 #40260d,  0.028em 0.081em 0 #40260d,
+     -0.032em 0.097em 0 #40260d,  -0.028em 0.113em 0 #40260d,  -0.016em 0.125em 0 #40260d,  0 0.129em 0 #40260d,
+     0.016em 0.125em 0 #40260d,  0.028em 0.113em 0 #40260d,  0.032em 0.097em 0 #40260d,
+     /* 水に落ちる影 */
+     0 0.18em 0.08em rgba(18,12,4,0.6),  0 0.06em 0.14em rgba(18,12,4,0.35);
+}
 
-.visit-rooms h2 span:nth-child(1){  color:#ffd08a; transform: translateY(0)    rotate(-7deg); }
-.visit-rooms h2 span:nth-child(2){  color:#ffe9b0; transform: translateY(-5px) rotate(5deg); }
-.visit-rooms h2 span:nth-child(3){  color:#7ed6d0; transform: translateY(3px)  rotate(-4deg); }
-.visit-rooms h2 span:nth-child(4){  color:#ffb45e; transform: translateY(-3px) rotate(8deg); }
-.visit-rooms h2 span:nth-child(5){  color:#ffe9b0; transform: translateY(4px)  rotate(-6deg); }
-.visit-rooms h2 span:nth-child(6){  color:#ffd08a; transform: translateY(-6px) rotate(-9deg); }
-.visit-rooms h2 span:nth-child(7){  color:#ffe9b0; transform: translateY(2px)  rotate(4deg); }
-.visit-rooms h2 span:nth-child(8){  color:#7ed6d0; transform: translateY(-2px) rotate(-5deg); }
-.visit-rooms h2 span:nth-child(9){  color:#ffb45e; transform: translateY(5px)  rotate(7deg); }
-.visit-rooms h2 span:nth-child(10){ color:#ffe9b0; transform: translateY(0)    rotate(-7deg); }
+/* color＝文字の表の色、--side＝厚みの色 */
+.visit-rooms h2 span:nth-child(1){  color:#ffcf86; --side:#b9742c; transform: translateY(0)       rotate(-7deg); }
+.visit-rooms h2 span:nth-child(2){  color:#ffe9b0; --side:#b98f45; transform: translateY(-0.09em) rotate(5deg); }
+.visit-rooms h2 span:nth-child(3){  color:#7edcd5; --side:#2c8b88; transform: translateY(0.05em)  rotate(-4deg); }
+.visit-rooms h2 span:nth-child(4){  color:#ffb45e; --side:#b5621d; transform: translateY(-0.05em) rotate(8deg); }
+.visit-rooms h2 span:nth-child(5){  color:#ffe9b0; --side:#b98f45; transform: translateY(0.07em)  rotate(-6deg); }
+.visit-rooms h2 span:nth-child(6){  color:#ffcf86; --side:#b9742c; transform: translateY(-0.10em) rotate(-9deg); }
+.visit-rooms h2 span:nth-child(7){  color:#ffe9b0; --side:#b98f45; transform: translateY(0.04em)  rotate(4deg); }
+.visit-rooms h2 span:nth-child(8){  color:#7edcd5; --side:#2c8b88; transform: translateY(-0.04em) rotate(-5deg); }
+.visit-rooms h2 span:nth-child(9){  color:#ffb45e; --side:#b5621d; transform: translateY(0.09em)  rotate(7deg); }
+.visit-rooms h2 span:nth-child(10){ color:#ffe9b0; --side:#b98f45; transform: translateY(0)       rotate(-7deg); }
 @keyframes vrShimmer{
   to{ background-position: 220% center; }
 }
@@ -1105,13 +1126,16 @@ body{
 .visit-rooms h2::after{
   content:"";
   display: inline-block;
-  width: 0.76em;
-  height: 0.76em;
-  background: url("/favicon.png?v=1") center/contain no-repeat;
-  /* 2026-08-19 px固定だと狭い画面で余白だけ縮まず折り返しの原因になる。
-     em基準にして文字と一緒に縮ませる。PCでは46.4px×0.34≒15.8pxで従来と同寸。 */
-  margin: 0 0.34em;
-  vertical-align: -0.06em;
+  /* 2026-12-15 卵のうしろに、ランプ色の光を1枚（動かない背景の絵。filterではない）。
+     箱を光の大きさ（1.16em）にして、卵はその69%＝0.8em。ふくらんだ分は負の余白で
+     打ち消しているので、文字との間は 0.1em のまま。 */
+  width: 1.16em;
+  height: 1.16em;
+  background:
+    url("/favicon.png?v=1") 50% 46% / 69% auto no-repeat,
+    radial-gradient(closest-side, rgba(255,176,70,0.62) 0, rgba(255,150,50,0.34) 48%, rgba(255,140,40,0) 100%);
+  margin: -0.2em -0.1em;
+  vertical-align: -0.18em;
 }
 
 .menu-row{
@@ -1487,9 +1511,14 @@ body{
   /* iPhone green-strip diagnosis: keep the wooden tags, but restore the
      pre-tag mobile vertical spacing so the full-height water compositor is
      about 224px shorter. */
-  /* 2026-08-19 スマホは字間・語間を控えめにして「Alex & Daisy」を1行に収める
-     （34.4px時の実測幅 322px < コンテナ328px） */
-  .visit-rooms h2{ margin-bottom: 34px; letter-spacing: 0.05em; word-spacing: 0.22em; }
+  /* 2026-12-15 題名だけは箱（88vw・最大360px）の左右をはみ出して、画面の幅いっぱいに使う。
+     大きさを vw だけで決めるので、どの幅でも必ず1行に収まる。
+     （前は幅360pxのスマホで、右の卵だけ2行目に落ちていた） */
+  .visit-rooms h2{
+    font-size: 11.8vw;
+    margin: 0 calc(50% - 50vw) 34px;
+    top: -4px;
+  }
   .menu-row{ margin-bottom: 22px; }
   .menu-btn{ flex: 0 1 auto; }
   .menu-tag.tag-small{ width: 136px; }
@@ -1733,13 +1762,7 @@ body{
     transform: translateZ(0);
     backface-visibility: hidden;
   }
-  .visit-rooms h2{
-    animation: none;
-    /* 2026-08-19 水面が明るくなった分、輪郭が溶けるので短いハローを1枚だけ追加。
-       ぼかし半径2pxの静止フィルタなので毎フレーム再描画は発生しない。 */
-    filter: drop-shadow(0 1px 2px rgba(54,36,10,0.6))
-            drop-shadow(0 0 2px rgba(30,20,6,0.8));
-  }
+  /* 見出し用の animation:none と drop-shadow は 2026-12-15 に撤去（木の文字はどちらも使わない） */
 }
 
 /* Touch tablets: keep every wooden tag, but shorten the oversized lower page.
@@ -1750,7 +1773,7 @@ body{
     margin-top: 110px;
     --water-line: 125px;
   }
-  .visit-rooms h2{ margin-bottom: 42px; }
+  .visit-rooms h2{ margin-bottom: 42px; top: -18px; }
   .menu-row{ margin-bottom: 28px; }
   .menu-social{ margin-top: 40px; padding-top: 44px; }
   .page-footer{ margin-top: 96px; }
