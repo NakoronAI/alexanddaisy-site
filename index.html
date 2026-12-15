@@ -1069,15 +1069,16 @@ body{
 
    2026-12-15 「地味で小さい」→ 厚みのある木の文字に（見本A〜Cからナコロンが B を選択）。
    色は前と同じ4色のまま、それぞれの濃い色で厚みをつけ、こげ茶でふちどった。
-   ・大きさ: PC 56px→84.8px、幅440pxのiPhone 34.4px→51.9px。
+   ・大きさ: PC 56px→84.8px、スマホ 34.4px→44px。スマホは最初 51.9px（画面の94%）にして、
+     実機で「暑苦しいほど大きい、特に横幅」と言われたので縮めた。
    ・line-height は前の文字の大きさで計算した行の高さのまま（1.602 は Baloo 2 の行の高さ）。
      文字だけが上下にふくらむので、下の札も水の長さも動かない。上下の位置は top で動かす。
-   ・601px以上は箱（最大728px）に必ず収まる大きさ。はみ出すと Galaxy で合成レイヤーが
-     1枚増える（試して確認済み）。大きくしたいときは 8.6 と 5.3rem を一緒に見直すこと。
+   ・縦向きのタブレットは画面の約8割（10vw）で、5.3rem で頭打ち。601px以上で箱（最大728px）から
+     はみ出すと、Galaxy で合成レイヤーが1枚増える（試して確認済み）。5.3rem より大きくしないこと。
    ・厚みもふちも影も text-shadow だけの動かない絵。前の filter:drop-shadow は使っていない。 */
 .visit-rooms h2{
   font-family: 'Baloo 2', system-ui, -apple-system, sans-serif;
-  font-size: min((100vw - 32px) / 8.6, 5.3rem);
+  font-size: min(10vw, 5.3rem);
   font-weight: 800;
   line-height: calc(1.602 * clamp(2.15rem, 7vw, 3.5rem));
   letter-spacing: 0.075em;
@@ -1511,13 +1512,23 @@ body{
   /* iPhone green-strip diagnosis: keep the wooden tags, but restore the
      pre-tag mobile vertical spacing so the full-height water compositor is
      about 224px shorter. */
-  /* 2026-12-15 題名だけは箱（88vw・最大360px）の左右をはみ出して、画面の幅いっぱいに使う。
-     大きさを vw だけで決めるので、どの幅でも必ず1行に収まる。
+  /* 2026-12-15 スマホの題名は、卵のはしからはしまでで約327px＝すぐ下の金札（きらめきも入れた幅）とそろえる。
+     画面いっぱいだと暑苦しいので、字間と卵のまわりもPCよりつめてある。
+     せまいスマホでは 11.6vw で縮み、左右の余白を打ち消してあるので、どの幅でも必ず1行に収まる。
      （前は幅360pxのスマホで、右の卵だけ2行目に落ちていた） */
   .visit-rooms h2{
-    font-size: 11.8vw;
+    font-size: min(11.6vw, 2.75rem);
+    letter-spacing: 0.05em;
+    word-spacing: -0.03em;
     margin: 0 calc(50% - 50vw) 34px;
     top: -4px;
+  }
+  .visit-rooms h2::before,
+  .visit-rooms h2::after{
+    width: 1.07em;
+    height: 1.07em;
+    margin: -0.155em -0.125em;
+    vertical-align: -0.135em;
   }
   .menu-row{ margin-bottom: 22px; }
   .menu-btn{ flex: 0 1 auto; }
