@@ -1069,16 +1069,17 @@ body{
 
    2026-12-15 「地味で小さい」→ 厚みのある木の文字に（見本A〜Cからナコロンが B を選択）。
    色は前と同じ4色のまま、それぞれの濃い色で厚みをつけ、こげ茶でふちどった。
-   ・大きさ: PC 56px→84.8px、スマホ 34.4px→44px。スマホは最初 51.9px（画面の94%）にして、
+   ・大きさ: スマホ 34.4px→44px。スマホは最初 51.9px（画面の94%）にして、
      実機で「暑苦しいほど大きい、特に横幅」と言われたので縮めた。
    ・line-height は前の文字の大きさで計算した行の高さのまま（1.602 は Baloo 2 の行の高さ）。
      文字だけが上下にふくらむので、下の札も水の長さも動かない。上下の位置は top で動かす。
-   ・縦向きのタブレットは画面の約8割（10vw）で、5.3rem で頭打ち。601px以上で箱（最大728px）から
+   ・縦向きのタブレットは画面の約8割（10vw）で、5rem で頭打ち。601px以上で箱（最大728px）から
      はみ出すと、Galaxy で合成レイヤーが1枚増える（試して確認済み）。5.3rem より大きくしないこと。
+   ・901px以上の横長の画面は、下の「横長の画面の題名」で別の見た目にしている。
    ・厚みもふちも影も text-shadow だけの動かない絵。前の filter:drop-shadow は使っていない。 */
 .visit-rooms h2{
   font-family: 'Baloo 2', system-ui, -apple-system, sans-serif;
-  font-size: min(10vw, 5.3rem);
+  font-size: min(10vw, 5rem);
   font-weight: 800;
   line-height: calc(1.602 * clamp(2.15rem, 7vw, 3.5rem));
   letter-spacing: 0.075em;
@@ -1088,10 +1089,16 @@ body{
   position: relative;
   top: -6px;
   color: #ffcf86;
+  /* 厚みの色。a＝あんず、c＝クリーム、q＝水色、o＝オレンジ（電球の --bulb-a などと同じ呼び名） */
+  --side-a: #b9742c;
+  --side-c: #b98f45;
+  --side-q: #2c8b88;
+  --side-o: #b5621d;
 }
 
 .visit-rooms h2 span{
   display: inline-block;
+  color: var(--face);
   text-shadow:
      /* 厚み（札の色ちがい＝--side） */
      0 0.024em 0 var(--side),  0 0.048em 0 var(--side),  0 0.072em 0 var(--side),  0 0.095em 0 var(--side),
@@ -1106,17 +1113,17 @@ body{
      0 0.18em 0.08em rgba(18,12,4,0.6),  0 0.06em 0.14em rgba(18,12,4,0.35);
 }
 
-/* color＝文字の表の色、--side＝厚みの色 */
-.visit-rooms h2 span:nth-child(1){  color:#ffcf86; --side:#b9742c; transform: translateY(0)       rotate(-7deg); }
-.visit-rooms h2 span:nth-child(2){  color:#ffe9b0; --side:#b98f45; transform: translateY(-0.09em) rotate(5deg); }
-.visit-rooms h2 span:nth-child(3){  color:#7edcd5; --side:#2c8b88; transform: translateY(0.05em)  rotate(-4deg); }
-.visit-rooms h2 span:nth-child(4){  color:#ffb45e; --side:#b5621d; transform: translateY(-0.05em) rotate(8deg); }
-.visit-rooms h2 span:nth-child(5){  color:#ffe9b0; --side:#b98f45; transform: translateY(0.07em)  rotate(-6deg); }
-.visit-rooms h2 span:nth-child(6){  color:#ffcf86; --side:#b9742c; transform: translateY(-0.10em) rotate(-9deg); }
-.visit-rooms h2 span:nth-child(7){  color:#ffe9b0; --side:#b98f45; transform: translateY(0.04em)  rotate(4deg); }
-.visit-rooms h2 span:nth-child(8){  color:#7edcd5; --side:#2c8b88; transform: translateY(-0.04em) rotate(-5deg); }
-.visit-rooms h2 span:nth-child(9){  color:#ffb45e; --side:#b5621d; transform: translateY(0.09em)  rotate(7deg); }
-.visit-rooms h2 span:nth-child(10){ color:#ffe9b0; --side:#b98f45; transform: translateY(0)       rotate(-7deg); }
+/* --face＝文字の表の色、--side＝厚みの色 */
+.visit-rooms h2 span:nth-child(1){  --face:#ffcf86; --side:var(--side-a); transform: translateY(0)       rotate(-7deg); }
+.visit-rooms h2 span:nth-child(2){  --face:#ffe9b0; --side:var(--side-c); transform: translateY(-0.09em) rotate(5deg); }
+.visit-rooms h2 span:nth-child(3){  --face:#7edcd5; --side:var(--side-q); transform: translateY(0.05em)  rotate(-4deg); }
+.visit-rooms h2 span:nth-child(4){  --face:#ffb45e; --side:var(--side-o); transform: translateY(-0.05em) rotate(8deg); }
+.visit-rooms h2 span:nth-child(5){  --face:#ffe9b0; --side:var(--side-c); transform: translateY(0.07em)  rotate(-6deg); }
+.visit-rooms h2 span:nth-child(6){  --face:#ffcf86; --side:var(--side-a); transform: translateY(-0.10em) rotate(-9deg); }
+.visit-rooms h2 span:nth-child(7){  --face:#ffe9b0; --side:var(--side-c); transform: translateY(0.04em)  rotate(4deg); }
+.visit-rooms h2 span:nth-child(8){  --face:#7edcd5; --side:var(--side-q); transform: translateY(-0.04em) rotate(-5deg); }
+.visit-rooms h2 span:nth-child(9){  --face:#ffb45e; --side:var(--side-o); transform: translateY(0.09em)  rotate(7deg); }
+.visit-rooms h2 span:nth-child(10){ --face:#ffe9b0; --side:var(--side-c); transform: translateY(0)       rotate(-7deg); }
 @keyframes vrShimmer{
   to{ background-position: 220% center; }
 }
@@ -1137,6 +1144,92 @@ body{
     radial-gradient(closest-side, rgba(255,176,70,0.62) 0, rgba(255,150,50,0.34) 48%, rgba(255,140,40,0) 100%);
   margin: -0.2em -0.1em;
   vertical-align: -0.18em;
+}
+
+/* ── 横長の画面の題名（2026-12-15 見本D〜Fからナコロンが E を選択）──
+   PCだと画面の高さが低い（ナコロンのPCは約1350×555）ので、同じ字でも迫力が出すぎて
+   「周りが儚い感じなのに、字だけトイザらスみたいに主張してる」になった。それで、
+   小さく（68px）、ふちを細く明るい茶色に、厚みをうすくして、うしろにぼんやり光を置いた。
+   スマホは「すごい気に入った」なので変えない。ここのルールは901px以上の画面にだけかかる。 */
+@media (min-width: 901px){
+  .visit-rooms h2{
+    font-size: 4.25rem;
+    top: -9px;
+    --side-a: #bd7f3c;
+    --side-c: #be9a57;
+    --side-q: #3c9792;
+    --side-o: #bb6f2f;
+  }
+  .visit-rooms h2 span{
+    text-shadow:
+       /* 厚み */
+       0 0.023em 0 var(--side),  0 0.047em 0 var(--side),  0 0.07em 0 var(--side),
+       /* 細いふち */
+       -0.018em 0 0 #6b4a26,  -0.016em -0.009em 0 #6b4a26,  -0.009em -0.016em 0 #6b4a26,
+       0 -0.018em 0 #6b4a26,  0.009em -0.016em 0 #6b4a26,  0.016em -0.009em 0 #6b4a26,
+       0.018em 0 0 #6b4a26,  -0.018em 0.035em 0 #6b4a26,  -0.016em 0.044em 0 #6b4a26,
+       0.018em 0.035em 0 #6b4a26,  0.016em 0.044em 0 #6b4a26,  -0.018em 0.07em 0 #6b4a26,
+       -0.016em 0.079em 0 #6b4a26,  -0.009em 0.086em 0 #6b4a26,  0 0.088em 0 #6b4a26,
+       0.009em 0.086em 0 #6b4a26,  0.016em 0.079em 0 #6b4a26,  0.018em 0.07em 0 #6b4a26,
+       /* 水に落ちる影と、霧の中のぼんやりした光 */
+       0 0.12em 0.09em rgba(24,18,8,0.45),  0 0 0.34em rgba(255,228,176,0.42);
+  }
+  .visit-rooms h2::before,
+  .visit-rooms h2::after{
+    width: 1.5em;
+    height: 1.5em;
+    background:
+      url("/favicon.png?v=1") 50% 47% / 49% auto no-repeat,
+      radial-gradient(closest-side, rgba(255,186,90,0.55) 0, rgba(255,168,78,0.28) 46%, rgba(255,160,70,0) 100%);
+    margin: -0.37em -0.27em;
+    vertical-align: -0.155em;
+  }
+}
+
+/* 水に映った題名。HTMLの h2 の中に、同じ文字をもう一組入れてある（読み上げには出ない）。
+   上下をひっくり返して、文字は透明、色は影のぼかしだけで出す＝filter は使わない。
+   マスク1枚で「足もとから遠いほど消える」と「ふぞろいなさざ波のすき間」をまとめて作っている。
+   マウスで使うPCだけ。Galaxy と Fire HD では出さない（重くしないため）。 */
+.title-echo{ display: none; }
+@media (min-width: 901px) and (hover: hover) and (pointer: fine){
+  .title-echo{
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    font-style: normal;
+    pointer-events: none;
+    -webkit-user-select: none;
+            user-select: none;
+    opacity: 0.5;                       /* 映り込みの濃さ */
+    transform-origin: 50% 1.13em;       /* 水面の線（h2 の上からの距離） */
+    transform: scaleY(-0.86);
+    --ripples: linear-gradient(to top,
+       #000 0,  #000 0.36em,  rgba(0,0,0,0.96) 0.401em,  rgba(0,0,0,0.51) 0.43em,
+       rgba(0,0,0,0.89) 0.457em,  rgba(0,0,0,0.85) 0.484em,  rgba(0,0,0,0.59) 0.505em,  rgba(0,0,0,0.8) 0.524em,
+       rgba(0,0,0,0.77) 0.542em,  rgba(0,0,0,0.34) 0.58em,  rgba(0,0,0,0.66) 0.616em,  rgba(0,0,0,0.61) 0.651em,
+       rgba(0,0,0,0.38) 0.675em,  rgba(0,0,0,0.54) 0.698em,  rgba(0,0,0,0.5) 0.72em,  rgba(0,0,0,0.18) 0.765em,
+       rgba(0,0,0,0.36) 0.807em,  rgba(0,0,0,0.29) 0.851em,  rgba(0,0,0,0.13) 0.88em,  rgba(0,0,0,0.19) 0.907em,
+       transparent 1.02em);
+    -webkit-mask-image: var(--ripples);
+            mask-image: var(--ripples);
+  }
+  .visit-rooms .title-echo span:nth-child(n){
+    color: transparent;
+    text-shadow: 0 0 0.045em var(--face),  0 0 0.076em var(--face);
+  }
+  /* 卵は、形ではなく灯りだけが映る */
+  .title-echo::before,
+  .title-echo::after{
+    content:"";
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin: -0.17em -0.07em;
+    vertical-align: -0.12em;
+    background: radial-gradient(closest-side, rgba(255,150,44,0.95) 0, rgba(255,140,40,0.6) 38%, rgba(255,150,60,0) 78%);
+  }
 }
 
 .menu-row{
@@ -1916,7 +2009,7 @@ body{
 
 <nav class="visit-rooms" aria-label="Visit rooms">
   <div class="water" id="waterLayer" aria-hidden="true"><div class="water-reflection-image" aria-hidden="true"></div><div class="lower-water-undulate" aria-hidden="true"></div><svg class="ripple ripple-a" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><filter id="rwA" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.009 0.020" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.80  0 0 0 0 0.87  0 0 0 0 0.82  0 0 0 0.9 -0.42"/><feGaussianBlur stdDeviation="1.3"/></filter><rect width="100%" height="100%" filter="url(#rwA)"/></svg><svg class="ripple ripple-b" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><filter id="rwB" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.026" numOctaves="2" seed="23" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.15  0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0.8 -0.34"/><feGaussianBlur stdDeviation="1.6"/></filter><rect width="100%" height="100%" filter="url(#rwB)"/></svg><div class="river-current" aria-hidden="true"></div></div><div class="water-mist" aria-hidden="true"><div class="mist-layer"></div><div class="mist-layer"></div><div class="mist-layer"></div></div>
-  <h2 aria-label="Alex &amp; Daisy"><span>A</span><span>l</span><span>e</span><span>x</span> <span>&amp;</span> <span>D</span><span>a</span><span>i</span><span>s</span><span>y</span></h2>
+  <h2 aria-label="Alex &amp; Daisy"><span>A</span><span>l</span><span>e</span><span>x</span> <span>&amp;</span> <span>D</span><span>a</span><span>i</span><span>s</span><span>y</span><i class="title-echo" aria-hidden="true"><span>A</span><span>l</span><span>e</span><span>x</span> <span>&amp;</span> <span>D</span><span>a</span><span>i</span><span>s</span><span>y</span></i></h2>
   <div id="menuRows"></div>
   <div class="menu-social" id="menuSocial"></div>
 </nav>
