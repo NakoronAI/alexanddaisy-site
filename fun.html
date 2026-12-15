@@ -254,6 +254,7 @@ body{
      until then it says SOON. Set isNew:true to show NEW!.
      ============================================================ */
   var GAMES = [
+    { name: "FRIEND POP",     hint: "match 3 friends to pop", href: "friend-pop.html", icon: "pop", isNew: true },
     { name: "RIVER EGG",      hint: "catch the glowing egg", href: null, icon: "egg"    },
     { name: "LUMO'S BUTTONS", hint: "remember the colors",   href: null, icon: "box"    },
     { name: "UNCLE'S SHOP",   hint: "take what you like",    href: null, icon: "shop"   },
@@ -262,6 +263,8 @@ body{
 
   /* ---------- pixel art (one letter = one pixel) ---------- */
   var ICONS = {
+    pop:    { rows: ["...kkkk...",".kkppppkk.",".kWpppppk.","kpWppppppk","kppcppcppk","kppppppppk","kpppccpppk",".kppppppk.",".kkppppkk.","...kkkk..."],
+              pal: { k:"#8a2a5a", p:"#ff8cc6", W:"#ffffff", c:"#4a2f2a" } },
     egg:    { rows: ["...oo...","..oooo..",".oohooo.",".ohoooo.","oooooooo","oooooooo","oooooooo","oooooodo",".oooodd.","..dddd.."],
               pal: { o:"#ff9a1f", h:"#fff1b0", d:"#d8620a" } },
     box:    { rows: ["kkkkkkkkkk","kssssssssk","kswssssssk","kssssssssk","kkkkkkkkkk","krrkggkbbk","kkkkkkkkkk"],
