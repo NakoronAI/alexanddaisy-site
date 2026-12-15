@@ -15,9 +15,11 @@
 <style>
 /* ============================================================
    LUMO'S BUG BLASTER — a shooter from the Fun Room.
-   Lumo flies the little box from the river. Glitch bugs fly in,
-   line up, and swoop down; every fourth stage Black Lumo comes.
-   Free Giga from a horned bug and he flies beside you (2 shots).
+   Lumo flies the little box from the river. Glitches get into the
+   box — slimes, error windows and little warning blobs — fly in,
+   line up in a shape (a heart, wings, a wave, the box itself...)
+   and swoop down. Every fourth stage Black Lumo comes.
+   Free Giga from a warning blob and he flies beside you (2 shots).
    Top 10 scores (4-letter names) are kept on this device.
    ============================================================ */
 
@@ -192,7 +194,7 @@ body{
   /* ============================================================
      ART (one letter = one pixel)
      ============================================================ */
-  var A = {"art":{"ship0":["..kk.......kk..",".kOok.....kOok.",".kyyyyyyyyyyyk.",".kyyxyyyyyxyyk.",".krryyynyyyrrk.","..kyyyxxxyyyk..","kkkkkkkkkkkkkkk","kwLwwwwwwwwwLwk","kwwRwwwGwwwBwwk","kwwwwwwwwwwwwwk","kkkkkkkkkkkkkkk","...OO.....OO...","....o.....o...."],"ship1":["..kk.......kk..",".kOok.....kOok.",".kyyyyyyyyyyyk.",".kyyxyyyyyxyyk.",".krryyynyyyrrk.","..kyyyxxxyyyk..","kkkkkkkkkkkkkkk","kwLwwwwwwwwwLwk","kwwRwwwGwwwBwwk","kwwwwwwwwwwwwwk","kkkkkkkkkkkkkkk","...oO.....Oo...","..............."],"byte0":["..k.....k..","...k...k...","...ccccc...","..cmcNcmc..",".ccccNcccc.",".cNccNccNc.",".ccccNcccc.","..ccccccc..",".k..k.k..k."],"byte1":["..k.....k..","...k...k...","...ccccc...","..cmcNcmc..",".ccccNcccc.",".cNccNccNc.",".ccccNcccc.","..ccccccc..","k..k...k..k"],"moth0":["M.k.....k.M","MM.k...k.MM","MmM.ppp.MmM","MMMpWpWpMMM",".MMpppppMM.","..MpNpNpM..","...ppppp...","....p.p....","..........."],"moth1":["..k.....k..","...k...k...","....ppp....",".MMpWpWpMM.","MMMpppppMMM","MmMpNpNpMmM","MM.ppppp.MM","M...p.p...M","..........."],"boss0":["......k......",".....kk......","....kBk......","..BBBBBBBBB..",".BWRBBBBBRWB.","BBBBBBNBBBBBB","BbBNBBNBBNBbB","BbBBBBNBBBBbB",".BBNBBNBBNBB.","..BBBBBBBBB..",".B.B.....B.B."],"boss1":["......k......",".....kk......","....kBk......","..BBBBBBBBB..",".BWRBBBBBRWB.","BBBBBBNBBBBBB","BbBNBBNBBNBbB","BbBBBBNBBBBbB",".BBNBBNBBNBB.","..BBBBBBBBB..","B..B.....B..B"]},"pal":{"ship":{"k":"#4a2f2a","y":"#e9b830","O":"#fff0a0","o":"#ff8a1f","x":"#1b1b1b","r":"#e8572a","n":"#7a3e1c","w":"#b8733a","L":"#d69a55","R":"#ff3b3b","G":"#3bdc5a","B":"#3b7bff"},"byte":{"k":"#7ff0ff","c":"#3fe0d0","m":"#ff3fd0","N":"#0e5a6a"},"moth":{"M":"#ff4fd8","m":"#ffe14a","p":"#9a4aff","W":"#ffffff","N":"#2a0a4a","k":"#d8b0ff"},"boss":{"B":"#3fd06a","b":"#1a6a3a","R":"#ff2a2a","W":"#ffffff","N":"#0f3a1f","k":"#ffffff"},"boss_hurt":{"B":"#4a8aff","b":"#1a3a8a","R":"#ff2a2a","W":"#ffffff","N":"#0f1f4a","k":"#ffffff"}},"black":{"k":"#000000","y":"#3a3a4a","Y":"#26262f","h":"#5a5a70","o":"#ff2a2a","O":"#ffb0b0","e":"#ff5050","x":"#120000","b":"#14141c","n":"#14141c","r":"#6a1a2a","t":"#30304a","T":"#20202e","u":"#45456a","s":"#000000","G":"#ff3030","m":"#ff8080","v":"#7a1a3a","w":"#4a4a5e","D":"#26262f","L":"#6a6a84","R":"#ff2020"}};
+  var A = {"art":{"ship0":["..kk.......kk..",".kOok.....kOok.",".kyyyyyyyyyyyk.",".kyyxyyyyyxyyk.",".krryyynyyyrrk.","..kyyyxxxyyyk..","kkkkkkkkkkkkkkk","kwLwwwwwwwwwLwk","kwwRwwwGwwwBwwk","kwwwwwwwwwwwwwk","kkkkkkkkkkkkkkk","...OO.....OO...","....o.....o...."],"ship1":["..kk.......kk..",".kOok.....kOok.",".kyyyyyyyyyyyk.",".kyyxyyyyyxyyk.",".krryyynyyyrrk.","..kyyyxxxyyyk..","kkkkkkkkkkkkkkk","kwLwwwwwwwwwLwk","kwwRwwwGwwwBwwk","kwwwwwwwwwwwwwk","kkkkkkkkkkkkkkk","...oO.....Oo...","..............."],"pip0":["....ooo....","..ooMMMoo..",".oMMsMMMMo.",".oMWkMWkMo.","oMMkkMkkMMo","oMMMMMMMMMo","oMMMMkMMMMo","oMMMMMMMMMo",".o.oo.oo.o."],"pip1":["...........","...ooooo...",".ooMsMMMoo.","oMMWkMWkMMo",".oMMkkMkkMM","oMMMMMMMMMo","oMMMMkMMMMo","oMMMMMMMMMo","o.oo.oo.oo."],"err0":["kkkkkkkkkkk","kLLLLLLLpLk","kkkkkkkkkkk","kwwwwwwwwwk","kwpwwwwwpwk","kwwpwwwpwwk","kwwwwwwwwwk","kwpwpwpwpwk","kkkkkkkkkkk"],"err1":["kkkkkkkkkkk","kLLLLLLLpLk","kkkkkkkkkkk","kwwwwwwwwwk","kwwwwwwwwwk","kwppwwwppwk","kLLLLLLLLLk","kwwpwpwpwwk","kkkkkkkkkkk"],"bang0":[".....k.....","....kPk....","...kPRPk...","...kPRPk...","..kPPPPPk..","..kPPRPPk..",".kPPPPPPPk.",".kPxWPxWPk.","kPPPPxPPPPk","kkkkkkkkkkk",".kk.....kk."],"bang1":[".....k.....","....kPk....","...kPRPk...","...kPRPk...","..kPPPPPk..","..kPPRPPk..",".kPPPPPPPk.",".kPxWPxWPk.","kPPPPxPPPPk","kkkkkkkkkkk","..kk...kk.."],"shield":[".....SSSsS.....","...SS.....SS...","..sW.......SS..",".SW.........SS.",".S...........S.","S.............S","S.............s","S.............S","s.............S","S.............S",".S...........S.",".SS.........SS.","..SS.......Ss..","...SS.....SS...",".....SsSSS....."]},"pal":{"ship":{"k":"#4a2f2a","y":"#e9b830","O":"#fff0a0","o":"#ff8a1f","x":"#1b1b1b","r":"#e8572a","n":"#7a3e1c","w":"#b8733a","L":"#d69a55","R":"#ff3b3b","G":"#3bdc5a","B":"#3b7bff"},"pip":{"o":"#2fa88a","M":"#8ff0c8","s":"#e0fff4","W":"#ffffff","k":"#1b3a34"},"err":{"k":"#6a4ab8","L":"#c8b0ff","w":"#fff4d8","p":"#ff6fae"},"bang":{"k":"#b8501e","P":"#ffc08a","R":"#ff4a3a","W":"#ffffff","x":"#3a1a10"},"shield":{"S":"#9fe8ff","s":"#ffffff","W":"#ffffff"}},"black":{"k":"#000000","y":"#3a3a4a","Y":"#26262f","h":"#5a5a70","o":"#ff2a2a","O":"#ffb0b0","e":"#ff5050","x":"#120000","b":"#14141c","n":"#14141c","r":"#6a1a2a","t":"#30304a","T":"#20202e","u":"#45456a","s":"#000000","G":"#ff3030","m":"#ff8080","v":"#7a1a3a","w":"#4a4a5e","D":"#26262f","L":"#6a6a84","R":"#ff2020"}};
   var LUMO_FRAMES = [["...kkk............kkk...", "..kyyyk..........kyyyk..", ".kyoooyk.kkkkkk.kyoooyk.", ".kyoOoykkyyyyyykkyoOoyk.", ".kyoooyyhhyyyyyyyyoooyk.", "..kyyyyyyyyyyyyyyyyyyk..", "..kyyybbyyyyyyyybbyyyk..", "..kyyyeeyyyyyyyyeeyyyk..", "..kyyexxeyyyyyyexxeyyk..", "..kyyexxeyynnyyexxeyyk..", "..krryeeyyynnyyyeeyrrk..", "..krryyyxyyyyyyxyyyrrk..", "...kyyyyyxxxxxxyyyyyk...", "....kYYYYYYYYYYYYYYk....", "...kkkkkkkkkkkkkkkkkk...", ".kkkttttttttttttttttkkk.", "kyykTtkkkkkkkkkkkktTkyyk", "kyykTtkssssssssssktTkyyk", "kyykTtkssGssssGssktTkyyk", "kuukTtkssmssssmssktTkuuk", "kwwkTtkvssmmmmsssktTkwwk", "kwDkTtkkkkkkkkkkkktTkDwk", "kkkkTttttttttttttttTkkkk", "..kkkk.TttttttttT.kkkk..", ".kwLwwkkTttttttTkkwwLwk.", ".kLDDwk.kTTTTTTk.kwDDLk.", ".kwDDLk..kkkkkk..kLDDwk.", ".kwwLwk..........kwLwwk.", "..kkkk............kkkk.."], ["...kkk............kkk...", "..kyyyk..........kyyyk..", ".kyoooyk.kkkkkk.kyoooyk.", ".kyoOoykkyyyyyykkyoOoyk.", ".kyoooyyhhyyyyyyyyoooyk.", "..kyyyyyyyyyyyyyyyyyyk..", "..kyyybbyyyyyyyybbyyyk..", "..kyyyeeyyyyyyyyeeyyyk..", "..kyyexxeyyyyyyexxeyyk..", "..kyyexxeyynnyyexxeyyk..", "..krryeeyyynnyyyeeyrrk..", "..krryyyxyyyyyyxyyyrrk..", "...kyyyyyxxxxxxyyyyyk...", "....kYYYYYYYYYYYYYYk....", "...kkkkkkkkkkkkkkkkkk...", ".kkkttttttttttttttttkkk.", "kyykTtkkkkkkkkkkkktTkyyk", "kyykTtkssssssssssktTkyyk", "kyykTtkssGssssGssktTkyyk", "kuukTtkssmssssmssktTkuuk", "kwwkTtkvssmmmmsssktTkwwk", "kwDkTtkkkkkkkkkkkktTkDwk", "kkkkTttttttttttttttTkkkk", "..kkkk.TttttttttT.kkkk..", ".kwwLwkkTttttttTkkwLwwk.", ".kwDDLk.kTTTTTTk.kLDDwk.", ".kLDDwk..kkkkkk..kwDDLk.", ".kwLwwk..........kwwLwk.", "..kkkk............kkkk.."]];
   var GIGA = {"rows":["..d.d..d.d..",".kdkdkkdkdk.","kggggggggggk","kgEEggggEEgk","kgExggggxEgk","kggggggggggk","kgggxggxgggk","kgWkWkkWkWgk","kgkRRRRRRkgk","kgWkWkkWkWgk",".kggggggggk.","..kkkkkkkk.."],"pal":{"k":"#1e2a12","d":"#2c3a1a","g":"#5e7a2c","E":"#d4e04a","x":"#1b1b1b","W":"#ffffff","R":"#ff6a3a"},"color":"#ff6a3d"};
 
@@ -218,14 +220,14 @@ body{
   var SPR = {
     ship:  [paint(A.art.ship0, A.pal.ship), paint(A.art.ship1, A.pal.ship)],
     head:  paint(A.art.ship0.slice(0, 6), A.pal.ship),
-    byte:  [paint(A.art.byte0, A.pal.byte), paint(A.art.byte1, A.pal.byte)],
-    moth:  [paint(A.art.moth0, A.pal.moth), paint(A.art.moth1, A.pal.moth)],
-    boss:  [paint(A.art.boss0, A.pal.boss), paint(A.art.boss1, A.pal.boss)],
-    hurt:  [paint(A.art.boss0, A.pal.boss_hurt), paint(A.art.boss1, A.pal.boss_hurt)],
+    pip:    [paint(A.art.pip0, A.pal.pip), paint(A.art.pip1, A.pal.pip)],
+    err:    [paint(A.art.err0, A.pal.err), paint(A.art.err1, A.pal.err)],
+    bang:   [paint(A.art.bang0, A.pal.bang), paint(A.art.bang1, A.pal.bang)],
+    shield: paint(A.art.shield, A.pal.shield),
     flash: {
-      byte: paint(A.art.byte0, whitePal(A.pal.byte)),
-      moth: paint(A.art.moth0, whitePal(A.pal.moth)),
-      boss: paint(A.art.boss0, whitePal(A.pal.boss))
+      pip:  paint(A.art.pip0, whitePal(A.pal.pip)),
+      err:  paint(A.art.err0, whitePal(A.pal.err)),
+      bang: paint(A.art.bang0, whitePal(A.pal.bang))
     }
   };
 
@@ -290,6 +292,7 @@ body{
   var SFX = {
     shot:   function () { if (t - lastShotSfx < 0.05) return; lastShotSfx = t; beep(1500, 700, 0.05, "square", 0.025); },
     hit:    function () { beep(420, 180, 0.07, "square", 0.04); },
+    glass:  function () { beep(2400, 1200, 0.06, "square", 0.03); beep(1800, 900, 0.08, "triangle", 0.04, 0.04); },
     pop:    function () { beep(900, 90, 0.16, "triangle", 0.09); beep(1400, 300, 0.08, "square", 0.025); },
     dive:   function () { beep(1500, 420, 0.7, "triangle", 0.018); },
     ouch:   function () { beep(700, 60, 0.7, "square", 0.06); beep(350, 40, 0.9, "triangle", 0.07, 0.1); },
@@ -315,22 +318,24 @@ body{
   var shots = [], bombs = [], bugs = [], sparks = [], gigas = [], boss = null;
   var stageT = 0, spawnList = [], attackT = 0, readyT = 0, clearT = 0, overT = 0, entered = false;
 
-  /* formation: where each bug lives when it is lined up */
-  var ROWS = [
-    { kind: "boss", n: 4, y: 26, gap: 16 },
-    { kind: "moth", n: 8, y: 40, gap: 14 },
-    { kind: "moth", n: 8, y: 51, gap: 14 },
-    { kind: "byte", n: 8, y: 62, gap: 14 },
-    { kind: "byte", n: 8, y: 73, gap: 14 }
+  /* formation: each stage the glitches line up in a different shape
+     (P = slime, E = error window, B = warning blob; 9 columns wide) */
+  var SHAPES = [
+    [".EE...EE.", "EPPE.EPPE", "EPPPBPPPE", ".EPPPPPE.", "..EPPPE..", "...EBE...", "....P...."],   /* heart */
+    ["B.......B", "EE.....EE", "PEP...PEP", ".PEP.PEP.", "..PEBEP..", "...PPP...", "....E...."],   /* wings */
+    ["B.E.B.E.B", ".P.P.P.P.", "E.E.E.E.E", ".P.P.P.P.", "P.P.P.P.P", ".E.E.E.E."],                /* wave  */
+    ["EEEEEEEEE", "E.......E", "E.B.B.B.E", "E.......E", "PPPPPPPPP"],                             /* Lumo's box */
+    ["..PPPPP..", ".P.....P.", "P.E...E.P", "P.......P", "P.B...B.P", ".P.EEE.P.", "..PPPPP.."]   /* smile */
   ];
-  var POINTS = { byte: [50, 100], moth: [80, 160], boss: [150, 400] };
-  var SIZE = { byte: [11, 9], moth: [11, 9], boss: [13, 11] };
+  var KIND = { P: "pip", E: "err", B: "bang" };
+  var POINTS = { pip: [50, 100], err: [80, 160], bang: [150, 400] };
+  var SIZE = { pip: [11, 9], err: [11, 9], bang: [11, 11] };
+  var settleT = 0;
 
   function slot(b) {
-    var row = ROWS[b.row];
-    var breath = entered ? 1 + 0.07 * Math.sin(t * 1.8) : 1;
-    var sway = entered ? 0 : 5 * Math.sin(t * 0.9);
-    return [72 + sway + (b.col - (row.n - 1) / 2) * row.gap * breath, row.y + (entered ? 2 * Math.sin(t * 1.8) : 0)];
+    var drift = 5 * Math.sin(t * 0.7);
+    var bob = entered ? Math.min(1, settleT) * 2.5 * Math.sin(t * 2.2 + b.gx * 0.8) : 0;
+    return [72 + drift + (b.gx - 4) * 13, 22 + b.gy * 11 + bob];
   }
 
   var PATHS = {
@@ -340,36 +345,45 @@ body{
   function mirror(p) { return p.map(function (q) { return [W - q[0], q[1]]; }); }
   PATHS.p2 = mirror(PATHS.p1); PATHS.p4 = mirror(PATHS.p3);
 
-  function range(a, b) { var o = []; for (var i = a; i <= b; i++) o.push(i); return o; }
-  function S(row, cols) { return cols.map(function (c) { return [row, c]; }); }
-  var GROUPS = [
-    [["p1", S(1, range(2, 5))], ["p2", S(3, range(2, 5))]],
-    [["p3", S(0, range(0, 3))], ["p4", S(2, range(2, 5))]],
-    [["p1", S(1, [0, 1, 6, 7])], ["p2", S(2, [0, 1, 6, 7])]],
-    [["p3", S(3, [0, 1, 6, 7])], ["p4", S(4, range(2, 5))]],
-    [["p1", S(4, [0, 1])], ["p2", S(4, [6, 7])]]
-  ];
+  /* split a shape into two lines of fliers (left and right) that come in together */
+  function entryPlan(shape) {
+    var left = [], right = [], flip = 0;
+    shape.forEach(function (row, gy) {
+      row.split("").forEach(function (ch, gx) {
+        if (!KIND[ch]) return;
+        var s = { gx: gx, gy: gy, kind: KIND[ch] };
+        if (gx < 4 || (gx === 4 && (flip++ % 2 === 0))) left.push(s); else right.push(s);
+      });
+    });
+    right.sort(function (a, b) { return a.gy - b.gy || b.gx - a.gx; });
+    var plan = [], groups = Math.ceil(Math.max(left.length, right.length) / 4);
+    for (var gi = 0; gi < groups; gi++) {
+      var pa = gi % 2 ? PATHS.p3 : PATHS.p1, pb = gi % 2 ? PATHS.p4 : PATHS.p2;
+      left.slice(gi * 4, gi * 4 + 4).forEach(function (s, i) { plan.push({ at: 0.4 + gi * 2.3 + i * 0.16, path: pa, s: s }); });
+      right.slice(gi * 4, gi * 4 + 4).forEach(function (s, i) { plan.push({ at: 0.4 + gi * 2.3 + i * 0.16, path: pb, s: s }); });
+    }
+    plan.sort(function (a, b) { return a.at - b.at; });
+    return plan;
+  }
 
   function hard() { return Math.min(stage - 1, 12); }
 
   function startStage() {
     shots = []; bombs = []; bugs = []; sparks = []; gigas = []; boss = null;
-    stageT = 0; attackT = 2; entered = false; spawnList = [];
+    stageT = 0; attackT = 2; entered = false; settleT = 0; spawnList = [];
     var isBoss = stage % 4 === 0;
     if (isBoss) {
       var loop = Math.floor(stage / 4) - 1;
-      boss = { x: 72, y: -30, hp: 26 + loop * 10, max: 26 + loop * 10, mode: "enter", bt: 0, flash: 0, shootT: 2, summonT: 5, face: "angry" };
+      boss = { x: 72, y: -30, hp: 22 + loop * 10, max: 22 + loop * 10, loop: loop, mode: "enter", bt: 0, flash: 0, shootT: 2.4, summonT: 6, face: "angry" };
       banner('STAGE ' + stage + '<br><span class="warn">WARNING!</span><br>BLACK LUMO');
       SFX.warn();
     } else {
-      var carrier = stage >= 2 ? (Math.random() * 4) | 0 : -1;
-      GROUPS.forEach(function (grp, gi) {
-        grp.forEach(function (file) {
-          file[1].forEach(function (rc, i) {
-            spawnList.push({ at: 0.4 + gi * 2.5 + i * 0.16, path: PATHS[file[0]], row: rc[0], col: rc[1], carry: rc[0] === 0 && rc[1] === carrier });
-          });
-        });
-      });
+      var formIdx = stage - 1 - Math.floor((stage - 1) / 4);       /* boss stages don't use a shape */
+      spawnList = entryPlan(SHAPES[formIdx % SHAPES.length]);
+      if (stage >= 2) {                                              /* one warning blob is holding Giga */
+        var blobs = spawnList.filter(function (e) { return e.s.kind === "bang"; });
+        if (blobs.length) blobs[(Math.random() * blobs.length) | 0].carry = true;
+      }
       banner("STAGE " + stage);
       SFX.start();
     }
@@ -385,11 +399,10 @@ body{
   }
 
   /* ---------- bugs ---------- */
-  function spawnBug(s) {
-    var kind = ROWS[s.row].kind;
-    var p = s.path;
-    bugs.push({ kind: kind, row: s.row, col: s.col, x: p[0][0], y: p[0][1], hp: kind === "boss" ? 2 : 1,
-                mode: "enter", wps: p.slice(1), dir: Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]),
+  function spawnBug(e) {
+    var kind = e.s.kind, p = e.path, s = e;
+    bugs.push({ kind: kind, gx: e.s.gx, gy: e.s.gy, x: p[0][0], y: p[0][1], hp: 1, shield: kind === "bang",
+                mode: "enter", wps: p.slice(1), wpT: 0, dir: Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]),
                 spd: 96 + hard() * 3, turn: 5.5, flash: 0, carry: s.carry, fire: [], ft: 0, home: true });
   }
 
@@ -433,15 +446,19 @@ body{
       if (b.flash > 0) b.flash -= dt;
       if (b.mode === "enter") {
         if (b.wps.length) {
-          if (steer(b, b.wps[0][0], b.wps[0][1], dt) < 7) {
-            b.wps.shift();
+          b.wpT = (b.wpT || 0) + dt;
+          if (steer(b, b.wps[0][0], b.wps[0][1], dt) < 12 || b.wpT > 1.6) {      /* never circle a point forever */
+            b.wps.shift(); b.wpT = 0;
             if (b.wps.length === 3 && stage >= 3 && Math.random() < 0.12) enemyShot(b.x, b.y + 5, true);
           }
         } else goHome(b, dt);
       } else if (b.mode === "dive") {
         b.ft += dt;
         while (b.fire.length && b.ft >= b.fire[0]) { b.fire.shift(); if (b.y < PY - 30) enemyShot(b.x, b.y + 5, true); }
-        if (b.wps.length) { if (steer(b, b.wps[0][0], b.wps[0][1], dt) < 8) b.wps.shift(); }
+        if (b.wps.length) {
+          b.wpT = (b.wpT || 0) + dt;
+          if (steer(b, b.wps[0][0], b.wps[0][1], dt) < 12 || b.wpT > 1.8) { b.wps.shift(); b.wpT = 0; }
+        }
         else { b.x += Math.cos(b.dir) * b.spd * dt; b.y += Math.sin(b.dir) * b.spd * dt; }
         if (b.y > H + 12) {
           if (!b.home) { b.dead = true; return; }
@@ -458,9 +475,10 @@ body{
   }
   function goHome(b, dt) {
     var s = slot(b), d = Math.hypot(s[0] - b.x, s[1] - b.y);
-    if (d < 10) {
+    if (d < 26) {                         /* close in on the spot in a straight line */
       var k = Math.min(1, (b.spd * dt) / Math.max(d, 0.001));
       b.x += (s[0] - b.x) * k; b.y += (s[1] - b.y) * k;
+      b.dir = Math.atan2(s[1] - b.y, s[0] - b.x);
       if (d < 1.5) { b.mode = "form"; b.x = s[0]; b.y = s[1]; }
     } else steer(b, s[0], s[1], dt);
   }
@@ -478,8 +496,8 @@ body{
     if (!ready.length) return;
     var b = ready[(Math.random() * ready.length) | 0];
     dive(b, null);
-    if (b.kind === "boss") {        /* a horned bug brings friends along */
-      ready.filter(function (e) { return e.row === 1 && Math.abs(e.x - b.x) < 24 && e.mode === "form"; })
+    if (b.kind === "bang") {        /* a warning blob brings error windows along */
+      ready.filter(function (e) { return e.kind === "err" && Math.abs(e.x - b.x) < 28 && Math.abs(e.y - b.y) < 16; })
            .slice(0, 2).forEach(function (e) { dive(e, b); e.wps = b.wps.map(function (w) { return [w[0] + (e.x - b.x), w[1]]; }); });
     }
   }
@@ -498,21 +516,22 @@ body{
       bo.face = bo.hp < bo.max * 0.35 ? "hurt" : "angry";
       bo.shootT -= dt;
       if (bo.shootT <= 0 && ship.alive) {
-        var spread = bo.hp < bo.max * 0.5 ? [-46, -22, 0, 22, 46] : [-30, 0, 30];
-        spread.forEach(function (vx) { bombs.push({ x: bo.x, y: bo.y + 8, vx: vx, vy: 82 + hard() * 3 }); });
-        bo.shootT = Math.max(0.9, 1.7 - hard() * 0.05);
+        var spread = bo.hp < bo.max * 0.4 ? [-46, -22, 0, 22, 46] : [-30, 0, 30];
+        spread.forEach(function (vx) { bombs.push({ x: bo.x, y: bo.y + 8, vx: vx, vy: 74 + bo.loop * 8 }); });
+        bo.shootT = Math.max(1.0, 2.1 - bo.loop * 0.3);
         beep(260, 120, 0.15, "square", 0.04);
       }
       bo.summonT -= dt;
       if (bo.summonT <= 0 && bugs.length < 6) {
-        for (var i = 0; i < 3; i++) {
-          var nb = { kind: i === 1 ? "moth" : "byte", row: 3, col: 0, x: bo.x + (i - 1) * 14, y: bo.y + 10, hp: 1, mode: "dive", wps: [], dir: Math.PI / 2,
+        var helpers = bo.loop > 0 ? 3 : 2;
+        for (var i = 0; i < helpers; i++) {
+          var nb = { kind: i === 1 ? "err" : "pip", gx: 4, gy: 3, x: bo.x + (i - 1) * 14, y: bo.y + 10, hp: 1, shield: false, mode: "dive", wps: [], dir: Math.PI / 2,
                      spd: 70, turn: 3, flash: 0, carry: false, fire: [], ft: 0, home: false };
           nb.wps = [[nb.x + (i - 1) * 30, bo.y + 40], [clamp(ship.x + (i - 1) * 24, 10, W - 10), 150], [clamp(ship.x + (i - 1) * 40, 10, W - 10), H + 30]];
           if (Math.random() < 0.5) nb.fire = [0.9];
           bugs.push(nb);
         }
-        bo.summonT = 5;
+        bo.summonT = bo.loop > 0 ? 5 : 6.5;
         SFX.dive();
       }
     } else if (bo.mode === "dizzy") {
@@ -541,7 +560,7 @@ body{
       sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35 + Math.random() * 0.35, c: colors[i % colors.length] });
     }
   }
-  var BURST = { byte: ["#7ff0ff", "#ffffff", "#ffe14a"], moth: ["#ff4fd8", "#ffe14a", "#ffffff"], boss: ["#3fd06a", "#4a8aff", "#ffffff", "#ffe14a"] };
+  var BURST = { pip: ["#8ff0c8", "#ffffff", "#e0fff4"], err: ["#c8b0ff", "#ff6fae", "#fff4d8"], bang: ["#ffc08a", "#ff4a3a", "#fff4d8", "#ffffff"] };
 
   function addScore(n) {
     score += n;
@@ -551,7 +570,7 @@ body{
 
   function killBug(b, i) {
     addScore(POINTS[b.kind][b.mode === "form" ? 0 : 1] * (b.carry && b.mode !== "form" ? 2 : 1));
-    burst(b.x, b.y, BURST[b.kind], b.kind === "boss" ? 14 : 9);
+    burst(b.x, b.y, BURST[b.kind], b.kind === "bang" ? 14 : 9);
     SFX.pop();
     if (b.carry) gigas.push({ x: b.x, y: b.y + 10, vy: 26, t: 0 });
     bugs.splice(i, 1);
@@ -576,10 +595,14 @@ body{
       var s = shots[i], hit = false;
       for (var j = bugs.length - 1; j >= 0; j--) {
         var b = bugs[j], sz = SIZE[b.kind];
-        if (Math.abs(s.x - b.x) <= sz[0] / 2 + 1 && Math.abs(s.y - b.y) <= sz[1] / 2 + 2) {
-          b.hp--; hit = true;
-          if (b.hp > 0) { b.flash = 0.08; SFX.hit(); addScore(10); }
-          else killBug(b, j);
+        var reach = b.shield ? 2 : 0;
+        if (Math.abs(s.x - b.x) <= sz[0] / 2 + 1 + reach && Math.abs(s.y - b.y) <= sz[1] / 2 + 2 + reach) {
+          hit = true;
+          if (b.shield) {                /* the bubble pops first, then the blob */
+            b.shield = false; b.flash = 0.06;
+            burst(b.x, b.y, ["#9fe8ff", "#ffffff"], 12);
+            SFX.glass(); addScore(10);
+          } else killBug(b, j);
           break;
         }
       }
@@ -656,12 +679,10 @@ body{
 
     var fr = ((t * 4) | 0) % 2;
     bugs.forEach(function (b) {
-      var spr;
-      if (b.flash > 0) spr = SPR.flash[b.kind];
-      else if (b.kind === "boss") spr = (b.hp < 2 ? SPR.hurt : SPR.boss)[fr];
-      else spr = SPR[b.kind][fr];
+      var spr = b.flash > 0 ? SPR.flash[b.kind] : SPR[b.kind][(fr + b.gx) % 2];
       g.drawImage(spr, Math.round(b.x - spr.width / 2), Math.round(b.y - spr.height / 2));
-      if (b.carry) g.drawImage(GIGA_TRAP, Math.round(b.x - 8), Math.round(b.y + 4));
+      if (b.shield) g.drawImage(SPR.shield, Math.round(b.x - 7.5), Math.round(b.y - 7.5));
+      if (b.carry) g.drawImage(GIGA_TRAP, Math.round(b.x - 8), Math.round(b.y + 6));
     });
 
     if (boss) {
@@ -756,14 +777,15 @@ body{
     return out + "</ol>";
   }
   function img(c) { return '<img alt="" src="' + c.toDataURL() + '">'; }
+  function blobImg() { var c = canvasOf(15, 15), x = c.getContext("2d"); x.drawImage(SPR.bang[0], 2, 2); x.drawImage(SPR.shield, 0, 0); return c; }
 
   function showTitle() {
     state = "title";
     hideBanner();
     showPanel('<h1><span style="color:#ffd23f">LUMO\'S</span><br><span style="color:#7ff0ff">BUG</span> <span style="color:#ff4fd8">BLASTER</span></h1>' +
       '<p class="dim">SAVE THE BOX FROM THE BUGS!</p>' +
-      '<div class="legend">' + img(SPR.byte[0]) + '<span>50 &middot; 100</span>' + img(SPR.moth[0]) + '<span>80 &middot; 160</span>' +
-      img(SPR.boss[0]) + '<span>150 &middot; 400</span>' + img(GIGA_TRAP) + '<span>FREE GIGA = 2 SHOTS</span></div>' +
+      '<div class="legend">' + img(SPR.pip[0]) + '<span>50 &middot; 100</span>' + img(SPR.err[0]) + '<span>80 &middot; 160</span>' +
+      img(blobImg()) + '<span>150 &middot; 400 (2 HITS)</span>' + img(GIGA_TRAP) + '<span>FREE GIGA = 2 SHOTS</span></div>' +
       '<h2>TOP 10</h2>' + boardHtml(-1) +
       '<p class="blink">PRESS A TO START</p>');
   }
@@ -984,6 +1006,7 @@ body{
         stageT += dt;
         while (spawnList.length && stageT >= spawnList[0].at) spawnBug(spawnList.shift());
         if (!entered && !spawnList.length && bugs.every(function (b) { return b.mode !== "enter"; })) entered = true;
+        if (entered) settleT += dt;
         attack(dt);
       }
       updateBugs(dt);
