@@ -27,8 +27,11 @@
   --lamp:  #ffd98a;
   --ch: clamp(236px, 57vh, 600px);          /* 宝箱の絵の高さ */
   --cw: min(calc(var(--ch) * 1.1111), 106vw);
+  /* 2026-12-15 いちばん下の案内の字（open the chest / one more?）と、画面の下のふちとのすき間。
+     宝箱も言葉の場所も、これに合わせて一緒に上がる。前は5〜10pxしかなくて「ギリギリ」に見えた */
+  --foot: clamp(16px, 5.4vh, 56px);
 }
-@supports (height: 1svh){ :root{ --ch: clamp(236px, 57svh, 600px); } }
+@supports (height: 1svh){ :root{ --ch: clamp(236px, 57svh, 600px); --foot: clamp(16px, 5.4svh, 56px); } }
 *{ box-sizing: border-box; }
 html, body{ margin: 0; padding: 0; height: 100%; }
 body{
@@ -54,7 +57,7 @@ body{
 
 /* ---------- 題（開けるまで） ---------- */
 .hello{
-  position: absolute; left: 0; right: 0; top: 56px; bottom: calc(var(--ch) * .80); z-index: 2; padding: 0 20px;
+  position: absolute; left: 0; right: 0; top: 56px; bottom: calc(var(--ch) * .782 + var(--foot)); z-index: 2; padding: 0 20px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none;
   transition: opacity .3s ease;
 }
@@ -64,9 +67,11 @@ body{
 
 /* ---------- 宝箱 ---------- */
 .chest{
-  position: absolute; left: 50%; bottom: calc(var(--ch) * -.035); z-index: 3; width: var(--cw); height: calc(var(--cw) * .9); margin-left: calc(var(--cw) / -2);
+  position: absolute; left: 50%; bottom: calc(var(--foot) - var(--ch) * .053); z-index: 3; width: var(--cw); height: calc(var(--cw) * .9); margin-left: calc(var(--cw) / -2);
   padding: 0; border: 0; background: none; cursor: pointer; display: block; font: inherit; color: inherit;
 }
+/* 岩の下の影。宝箱を上げて岩の底が見えるようになったので、宙に浮いて見えないように */
+.chest::before{ content: ""; position: absolute; left: -3%; right: -3%; bottom: -6.5%; height: 27%; background: radial-gradient(closest-side, rgba(5,7,3,.92) 0, rgba(5,7,3,.66) 46%, rgba(5,7,3,0) 100%); }
 .chest canvas, .chest img{ position: absolute; display: block; pointer-events: none; }
 .chest .box{ inset: 0; width: 100%; height: 100%; }
 .chest .glow{ width: 168%; height: auto; left: -34%; top: -93%; opacity: 0; transition: opacity .55s ease; }
@@ -76,7 +81,7 @@ body{
 .fx{ position: absolute; left: 50%; bottom: 0; z-index: 5; width: min(100vw, 760px); height: 100%; margin-left: calc(min(100vw, 760px) / -2); pointer-events: none; }
 
 .tip{
-  position: absolute; left: 50%; bottom: max(5px, calc(var(--ch) * .018)); transform: translateX(-50%); z-index: 6; white-space: nowrap; pointer-events: none;
+  position: absolute; left: 50%; bottom: var(--foot); transform: translateX(-50%); z-index: 6; white-space: nowrap; pointer-events: none;
   padding: .1em .8em .24em; border-radius: 99px; background: rgba(20,16,8,.72); color: #ffe7b0; font-style: italic; font-size: clamp(1.7rem, 6vmin, 2.6rem); line-height: 1;
   transition: opacity .3s ease;
 }
@@ -84,7 +89,7 @@ body{
 
 /* ---------- 名言：光の文字（2026-12-15 見本A〜Cからナコロンが A を選択） ---------- */
 .prize{
-  position: absolute; left: 0; right: 0; top: 50px; bottom: calc(var(--cw) * .9 * .835); z-index: 4;
+  position: absolute; left: 0; right: 0; top: 50px; bottom: calc(var(--cw) * .9 * .835 - var(--ch) * .018 + var(--foot)); z-index: 4;
   display: flex; align-items: center; justify-content: center; pointer-events: none; container-type: size;
 }
 .card{ width: min(92vw, 900px); width: min(94cqw, 900px); height: 100%; height: 100cqh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -114,7 +119,7 @@ body{
 @media (max-height: 480px) and (min-aspect-ratio: 3/2){
   :root{ --ch: 90vh; }
   @supports (height: 1svh){ :root{ --ch: 90svh; } }
-  .chest{ left: 75%; } .tip{ left: 75%; bottom: 5px; }
+  .chest{ left: 75%; } .tip{ left: 75%; }
   .hello, .prize{ left: 2%; right: 49%; top: 44px; bottom: 10px; }
   .fx{ left: 0; width: 100%; margin-left: 0; }
 }
