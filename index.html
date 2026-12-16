@@ -876,9 +876,7 @@ body{
   .water-mist .mist-layer:nth-child(2) { left:-35vw; width:170vw; top:  20px; height: 850px; opacity: 0.44; }
   .water-mist .mist-layer:nth-child(3) { left:-25vw; width:150vw; top: 100px; height: 750px; opacity: 0.33; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .water-mist .mist-layer { animation: none; }
-}
+
 
 .ripple{
   position: absolute;
@@ -1924,6 +1922,15 @@ body{
      スクロールの長さは不変。詰め具合を変えたいときはこの2数値だけ動かす。 */
   :root{ --water-tail: 112px; }
   .menu-social{ padding-top: 88px; }
+}
+
+/* 「動きを減らす」設定の端末では、霧・川・SNSのアイコンを止める。Android用の指定にも負けないように、いちばん最後に置く（2026-12-16） */
+@media (prefers-reduced-motion: reduce) {
+  .water-mist .mist-layer,
+  .river-current::before,
+  .river-current::after,
+  .ripple,
+  .social-btn { animation: none !important; }
 }
 </style>
 </head>
