@@ -912,33 +912,17 @@ body{
   to  { transform: translate3d(10%, -2%, 0); }
 }
 
+/* 2026-12-16 PC・Mac・iPad の川を、軽い方式に替えた。線の色・傾き・速さは前と同じ。
+   前は背景の位置を動かしていて、毎コマ全部を塗りなおしていた。いまは、縞を描いた2枚のシートを
+   すべらせるだけ（::before が下へ、::after が上へ）。動かす距離は、縞の周期のちょうど整数倍なので、
+   つなぎ目は見えない。スマホと Android は、下のほうにある専用の川を使う。 */
 .river-current {
   position: absolute;
   inset: -8px 0 0;
   z-index: 4;
   pointer-events: none;
   opacity: 0.84;
-  mix-blend-mode: screen;
-  filter: blur(0.72px) saturate(1.08) url(#gentle-river-undulate);
   overflow: hidden;
-  background:
-    repeating-linear-gradient(5deg,
-      rgba(255,255,255,0) 0 10px,
-      rgba(215,255,238,0.00) 14px,
-      rgba(215,255,238,0.052) 18px,
-      rgba(255,238,184,0.074) 23px,
-      rgba(215,255,238,0.044) 28px,
-      rgba(255,255,255,0.00) 34px),
-    repeating-linear-gradient(-4deg,
-      rgba(255,255,255,0) 0 14px,
-      rgba(197,236,255,0.00) 18px,
-      rgba(197,236,255,0.046) 23px,
-      rgba(224,255,235,0.060) 28px,
-      rgba(197,236,255,0.036) 33px,
-      rgba(255,255,255,0.00) 40px);
-  background-size: 100% 100%, 100% 100%;
-  background-position: 0 0, 0 0;
-  background-repeat: repeat-y;
   -webkit-mask-image: linear-gradient(to bottom,
       transparent 0,
       rgba(0,0,0,0.16) 14px,
@@ -955,90 +939,76 @@ body{
       rgba(0,0,0,0.54) 68%,
       rgba(0,0,0,0.34) 90%,
       transparent 100%);
-  animation: riverCurrentDrift 680s linear infinite;
 }
 
-.river-current::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  opacity:0.42;
-  mix-blend-mode:screen;
-  background:
-    repeating-linear-gradient(4deg,
-      rgba(255,255,255,0) 0 12px,
-      rgba(220,255,240,0.00) 16px,
-      rgba(220,255,240,0.040) 20px,
-      rgba(255,240,190,0.058) 26px,
-      rgba(220,255,240,0.034) 31px,
-      rgba(255,255,255,0.00) 38px),
-    repeating-linear-gradient(-3deg,
-      rgba(255,255,255,0) 0 18px,
-      rgba(190,232,255,0.00) 22px,
-      rgba(190,232,255,0.038) 27px,
-      rgba(224,255,235,0.050) 32px,
-      rgba(190,232,255,0.030) 36px,
-      rgba(255,255,255,0.00) 44px);
-  background-size: 100% 100%, 100% 100%;
-  background-position: 0 0, 0 0;
-  background-repeat: repeat-y;
-  filter: blur(1.15px);
-  animation: riverCurrentFill 840s linear infinite;
-}
-
+.river-current::before,
 .river-current::after{
   content:"";
   position:absolute;
-  left:-4%; right:-4%; top:40%; bottom:-4%;
+  left:0; right:0; bottom:0;
   pointer-events:none;
-  opacity:0.88;
-  mix-blend-mode:screen;
+}
+.river-current::before{
+  top:-648.47px;
   background:
     repeating-linear-gradient(5deg,
+      rgba(255,255,255,0) 0 10px,
+      rgba(215,255,238,0.000) 14px,
+      rgba(215,255,238,0.052) 18px,
+      rgba(255,238,184,0.074) 23px,
+      rgba(215,255,238,0.044) 28px,
+      rgba(255,255,255,0) 34px),
+    repeating-linear-gradient(4deg,
       rgba(255,255,255,0) 0 12px,
-      rgba(220,255,240,0.00) 16px,
-      rgba(220,255,240,0.080) 21px,
-      rgba(255,238,184,0.062) 26px,
-      rgba(220,255,240,0.048) 31px,
-      rgba(255,255,255,0.00) 38px),
+      rgba(220,255,240,0.000) 16px,
+      rgba(220,255,240,0.017) 20px,
+      rgba(255,240,190,0.024) 26px,
+      rgba(220,255,240,0.014) 31px,
+      rgba(255,255,255,0) 38.053px),
+    repeating-linear-gradient(5deg,
+      rgba(255,255,255,0) 0 12px,
+      rgba(220,255,240,0.000) 16px,
+      rgba(220,255,240,0.044) 21px,
+      rgba(255,238,184,0.034) 26px,
+      rgba(220,255,240,0.026) 31px,
+      rgba(255,255,255,0) 38px);
+  animation: riverSheetDown 24.5s linear infinite;
+}
+.river-current::after{
+  top:0;
+  bottom:-842.05px;
+  background:
+    repeating-linear-gradient(-4deg,
+      rgba(255,255,255,0) 0 14px,
+      rgba(197,236,255,0.000) 18px,
+      rgba(197,236,255,0.046) 23px,
+      rgba(224,255,235,0.060) 28px,
+      rgba(197,236,255,0.036) 33px,
+      rgba(255,255,255,0) 40px),
+    repeating-linear-gradient(-3deg,
+      rgba(255,255,255,0) 0 18px,
+      rgba(190,232,255,0.000) 22px,
+      rgba(190,232,255,0.016) 27px,
+      rgba(224,255,235,0.021) 32px,
+      rgba(190,232,255,0.013) 36px,
+      rgba(255,255,255,0) 44.258px),
     repeating-linear-gradient(-4deg,
       rgba(255,255,255,0) 0 16px,
-      rgba(190,232,255,0.00) 20px,
-      rgba(190,232,255,0.060) 25px,
-      rgba(224,255,235,0.042) 30px,
-      rgba(190,232,255,0.034) 34px,
-      rgba(255,255,255,0.00) 42px);
-  background-size: 100% 100%, 100% 100%;
-  background-position: 0 0, 0 0;
-  background-repeat: repeat-y;
-  filter: blur(0.82px);
-  -webkit-mask-image: linear-gradient(to bottom,
-      transparent 0,
-      rgba(0,0,0,0.24) 12px,
-      rgba(0,0,0,0.72) 34%,
-      rgba(0,0,0,0.84) 74%,
-      transparent 100%);
-          mask-image: linear-gradient(to bottom,
-      transparent 0,
-      rgba(0,0,0,0.24) 12px,
-      rgba(0,0,0,0.72) 34%,
-      rgba(0,0,0,0.84) 74%,
-      transparent 100%);
-  animation: riverCurrentLowerDrift 620s linear infinite;
+      rgba(190,232,255,0.000) 20px,
+      rgba(190,232,255,0.033) 25px,
+      rgba(224,255,235,0.023) 30px,
+      rgba(190,232,255,0.019) 34px,
+      rgba(255,255,255,0) 42px);
+  animation: riverSheetUp 40.9s linear infinite;
 }
 
-@keyframes riverCurrentDrift {
-  0%   { background-position: 0 0, 0 0; }
-  100% { background-position: 0 17986px, 0 -13994px; }
+@keyframes riverSheetDown{
+  from{ transform: translate3d(0, 0, 0); }
+  to  { transform: translate3d(0, 648.47px, 0); }
 }
-@keyframes riverCurrentFill {
-  0%   { background-position: 0 0, 0 0; }
-  100% { background-position: 0 22018px, 0 -15994px; }
-}
-@keyframes riverCurrentLowerDrift {
-  0%   { background-position: 0 0, 0 0; }
-  100% { background-position: 0 17013px, 0 -13010px; }
+@keyframes riverSheetUp{
+  from{ transform: translate3d(0, 0, 0); }
+  to  { transform: translate3d(0, -842.05px, 0); }
 }
 
 /* 2026-08-19 見出しを「くり抜き金文字＋シマー」から「1文字ずつのべた塗り」に変更。
@@ -1453,26 +1423,9 @@ body{
    PC and large tablet keep the completed river look.
    ============================================================ */
 
-/* Large tablet: keep the successful PC-like river. */
+/* Large tablet: the same river, a little fainter. */
 @media (min-width: 701px) and (max-width: 900px){
-  .river-current{
-    opacity: 0.68;
-    filter: blur(0.78px) saturate(1.06);
-    animation: riverCurrentDrift 680s linear infinite;
-  }
-
-  .river-current::before{
-    opacity: 0.32;
-    filter: blur(1.2px);
-    animation: riverCurrentFill 840s linear infinite;
-  }
-
-  .river-current::after{
-    top: 44%;
-    opacity: 0.24;
-    filter: blur(1.15px);
-    animation: riverCurrentLowerDrift 620s linear infinite;
-  }
+  .river-current{ opacity: 0.64; }
 }
 
 /* Mini tablet: v22 fine-stripe transform patch. */
@@ -1918,6 +1871,11 @@ body{
       animation: none !important;
       transform: translateZ(0) !important;
       filter: none !important;
+      mix-blend-mode: screen;
+    }
+    @media (min-width: 701px){
+      .river-current::before,
+      .river-current::after { mix-blend-mode: screen; }
     }
     .river-current::before {
       content: "" !important;
@@ -1989,10 +1947,6 @@ body{
     <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
   </filter>
 
-  <filter id="gentle-river-undulate" x="-8%" y="-8%" width="116%" height="116%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.0042 0.028" numOctaves="2" seed="5" result="gentleNoise" />
-    <feDisplacementMap in="SourceGraphic" in2="gentleNoise" scale="3.4" xChannelSelector="R" yChannelSelector="G" />
-  </filter>
 
 </svg>
 
