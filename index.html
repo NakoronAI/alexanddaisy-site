@@ -1826,39 +1826,67 @@ body{
 }
 
 .gift-gem{
+  position: relative;
   display: block;
   width: 20cqw;
-  height: auto;
+  aspect-ratio: 1;
+}
+.gift-gem svg{
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   filter:
      drop-shadow(0 1px 2px rgba(20,4,8,0.60))
-     drop-shadow(0 0 5px rgba(235,55,75,0.85));
+     drop-shadow(0 0 4px rgba(235,55,75,0.70));
+}
+.gift-gem .gem-glow{
+  position: absolute;
+  inset: 0;
+  opacity: 0;
   animation: gemBreath 2.4s ease-in-out infinite;
 }
-@keyframes gemBreath{
-  0%, 100% { filter:
-     drop-shadow(0 1px 2px rgba(20,4,8,0.60))
-     drop-shadow(0 0 4px rgba(235,55,75,0.70)); }
-  50%      { filter:
+.gift-gem .gem-glow svg{
+  filter:
      drop-shadow(0 1px 2px rgba(20,4,8,0.60))
      drop-shadow(0 0 12px rgba(255,80,100,1))
-     drop-shadow(0 0 22px rgba(235,55,75,0.55)); }
+     drop-shadow(0 0 22px rgba(235,55,75,0.55));
+}
+@keyframes gemBreath{
+  0%, 100% { opacity: 0; }
+  50%      { opacity: 1; }
+}
+.gift-gem .gem-window{
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 4.2%, 87.5% 39.6%, 50% 95.8%, 12.5% 39.6%);
 }
 .gift-gem .gem-shine{
+  position: absolute;
+  top: -10%;
+  left: -20%;
+  width: 34%;
+  height: 120%;
+  background: linear-gradient(to right, rgba(255,255,255,0) 0, rgba(255,255,255,0.9) 45%, rgba(255,255,255,0.9) 55%, rgba(255,255,255,0) 100%);
   opacity: 0;
   animation: gemFlash 2s ease-in-out infinite;
 }
 @keyframes gemFlash{
-  0%, 50%, 100% { opacity: 0;    transform: translateX(-4px); }
+  0%, 50%, 100% { opacity: 0;    transform: translateX(-20%) skewX(-12deg); }
   62%           { opacity: 0.95; }
-  78%           { opacity: 0;    transform: translateX(26px); }
+  78%           { opacity: 0;    transform: translateX(330%) skewX(-12deg); }
 }
 .gift-gem .gem-spark{
-  transform-origin: center;
-  transform-box: fill-box;
+  position: absolute;
+  left: 63.5%;
+  top: 39.4%;
+  width: 9.6%;
+  height: 9.6%;
+  border-radius: 50%;
+  background: #fff;
   animation: gemTwinkle 1.5s ease-in-out infinite;
 }
-.gift-gem .gem-spark.s2{ animation-delay: 0.7s; }
+.gift-gem .gem-spark.s2{ left: 27.7%; top: 39.4%; width: 7.9%; height: 7.9%; animation-delay: 0.7s; }
 @keyframes gemTwinkle{
   0%, 100% { opacity: 0.35; transform: scale(0.6);  }
   50%      { opacity: 1;    transform: scale(1.45); }
@@ -1879,14 +1907,14 @@ body{
   animation: gemSweep 0.9s ease-out 1;
 }
 @keyframes gemSweep{
-  0%   { opacity: 0;    transform: translateX(0); }
+  0%   { opacity: 0;    transform: translateX(0) skewX(-12deg); }
   16%  { opacity: 0.9;  }
-  100% { opacity: 0;    transform: translateX(26px); }
+  100% { opacity: 0;    transform: translateX(330%) skewX(-12deg); }
 }
 
 @media (prefers-reduced-motion: reduce){
   .hotspot.is-gift .gift-word{ transition: none; }
-  .gift-gem{ animation: none !important; }
+  .gift-gem .gem-glow{ animation: none !important; }
   .gift-gem .gem-spark{ animation: none !important; opacity: 0.5; }
   .gift-gem .gem-shine{ animation: none !important; opacity: 0; }
 }
@@ -2241,7 +2269,6 @@ const SOCIAL = [
         '<stop offset="55%" stop-color="#ff9aac" stop-opacity="0.12"/>' +
         '<stop offset="100%" stop-color="#ff9aac" stop-opacity="0"/>' +
       '</linearGradient>' +
-      '<clipPath id="gemClip"><polygon points="12,1 21,9.5 12,23 3,9.5"/></clipPath>' +
     '</defs>' +
     '<polygon points="12,1 21,9.5 12,23 3,9.5" fill="url(#gemBody)"/>' +
     '<polygon points="3,9.5 12,11 12,23"  fill="#2c0710" fill-opacity="0.62"/>' +
@@ -2254,9 +2281,7 @@ const SOCIAL = [
     '<path d="M12,1.3 L3.2,9.4"  stroke="#ffdbe1" stroke-opacity="0.90" stroke-width="1"   fill="none" stroke-linecap="round"/>' +
     '<path d="M12,1.3 L20.8,9.4" stroke="#ffa6b6" stroke-opacity="0.55" stroke-width="0.8" fill="none" stroke-linecap="round"/>' +
     '<path d="M3.2,9.6 L12,22.7" stroke="#c83048" stroke-opacity="0.50" stroke-width="0.7" fill="none" stroke-linecap="round"/>' +
-    '<circle class="gem-spark" cx="16.4" cy="10.6" r="1.15" fill="#fff"/>' +
-    '<circle class="gem-spark s2" cx="7.6" cy="10.4" r="0.95" fill="#fff"/>' +
-    '<polygon class="gem-shine" points="-3,-3 4,-3 0,27 -7,27" fill="#ffffff" fill-opacity="0.90" clip-path="url(#gemClip)"/>';
+    '';
 
   function setLinkTarget(a, href) {
     if (/^https?:/i.test(href)) {
@@ -2301,7 +2326,12 @@ const SOCIAL = [
       }
       giftFace.innerHTML =
         '<span class="gift-word">GIFT</span>' +
-        '<svg class="gift-gem" viewBox="0 0 24 24" aria-hidden="true">' + GEM_SVG + '</svg>';
+        '<span class="gift-gem" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24">' + GEM_SVG + '</svg>' +
+          '<span class="gem-glow"><svg viewBox="0 0 24 24">' + GEM_SVG + '</svg></span>' +
+          '<span class="gem-window"><i class="gem-shine"></i></span>' +
+          '<i class="gem-spark"></i><i class="gem-spark s2"></i>' +
+        '</span>';
       a.appendChild(giftFace);
     }
 
