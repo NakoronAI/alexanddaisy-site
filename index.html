@@ -549,54 +549,6 @@ body{
   100% { opacity: 0;   transform: translateY(-34px) scale(1.1); }
 }
 
-.fairy-dust{
-  position: absolute;
-  pointer-events: none;
-  opacity: 0;
-  animation: fairy-rise var(--dur) ease-in-out var(--delay) infinite;
-}
-.fairy-core{
-  display: block;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: radial-gradient(circle,
-              rgba(255,252,235,1)   0%,
-              rgba(var(--c1), 0.95) 35%,
-              rgba(var(--c2), 0)    75%);
-  box-shadow:
-    0 0 calc(var(--size) * 0.7) calc(var(--size) * 0.18) rgba(var(--c1), 0.65),
-    0 0 calc(var(--size) * 1.6) calc(var(--size) * 0.45) rgba(var(--c2), 0.30);
-  animation: fairy-twinkle var(--tw) ease-in-out var(--delay) infinite;
-}
-.fairy-dust.is-star .fairy-core{
-  border-radius: 0;
-  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%,
-                     50% 100%, 39% 61%, 0% 50%, 39% 39%);
-  background: radial-gradient(circle,
-              rgba(255,253,240,1)   0%,
-              rgba(var(--c1), 1)    45%,
-              rgba(var(--c2), 0.2)  100%);
-}
-
-@keyframes fairy-rise{
-  0%   { opacity: 0;
-         transform: translate3d(0, 0, 0); }
-  10%  { opacity: var(--peak); }
-  25%  { transform: translate3d(var(--sway), calc(var(--rise) * 0.25), 0); }
-  50%  { transform: translate3d(calc(var(--sway) * -0.8), calc(var(--rise) * 0.5), 0);
-         opacity: calc(var(--peak) * 0.85); }
-  75%  { transform: translate3d(var(--sway), calc(var(--rise) * 0.75), 0); }
-  90%  { opacity: calc(var(--peak) * 0.9); }
-  100% { opacity: 0;
-         transform: translate3d(0, var(--rise), 0); }
-}
-
-@keyframes fairy-twinkle{
-  0%, 100% { transform: scale(0.65) rotate(0deg);  filter: brightness(0.9); }
-  50%      { transform: scale(1.35) rotate(22deg); filter: brightness(1.9); }
-}
-
 .menu-social{
   margin-top: 64px;
   padding-top: 60px;
@@ -933,11 +885,6 @@ body{
 }
 @media (prefers-reduced-motion: reduce) {
   .water-mist .mist-layer { animation: none; }
-}
-
-.lower-water-undulate,
-.lower-water-undulate::after{
-  display:none;
 }
 
 .ripple{
@@ -2047,10 +1994,6 @@ body{
     <feDisplacementMap in="SourceGraphic" in2="gentleNoise" scale="3.4" xChannelSelector="R" yChannelSelector="G" />
   </filter>
 
-  <filter id="lower-water-undulate-filter" x="-14%" y="-14%" width="128%" height="128%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.028" numOctaves="2" seed="11" result="lowerNoise" />
-    <feDisplacementMap in="SourceGraphic" in2="lowerNoise" scale="10" xChannelSelector="R" yChannelSelector="G" />
-  </filter>
 </svg>
 
 <div class="world-veil" aria-hidden="true"></div>
@@ -2073,7 +2016,7 @@ body{
 </div>
 
 <nav class="visit-rooms" aria-label="Visit rooms">
-  <div class="water" id="waterLayer" aria-hidden="true"><div class="water-reflection-image" aria-hidden="true"></div><div class="lower-water-undulate" aria-hidden="true"></div><svg class="ripple ripple-a" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><filter id="rwA" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.009 0.020" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.80  0 0 0 0 0.87  0 0 0 0 0.82  0 0 0 0.9 -0.42"/><feGaussianBlur stdDeviation="1.3"/></filter><rect width="100%" height="100%" filter="url(#rwA)"/></svg><svg class="ripple ripple-b" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><filter id="rwB" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.026" numOctaves="2" seed="23" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.15  0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0.8 -0.34"/><feGaussianBlur stdDeviation="1.6"/></filter><rect width="100%" height="100%" filter="url(#rwB)"/></svg><div class="river-current" aria-hidden="true"></div></div><div class="water-mist" aria-hidden="true"><div class="mist-layer"></div><div class="mist-layer"></div><div class="mist-layer"></div></div>
+  <div class="water" id="waterLayer" aria-hidden="true"><div class="water-reflection-image" aria-hidden="true"></div><svg class="ripple ripple-a" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><filter id="rwA" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.009 0.020" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.80  0 0 0 0 0.87  0 0 0 0 0.82  0 0 0 0.9 -0.42"/><feGaussianBlur stdDeviation="1.3"/></filter><rect width="100%" height="100%" filter="url(#rwA)"/></svg><svg class="ripple ripple-b" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><filter id="rwB" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.026" numOctaves="2" seed="23" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.15  0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0.8 -0.34"/><feGaussianBlur stdDeviation="1.6"/></filter><rect width="100%" height="100%" filter="url(#rwB)"/></svg><div class="river-current" aria-hidden="true"></div></div><div class="water-mist" aria-hidden="true"><div class="mist-layer"></div><div class="mist-layer"></div><div class="mist-layer"></div></div>
   <h2 aria-label="Alex &amp; Daisy"><span>A</span><span>l</span><span>e</span><span>x</span> <span>&amp;</span> <span>D</span><span>a</span><span>i</span><span>s</span><span>y</span><i class="title-echo" aria-hidden="true"><span>A</span><span>l</span><span>e</span><span>x</span> <span>&amp;</span> <span>D</span><span>a</span><span>i</span><span>s</span><span>y</span></i></h2>
   <div id="menuRows"></div>
   <div class="menu-social" id="menuSocial"></div>
@@ -2091,11 +2034,6 @@ const SHOW_HOTSPOT_OUTLINES = false;
 const GLOW = {
   hover: 0.55,
   click: 0.90
-};
-
-const SPARKLES = {
-  enabled: false,
-  count: 22
 };
 
 const HOTSPOTS = [
@@ -2606,43 +2544,6 @@ const SOCIAL = [
     });
   }
   buildSocial();
-
-  function buildFairyDust() {
-    if (!SPARKLES.enabled || reducedMotion) return;
-    /* スマホでは粒と光輪を小さく・静かに（霊魂化防止） */
-    const small = window.matchMedia("(max-width: 600px)").matches;
-    const sizeK = small ? 0.55 : 1;
-    const peakK = small ? 0.75 : 1;
-    const tones = [
-      ["255,216,110", "255,170,60"],
-      ["255,196,86",  "230,140,40"],
-      ["255,232,170", "255,196,120"],
-      ["255,184,128", "240,140,80"]
-    ];
-    for (let i = 0; i < SPARKLES.count; i++) {
-      const dust = document.createElement("span");
-      dust.className = "fairy-dust" + (Math.random() < 0.35 ? " is-star" : "");
-      const tone = tones[Math.floor(Math.random() * tones.length)];
-
-      dust.style.left = (4 + Math.random() * 92) + "%";
-      dust.style.top  = (24 + Math.random() * 68) + "%";
-      dust.style.setProperty("--c1",   tone[0]);
-      dust.style.setProperty("--c2",   tone[1]);
-      dust.style.setProperty("--size", ((6 + Math.random() * 8) * sizeK).toFixed(1) + "px");
-      dust.style.setProperty("--rise", (-(70 + Math.random() * 130)).toFixed(0) + "px");
-      dust.style.setProperty("--sway", (18 + Math.random() * 30).toFixed(0) + "px");
-      dust.style.setProperty("--dur",  (7 + Math.random() * 7).toFixed(1) + "s");
-      dust.style.setProperty("--tw",   (1.3 + Math.random() * 1.7).toFixed(1) + "s");
-      dust.style.setProperty("--delay",(Math.random() * 8).toFixed(1) + "s");
-      dust.style.setProperty("--peak", ((0.8 + Math.random() * 0.2) * peakK).toFixed(2));
-
-      const core = document.createElement("i");
-      core.className = "fairy-core";
-      dust.appendChild(core);
-      stage.appendChild(dust);
-    }
-  }
-  buildFairyDust();
 
   HOTSPOTS.forEach(function (spot) {
     stage.appendChild(buildHotspot(spot));
