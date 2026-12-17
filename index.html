@@ -457,6 +457,145 @@ body{
 }
 
 
+/* ===== 家の中の気配（2026-12-16 見本4つから、ナコロンが「窓の影絵」「卵の光」「水の下の影」を採用） =====
+   ときどき、窓を誰かの影が通る。窓の明かりがゆれて、デイジーの卵がゆっくり光る。
+   house.png は無変更で、上に小さく重ねるだけ。動かすのは transform と opacity だけで、
+   やわらかさは絵に焼きこんであるので filter は使わない。影は、出番のあいだしか置かない。
+   部品は、家の絵が出てから JS（houseLife）が置く。「動きを減らす」設定の端末には置かない。
+   影の絵の作り方は、プロジェクトの claude/top_shadows.py。作りなおしたら ?v= の数字を上げること。 */
+.house-life{
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* 窓の明かりのゆれ。2枚をちがう速さでちらつかせて、ろうそくみたいに。
+   場所は家の絵（1672×941）の 左600 上358 幅480 高さ363 の中の % */
+.lamp-flicker{
+  --lamp: rgba(255,226,150,0.72) 0, rgba(255,190,90,0.34) 45%, rgba(255,170,70,0) 100%;
+  position: absolute;
+  left: 35.885%;
+  top: 38.045%;
+  width: 28.708%;
+  height: 38.576%;
+  opacity: 0.25;
+  background:
+    radial-gradient(7.1% 9.4% at 13.8% 19.8%, var(--lamp)),
+    radial-gradient(7.1% 9.4% at 13.5% 81.8%, var(--lamp)),
+    radial-gradient(8.8% 11.6% at 50.4% 82.4%, var(--lamp));
+  animation: lampFlicker 5.2s steps(1) infinite;
+}
+.lamp-flicker.second{
+  background:
+    radial-gradient(7.1% 9.4% at 50.2% 12.7%, var(--lamp)),
+    radial-gradient(7.1% 9.4% at 86.3% 21.5%, var(--lamp)),
+    radial-gradient(9.6% 12.7% at 35% 76.9%, var(--lamp)),
+    radial-gradient(6.7% 8.8% at 88.3% 84.6%, var(--lamp));
+  animation-duration: 6.7s;
+  animation-delay: -2.9s;
+}
+@keyframes lampFlicker{
+  0%  { opacity: 0.2; }
+  9%  { opacity: 0.6; }
+  16% { opacity: 0.35; }
+  24% { opacity: 0.85; }
+  37% { opacity: 0.5; }
+  44% { opacity: 0.95; }
+  58% { opacity: 0.6; }
+  63% { opacity: 0.15; }
+  66% { opacity: 0.7; }
+  79% { opacity: 0.4; }
+  88% { opacity: 0.8; }
+}
+
+/* デイジーが抱いている卵の光 */
+.egg-glow{
+  position: absolute;
+  left: 46.5%;
+  top: 77.9%;
+  width: 12.5%;
+  height: 22.2%;
+  opacity: 0.1;
+  background: radial-gradient(closest-side, rgba(255,224,140,0.8) 0, rgba(255,176,70,0.5) 24%, rgba(255,140,40,0.16) 54%, rgba(255,140,40,0) 90%);
+  animation: eggGlow 6.4s ease-in-out infinite;
+}
+@keyframes eggGlow{
+  0%, 100% { opacity: 0.08; }
+  30% { opacity: 0.5; }
+  42% { opacity: 0.3; }
+  58% { opacity: 0.85; }
+  72% { opacity: 0.5; }
+}
+
+/* 窓を通る影。絵は6人ぶんの横ならびで、--who は左から何番目か（0〜5） */
+.window-pane{
+  position: absolute;
+  overflow: hidden;
+}
+.window-shadow{
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 90%;
+  aspect-ratio: 100 / 120;
+  opacity: 0.84;
+}
+.window-shadow b{
+  position: absolute;
+  inset: 0;
+  background: url("images/top/window_cast.webp?v=1") calc(var(--who) * 20%) 0 / 600% 100% no-repeat;
+}
+.window-pane.walk .window-shadow{ animation: shadowWalk 4.4s both; }
+.window-pane.walk .window-shadow b{ animation: shadowBob 0.34s steps(1) infinite; }
+.window-pane.peek .window-shadow{ animation: shadowPeek 4.6s both; }
+/* 「だれか」。手をあげて、明かりが消えて、いなくなる */
+.window-pane.someone .window-shadow{ animation: shadowSomeone 5.4s both; }
+.window-pane.someone::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #1c0c02;
+  opacity: 0;
+  animation: lampOut 5.4s steps(1) both;
+}
+@keyframes shadowWalk{
+  0%   { transform: translateX(-105%); animation-timing-function: steps(9); }
+  38%  { transform: translateX(-9%);   animation-timing-function: steps(1); }
+  60%  { transform: translateX(-9%);   animation-timing-function: steps(10); }
+  100% { transform: translateX(88%); }
+}
+@keyframes shadowBob{
+  0%  { transform: none; }
+  50% { transform: translateY(3%) rotate(-1.5deg); }
+}
+@keyframes shadowPeek{
+  0%   { transform: translate(-9%, 105%); animation-timing-function: steps(6); }
+  22%  { transform: translate(-9%, 0); animation-timing-function: steps(1); }
+  45%  { transform: translate(-15%, 0) rotate(-5deg); animation-timing-function: steps(1); }
+  62%  { transform: translate(-3%, 0) rotate(5deg); animation-timing-function: steps(1); }
+  78%  { transform: translate(-9%, 0); animation-timing-function: steps(4); }
+  100% { transform: translate(-9%, 105%); }
+}
+@keyframes shadowSomeone{
+  0%   { transform: translateX(-105%); animation-timing-function: steps(12); }
+  46%  { transform: translateX(-9%); animation-timing-function: steps(1); }
+  80%  { transform: translateX(-9%) scale(1.12); animation-timing-function: steps(1); }
+  88%, 100% { transform: translateX(-110%); }
+}
+@keyframes lampOut{
+  0%  { opacity: 0; }
+  80% { opacity: 0.75; }
+  86% { opacity: 0.1; }
+  88% { opacity: 0.75; }
+  94% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce){
+  .house-life{ display: none; }
+}
+
+
 @media (prefers-reduced-motion: reduce){
   .canopy-sparkles{ display:none; }
 }
@@ -2164,6 +2303,47 @@ const SOCIAL = [
     parent.appendChild(part);
     return part;
   }
+
+  /* ── 家の中の気配（CSSは「家の中の気配」） ── */
+  (function houseLife() {
+    if (reducedMotion || !("IntersectionObserver" in window)) return;
+    /* 窓ガラスの場所。家の絵（1672×941）の中の [左, 上, 幅, 高さ]。順番は アレックス、デイジー、ギガ、Mr. T、ルモ */
+    const PANES = [[644, 392, 51, 85], [818, 372, 51, 95], [989, 392, 49, 85], [640, 607, 51, 89], [990, 607, 51, 89]];
+    const SOMEONE = 5;             /* window_cast.webp のいちばん右。誰でもない影 */
+    const SOMEONE_CHANCE = 0.12;   /* 出る割合。最初の3回には出ない */
+    const LENGTH = { walk: 4400, peek: 4600, someone: 5400 };   /* CSS の animation の長さと同じにする */
+    let life = null, pane = null, lastPane = -1, shown = 0;
+
+    function passBy() {
+      if (pane) pane.remove();
+      let w;
+      do { w = Math.floor(Math.random() * PANES.length); } while (w === lastPane);
+      lastPane = w;
+      shown += 1;
+      const stranger = shown > 3 && Math.random() < SOMEONE_CHANCE;
+      const how = stranger ? "someone" : Math.random() < 0.6 ? "walk" : "peek";
+      const p = PANES[w];
+      const here = addPart(life, "div", "window-pane " + how);
+      here.style.cssText = "left:" + p[0] / 16.72 + "%;top:" + p[1] / 9.41 + "%;width:" + p[2] / 16.72 + "%;height:" + p[3] / 9.41 + "%;" +
+        (!stranger && Math.random() < 0.5 ? "transform:scaleX(-1)" : "");
+      const shadow = addPart(here, "i", "window-shadow");
+      /* 7割は部屋の持ち主、3割はほかの誰かが遊びに来ている */
+      addPart(shadow, "b", "").style.setProperty("--who", stranger ? SOMEONE : Math.random() < 0.7 ? w : Math.floor(Math.random() * PANES.length));
+      shadow.addEventListener("animationend", function () { here.remove(); });
+      pane = here;
+      return LENGTH[how];
+    }
+    function moveIn() {
+      life = addPart(stage, "div", "house-life");
+      life.setAttribute("aria-hidden", "true");
+      addPart(life, "i", "lamp-flicker");
+      addPart(life, "i", "lamp-flicker second");
+      addPart(life, "i", "egg-glow");
+      nowAndThen(stage, 2200, passBy, function () { return 1200 + Math.random() * 3600; });
+    }
+    if (houseArt.complete) moveIn();
+    else houseArt.addEventListener("load", moveIn, { once: true });
+  })();
 
   const GEM_SVG =
     '<defs>' +
