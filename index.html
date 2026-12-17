@@ -2746,22 +2746,38 @@ const SOCIAL = [
     if (reducedMotion || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
     const water = document.getElementById("waterLayer");
     const SWIMMERS = ["spino", "neck", "fish"];   /* 出る順番。増やすときは、絵とCSSも足す */
+    const REST = [800, 2400];                     /* 1匹いなくなってから、次が出るまで（ミリ秒） */
     const STEEPEST = { spino: 22, neck: 30, fish: 24 };   /* ななめに泳ぐときの、いちばん急な角度 */
     const deepWater = addPart(water, "div", "river-deep");
-    let swimmer = null, turn = 0;
+    let swimmer = null, turn = 0, timer = 0, settle = 0, scrolledAt = 0, seen = false, shown = 0;
     /* 前に来たときの続きから出す（来るたびに、ちがう影が最初に通る） */
     try { turn = Number(localStorage.getItem("adRiverTurn")) || 0; } catch (e) { /* 使えない端末では、いつも最初から */ }
 
     function between(a, b) { return a + Math.random() * (b - a); }
 
+    /* 次の1匹を、wait ミリ秒あとに出す。水が見えていないあいだは出さない */
+    function next(wait) {
+      window.clearTimeout(timer);
+      if (seen && !document.hidden) timer = window.setTimeout(swim, wait);
+    }
+    /* いまの1匹を、すっと消す */
+    function leave() {
+      const gone = swimmer;
+      swimmer = null;
+      gone.animate([{ opacity: getComputedStyle(gone).opacity }, { opacity: 0 }], { duration: 500, fill: "forwards" }).onfinish = function () { gone.remove(); };
+    }
+
     function swim() {
-      if (swimmer) swimmer.remove();
+      if (Date.now() - scrolledAt < 250) { next(300); return; }   /* スクロールが止まるまで待つ */
+      if (swimmer) leave();
       const who = SWIMMERS[turn % SWIMMERS.length];
       turn = (turn + 1) % SWIMMERS.length;
       try { localStorage.setItem("adRiverTurn", String(turn)); } catch (e) { /* 同上 */ }
 
       /* 深さ。0 は水面のすぐ下、1 は深いところ。はじめと終わりで変わるので、浮かんできたり、もぐっていったりする */
-      const depthIn = Math.random(), depthOut = Math.random(), depth = (depthIn + depthOut) / 2;
+      /* 最初の1匹は、気づいてもらえるように必ず浅いところ。そのあとも、浅いほうが少し多い */
+      const deepest = shown ? 1 : 0.25;
+      const depthIn = Math.pow(Math.random(), 1.4) * deepest, depthOut = Math.pow(Math.random(), 1.4) * deepest, depth = (depthIn + depthOut) / 2;
       const here = addPart(water, "div", "river-shadow " + who + (depth > 0.5 ? " deep" : ""));
       addPart(here, "i", "");
       here.style.setProperty("--stroke", (2.4 + depth).toFixed(2) + "s");
@@ -2771,18 +2787,21 @@ const SOCIAL = [
       const shore = deepWater.offsetTop - tall * 0.1;
       const high = Math.max(shore, -box.top - tall * 0.1);
       const low = Math.max(high, Math.min(box.height, window.innerHeight - box.top) - tall * 0.75);
-      const way = box.width + long, toRight = Math.random() < 0.5;
+      /* 画面のはしから頭が少し出たところで浮かびあがって、反対のはしで消える（はしの外を泳ぐ、見えない時間をへらす） */
+      const start = -0.78 * long, way = box.width + 0.56 * long, toRight = Math.random() < 0.5;
 
       /* 通り道を3本考えて、題名や札にいちばんかくれないものを選ぶ */
       const signs = Array.from(document.querySelectorAll(".visit-rooms h2 > span, #menuRows a")).map(function (el) { return el.getBoundingClientRect(); });
       let path = null, least = Infinity;
       for (let n = 0; n < 3; n++) {
         const middle = between(high, low);
-        const climb = Math.tan(between(-STEEPEST[who], STEEPEST[who]) * Math.PI / 180) * way / 2;
+        /* ななめでも、通り道のほとんどが画面の中に入るようにする */
+        const room = Math.min(Math.tan(STEEPEST[who] * Math.PI / 180) * way / 2, (low + tall * 0.25 - middle) / 0.76, (middle - high + tall * 0.35) / 0.76);
+        const climb = between(-room, room);
         const from = Math.max(shore, middle - climb), to = Math.max(shore, middle + climb);
         const bend = between(-0.12, 0.12) * tall;
         const hidden = signs.reduce(function (sum, r) {
-          const across = (r.left + r.width / 2 + long / 2) / way;
+          const across = (r.left + r.width / 2 - long / 2 - start) / way;
           const y = from + (to - from) * (toRight ? across : 1 - across);
           return sum + r.width * Math.max(0, Math.min(r.bottom - box.top, y + tall * 0.7) - Math.max(r.top - box.top, y + tall * 0.2));
         }, 0);
@@ -2792,20 +2811,40 @@ const SOCIAL = [
       const steps = [];
       for (let k = 0; k <= 8; k++) {
         const t = k / 8, d = depthIn + (depthOut - depthIn) * t, size = 1 - 0.28 * d;
-        const x = toRight ? way * t - long : box.width - way * t;
+        const x = start + way * (toRight ? t : 1 - t);
         const y = path.from + (path.to - path.from) * t + path.bend * Math.sin(Math.PI * 2 * t);
         const tilt = Math.atan((path.to - path.from + path.bend * Math.PI * 2 * Math.cos(Math.PI * 2 * t)) / way) * 180 / Math.PI;
         steps.push({
           transform: "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(" + (toRight ? size : -size).toFixed(3) + ", " + size.toFixed(3) + ") rotate(" + tilt.toFixed(2) + "deg)",
-          opacity: k % 8 ? (0.78 - 0.22 * d + 0.14 * Math.min(1, y / box.height)).toFixed(3) : 0   /* 下のほうは水の色が濃いので、影も少し濃く */
+          opacity: k % 8 ? (0.78 - 0.18 * d + 0.14 * Math.min(1, y / box.height)).toFixed(3) : 0   /* 下のほうは水の色が濃いので、影も少し濃く */
         });
       }
-      const length = Math.max(15, Math.min(28, window.innerWidth / 52)) * (who === "fish" ? 0.8 : 1) * (1 + 0.25 * depth) * 1000;
-      here.animate(steps, { duration: length, fill: "both" }).onfinish = function () { here.remove(); };
+      const length = Math.max(15, Math.min(28, window.innerWidth / 52)) * (who === "fish" ? 0.8 : 1) * (1 + 0.25 * depth) * 1000 * way / (box.width + long);
+      here.animate(steps, { duration: length, fill: "both" }).onfinish = function () {
+        if (swimmer !== here) return;
+        here.remove();
+        swimmer = null;
+        shown += 1;
+        next(between(REST[0], REST[1]));
+      };
       swimmer = here;
-      return length;
     }
-    nowAndThen(deepWater, 3000, swim, function () { return 12000 + Math.random() * 16000; });
+
+    new IntersectionObserver(function (entries) {
+      seen = entries[entries.length - 1].isIntersecting;
+      if (!swimmer) next(600);
+    }, { threshold: 0.12 }).observe(deepWater);
+    document.addEventListener("visibilitychange", function () { if (!swimmer) next(600); });
+    /* スクロールで影が画面の外に置いていかれたら、いま見えている水の中に、次の1匹を出しなおす */
+    window.addEventListener("scroll", function () {
+      scrolledAt = Date.now();
+      window.clearTimeout(settle);
+      settle = window.setTimeout(function () {
+        if (!swimmer) return;
+        const r = swimmer.getBoundingClientRect(), middle = (r.top + r.bottom) / 2;
+        if (middle < 30 || middle > window.innerHeight - 30) { leave(); next(400); }
+      }, 300);
+    }, { passive: true });
   })();
 
   HOTSPOTS.forEach(function (spot) {
