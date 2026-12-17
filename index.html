@@ -2059,21 +2059,29 @@ body{
 
 /* ===== 水の下を通る影（2026-12-16 ナコロンが採用。スピノサウルス、首長竜、シーラカンス） =====
    3種とも、約1億年前のモロッコの同じ川の地層から見つかっている。
-   1匹ずつ、題名や札の下をゆっくり通る。泳ぐ6コマが横にならんだ絵を、steps() でコマ撮りみたいに送る。
-   置くのも消すのも JS（riverShadows）で、泳いでいないあいだは何も置いていない。
+   1匹ずつ、水ぎわから少しはなれた下のほうを、題名や札のうしろを通っていく。
+   高さ・向き・かたむき・深さは毎回ちがう（決めるのは JS の riverShadows）。深いほど、うすく、小さく、ぼんやりする。
+   泳ぐ6コマが横にならんだ絵を、steps() でコマ撮りみたいに送る。泳いでいないあいだは何も置いていない。
    絵の作り方は、プロジェクトの claude/top_shadows.py。作りなおしたら ?v= の数字を上げること。 */
+.river-deep{                /* 影が泳ぐのは、この中だけ。top が水ぎわからの距離 */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24%;
+  bottom: 0;
+  pointer-events: none;
+}
 .river-shadow{
   position: absolute;
   left: 0;
+  top: 0;
   z-index: 5;
   width: var(--size);
   aspect-ratio: var(--shape);
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  animation: riverGlide var(--time, 24s) linear both;
 }
-.river-shadow.back{ animation-name: riverGlideBack; }
 .river-shadow i{
   position: absolute;
   left: 0;
@@ -2081,23 +2089,14 @@ body{
   width: 600%;
   height: 100%;
   background: var(--picture) 0 0 / 100% 100% no-repeat;
-  animation: riverStroke 2.7s steps(6) infinite;
+  animation: riverStroke var(--stroke, 2.7s) steps(6) infinite;
 }
-.river-shadow.spino{ --size: clamp(340px, 68vw, 900px); --shape: 520 / 190; --picture: url("images/top/river_spino.webp?v=1"); }
-.river-shadow.neck{  --size: clamp(310px, 60vw, 800px); --shape: 440 / 190; --picture: url("images/top/river_neck.webp?v=1"); }
-.river-shadow.fish{  --size: clamp(210px, 34vw, 440px); --shape: 320 / 150; --picture: url("images/top/river_fish.webp?v=1"); }
-@keyframes riverGlide{
-  0%   { opacity: 0; transform: translate3d(-100%, 0, 0); }
-  10%  { opacity: 0.7; }
-  86%  { opacity: 0.62; }
-  100% { opacity: 0; transform: translate3d(104vw, 18%, 0); }
-}
-@keyframes riverGlideBack{
-  0%   { opacity: 0; transform: translate3d(104vw, 0, 0) scaleX(-1); }
-  10%  { opacity: 0.7; }
-  86%  { opacity: 0.62; }
-  100% { opacity: 0; transform: translate3d(-100%, 18%, 0) scaleX(-1); }
-}
+.river-shadow.spino{ --size: clamp(352px, 70vw, 930px); --shape: 540 / 190; --picture: url("images/top/river_spino.webp?v=2"); }
+.river-shadow.neck{  --size: clamp(324px, 63vw, 836px); --shape: 460 / 204; --picture: url("images/top/river_neck.webp?v=2"); }
+.river-shadow.fish{  --size: clamp(210px, 34vw, 440px); --shape: 320 / 150; --picture: url("images/top/river_fish.webp?v=2"); }
+.river-shadow.spino.deep{ --picture: url("images/top/river_spino_deep.webp?v=1"); }
+.river-shadow.neck.deep{  --picture: url("images/top/river_neck_deep.webp?v=1"); }
+.river-shadow.fish.deep{  --picture: url("images/top/river_fish_deep.webp?v=1"); }
 @keyframes riverStroke{
   to { transform: translateX(-100%); }
 }
@@ -2744,40 +2743,69 @@ const SOCIAL = [
 
   /* ── 水の下を通る影（CSSは「水の下を通る影」） ── */
   (function riverShadows() {
-    if (reducedMotion || !("IntersectionObserver" in window)) return;
+    if (reducedMotion || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
     const water = document.getElementById("waterLayer");
     const SWIMMERS = ["spino", "neck", "fish"];   /* 出る順番。増やすときは、絵とCSSも足す */
+    const STEEPEST = { spino: 22, neck: 30, fish: 24 };   /* ななめに泳ぐときの、いちばん急な角度 */
+    const deepWater = addPart(water, "div", "river-deep");
     let swimmer = null, turn = 0;
     /* 前に来たときの続きから出す（来るたびに、ちがう影が最初に通る） */
     try { turn = Number(localStorage.getItem("adRiverTurn")) || 0; } catch (e) { /* 使えない端末では、いつも最初から */ }
+
+    function between(a, b) { return a + Math.random() * (b - a); }
 
     function swim() {
       if (swimmer) swimmer.remove();
       const who = SWIMMERS[turn % SWIMMERS.length];
       turn = (turn + 1) % SWIMMERS.length;
       try { localStorage.setItem("adRiverTurn", String(turn)); } catch (e) { /* 同上 */ }
-      const here = addPart(water, "div", "river-shadow " + who + (Math.random() < 0.5 ? " back" : ""));
+
+      /* 深さ。0 は水面のすぐ下、1 は深いところ。はじめと終わりで変わるので、浮かんできたり、もぐっていったりする */
+      const depthIn = Math.random(), depthOut = Math.random(), depth = (depthIn + depthOut) / 2;
+      const here = addPart(water, "div", "river-shadow " + who + (depth > 0.5 ? " deep" : ""));
       addPart(here, "i", "");
-      /* いま画面に見えている水の中で、題名や札にかくれにくい高さを選ぶ（8か所ためして、胴体がいちばんよく見えるところ） */
-      const box = water.getBoundingClientRect(), tall = here.offsetHeight;
-      const from = Math.max(-0.04 * tall, -box.top), to = Math.max(from, Math.min(box.height, window.innerHeight - box.top) - tall);
+      here.style.setProperty("--stroke", (2.4 + depth).toFixed(2) + "s");
+
+      /* いま画面に見えている、深い水の中を通す。shore より上（水ぎわ）には行かない */
+      const box = water.getBoundingClientRect(), long = here.offsetWidth, tall = here.offsetHeight;
+      const shore = deepWater.offsetTop - tall * 0.1;
+      const high = Math.max(shore, -box.top - tall * 0.1);
+      const low = Math.max(high, Math.min(box.height, window.innerHeight - box.top) - tall * 0.75);
+      const way = box.width + long, toRight = Math.random() < 0.5;
+
+      /* 通り道を3本考えて、題名や札にいちばんかくれないものを選ぶ */
       const signs = Array.from(document.querySelectorAll(".visit-rooms h2 > span, #menuRows a")).map(function (el) { return el.getBoundingClientRect(); });
-      let best = from, least = Infinity;
-      for (let n = 0; n < 8; n++) {
-        const y = n ? from + Math.random() * (to - from) : from;
+      let path = null, least = Infinity;
+      for (let n = 0; n < 3; n++) {
+        const middle = between(high, low);
+        const climb = Math.tan(between(-STEEPEST[who], STEEPEST[who]) * Math.PI / 180) * way / 2;
+        const from = Math.max(shore, middle - climb), to = Math.max(shore, middle + climb);
+        const bend = between(-0.12, 0.12) * tall;
         const hidden = signs.reduce(function (sum, r) {
-          return sum + r.width * Math.max(0, Math.min(r.bottom - box.top, y + tall * 0.78) - Math.max(r.top - box.top, y + tall * 0.18));
-        }, 0) * (0.8 + Math.random() * 0.4);
-        if (hidden < least) { least = hidden; best = y; }
+          const across = (r.left + r.width / 2 + long / 2) / way;
+          const y = from + (to - from) * (toRight ? across : 1 - across);
+          return sum + r.width * Math.max(0, Math.min(r.bottom - box.top, y + tall * 0.7) - Math.max(r.top - box.top, y + tall * 0.2));
+        }, 0);
+        if (hidden < least) { least = hidden; path = { from: from, to: to, bend: bend }; }
       }
-      here.style.top = Math.round(best) + "px";
-      const seconds = Math.max(15, Math.min(28, window.innerWidth / 52)) * (who === "fish" ? 0.8 : 1);
-      here.style.setProperty("--time", seconds + "s");
-      here.addEventListener("animationend", function (e) { if (e.target === here) here.remove(); });
+
+      const steps = [];
+      for (let k = 0; k <= 8; k++) {
+        const t = k / 8, d = depthIn + (depthOut - depthIn) * t, size = 1 - 0.28 * d;
+        const x = toRight ? way * t - long : box.width - way * t;
+        const y = path.from + (path.to - path.from) * t + path.bend * Math.sin(Math.PI * 2 * t);
+        const tilt = Math.atan((path.to - path.from + path.bend * Math.PI * 2 * Math.cos(Math.PI * 2 * t)) / way) * 180 / Math.PI;
+        steps.push({
+          transform: "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(" + (toRight ? size : -size).toFixed(3) + ", " + size.toFixed(3) + ") rotate(" + tilt.toFixed(2) + "deg)",
+          opacity: k % 8 ? (0.78 - 0.22 * d + 0.14 * Math.min(1, y / box.height)).toFixed(3) : 0   /* 下のほうは水の色が濃いので、影も少し濃く */
+        });
+      }
+      const length = Math.max(15, Math.min(28, window.innerWidth / 52)) * (who === "fish" ? 0.8 : 1) * (1 + 0.25 * depth) * 1000;
+      here.animate(steps, { duration: length, fill: "both" }).onfinish = function () { here.remove(); };
       swimmer = here;
-      return seconds * 1000;
+      return length;
     }
-    nowAndThen(water, 4000, swim, function () { return 12000 + Math.random() * 16000; });
+    nowAndThen(deepWater, 3000, swim, function () { return 12000 + Math.random() * 16000; });
   })();
 
   HOTSPOTS.forEach(function (spot) {
