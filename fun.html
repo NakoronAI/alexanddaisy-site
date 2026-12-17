@@ -222,7 +222,7 @@ body{
   column-gap: 14px;
   row-gap: 7px;
   align-items: center;
-  padding: 11px 4px;
+  padding: 6px 4px;
   color: #fff;
   text-decoration: none;
   cursor: pointer;
@@ -231,9 +231,9 @@ body{
 .row:focus{ outline: none; }
 .row:focus-visible{ outline: 2px dashed #ffe14a; outline-offset: 2px; }
 .row .cur{ grid-area: cur; color: #ffe14a; font-size: 12px; visibility: hidden; }
-.row .ico{ grid-area: ico; height: calc(var(--rows) * 4px); width: auto; display: block; }
-.row .name{ grid-area: name; font-size: clamp(11px, 3.2vw, 16px); line-height: 1.3; }
-.row .hint{ grid-area: hint; font-size: clamp(8px, 2.2vw, 10px); font-style: normal; color: #8f97c9; line-height: 1.4; }
+.row .ico{ grid-area: ico; --dot: var(--ico-dot, 2px); }   /* 32 dots; see sizeIcons */
+.row .name{ grid-area: name; align-self: end; font-size: clamp(11px, 3.2vw, 16px); line-height: 1.3; }
+.row .hint{ grid-area: hint; align-self: start; font-size: clamp(8px, 2.2vw, 10px); font-style: normal; color: #8f97c9; line-height: 1.4; }
 .row .tag{ grid-area: tag; font-size: clamp(8px, 2.2vw, 10px); color: #555b88; }
 .row .tag.play{ color: #3bdc5a; }
 .row.sel .cur{ visibility: visible; }
@@ -323,8 +323,8 @@ body{
     column-gap: 10px;
     row-gap: 6px;
   }
-  .row .ico{ height: calc(var(--rows) * 3px); }
-  .row .tag{ justify-self: start; }
+  .row .hint{ align-self: center; }
+  .row .tag{ align-self: start; justify-self: start; }
   .hud{ font-size: 9px; }
 }
 
@@ -372,29 +372,113 @@ body{
   var GAMES = [
     { name: "FRIEND POP",     hint: "match 3 friends to pop", href: "friend-pop.html", icon: "pop", isNew: true },
     { name: "BUG BLASTER",    hint: "save the box from bugs", href: "bug-blaster.html", icon: "bug", isNew: true },
-    { name: "WHAT THE RIVER BROUGHT", hint: "a slightly scary story", href: "river.html", icon: "clay", isNew: true },
+    { name: "WHAT THE RIVER BROUGHT", hint: "a slightly scary story", href: "river.html", icon: "child", isNew: true },
     { name: "LUMO'S BUTTONS", hint: "remember the colors",   href: "buttons.html", icon: "box", isNew: true },
     { name: "RIVER EGG",      hint: "catch the glowing egg", href: null, icon: "egg"    },
     { name: "UNCLE'S SHOP",   hint: "take what you like",    href: null, icon: "shop"   },
-    { name: "COUNT TO FIVE",  hint: "count with Daisy",      href: null, icon: "flower" }
+    { name: "COUNT TO FIVE",  hint: "count with Daisy",      href: null, icon: "count" }
   ];
 
   /* ---------- pixel art (one letter = one pixel) ---------- */
+  /* The pictures beside the games: 32 x 32 dots, one letter = one dot, each a small scene from its game.
+     "acts" are the same patches as the "faces" below ([row, column, dots]); "play" says which of them
+     to show, one number for every 0.16 seconds (0 = the picture as it is). */
   var ICONS = {
-    bug:    { rows: ["kkkkkkkkkkk", "kLLLLLLLpLk", "kkkkkkkkkkk", "kwwwwwwwwwk", "kwpwwwwwpwk", "kwwpwwwpwwk", "kwwwwwwwwwk", "kwpwpwpwpwk", "kkkkkkkkkkk"],
-              pal: { k:"#6a4ab8", L:"#c8b0ff", w:"#fff4d8", p:"#ff6fae" } },
-    pop:    { rows: ["...kkkk...",".kkppppkk.",".kWpppppk.","kpWppppppk","kppcppcppk","kppppppppk","kpppccpppk",".kppppppk.",".kkppppkk.","...kkkk..."],
-              pal: { k:"#8a2a5a", p:"#ff8cc6", W:"#ffffff", c:"#4a2f2a" } },
-    clay:   { rows: ["....gGg.....","..gGGgGGg...",".gGkkkkkGGg.",".gkhhhcckGg.","gGkhccccckg.","g.kcecceck..","..kcecceck..","..kccccccck.","..kdccccddk.","...kkkkkkk.."],
-              pal: { k:"#5a4d6a", c:"#c2b4a4", h:"#f4e8d6", d:"#93857c", e:"#17162a", g:"#25906e", G:"#86ecb4" } },
-    egg:    { rows: ["...oo...","..oooo..",".oohooo.",".ohoooo.","oooooooo","oooooooo","oooooooo","oooooodo",".oooodd.","..dddd.."],
-              pal: { o:"#ff9a1f", h:"#fff1b0", d:"#d8620a" } },
-    box:    { rows: ["kkkkkkkkkk","kssssssssk","kswssssssk","kssssssssk","kkkkkkkkkk","krrkggkbbk","kkkkkkkkkk"],
-              pal: { k:"#b07a45", s:"#3fc8ff", w:"#e8fbff", r:"#ff3b3b", g:"#3bdc5a", b:"#3b7bff" } },
-    shop:   { rows: ["....rr....","...rrrr...","..rrrrrr..",".rrrrrrrr.","rrrrrrrrrr",".wwwwwwww.",".wyywwddw.",".wyywwddw.",".wwwwwddw."],
-              pal: { r:"#c0392b", w:"#d9b27a", y:"#ffe14a", d:"#6b3a17" } },
-    flower: { rows: ["....w....","..w.w.w..","...www...","wwwwywwww","...www...","..w.w.w..","....w....","....g....","...ggg..."],
-              pal: { w:"#ffffff", y:"#ffd400", g:"#3bdc5a" } }
+    pop: { play: "21111110", rows: [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbccdddddccbbcccccceeeeeccccf.", "acbgbdhhhhhdbgbcccceeiiiiieecccf", "acbgdhjjhhhhdgbccceiikllliiieccf",
+      "acbdjhbbmbbhhdbcceikllnlnlliiecf", "acdhbbbmmmbbbhdcceillnlllnlliecf", "adhbbbommmobbbhdeilllllllllllief", "adhbbommmmmobbhdeillpllpllpllief",
+      "adhbommmmmmmomhdeilplllplllplief", "adhmqqqmmmqqqmhdeilrrrrrrrrrlief", "adhmqstmmmqstmhdeiurvvrrrvvruief", "adhwqttmxmqttwhdeirrvsrurvsrrief",
+      "aydhwmzmmmzmwhdyyeiAvvrrrvvAieyf", "aydhhmmzzzmmhhdyyeiirrBBBrriieyf", "ayyddhhmmmhhddyyyyeeiirrriieeyyf", "ayyyyydddddyyyyyyyyyyeeeeeyyyyyf",
+      "aCCCCCCCCDDDCEEEEECDDDCCCCCCCCCf", "aCCCCCCCDFFFEGGGGGEFFFDCCCCCCCCf", "aCCCCCCCDFHEGIIGGGGEHFDCCCCCCCCf", "aCCCCCCCDFEIDDDDDDDGEFDCCCCCCCCf",
+      "aCCCCCCCCEGDDDJJJDDDGECCCCCCCCCf", "aCCCCKCCEGDLLDDDDDLLDGECCCKCCCCf", "aCCCCKCCEGDMMMDDDMMMDGECCCKCCCCf", "aCCKKsKKEGDMNNDDDMNNDGECKKsKKCCf",
+      "aOOOOKOOEGDMNNDLDMNNDGEOOOKOOOOf", "aOOOOKOOEGPPDDLLLDDPPGEOOOKOOOOf", "aOOOOOOOEGPPDDDDDDDPPGEOOOOOOOOf", "aOOOOOOOOEGDNDDDDDNDGEOOOOOOOOOf",
+      "aOOOOOOOOEGGDNNNNNDGGEOOOOOOOOOf", "aOOOOOOOOOEEGGDDDGGEEOOOOOOOOOOf", ".fOOOOOOOOOOOEEEEEOOOOOOOOOOOOf.", "..ffffffffffffffffffffffffffff.."],
+      pal: { a:"#7f8cf0", b:"#a44c27", c:"#2a3486", d:"#b8407e", e:"#1f5cb0", f:"#4a54b0", g:"#f0a3ad", h:"#ff8cc6", i:"#58b4ff", j:"#ffe0f0", k:"#e0f4ff", l:"#46302f", m:"#fffaf2", n:"#7d5c50", o:"#c86f40", p:"#2a1a1c", q:"#141c48", r:"#f7c997", s:"#ffffff", t:"#2b6fd0", u:"#dc9260", v:"#1b1016", w:"#f8bdbd", x:"#dd4a48", y:"#242c74", z:"#cc5a60", A:"#f0a07c", B:"#a8503c", C:"#1e2562", D:"#f3c21f", E:"#a8500c", F:"#ff8d1c", G:"#ff9d2e", H:"#ffe9a0", I:"#ffe8b8", J:"#ffe678", K:"#ffe14a", L:"#7c3d18", M:"#fff0d8", N:"#17111c", O:"#191e50", P:"#ef5a26", Q:"#e0403a", R:"#cd8f12", S:"#fff0c0" },
+      acts: [
+      [[16, 9, "CCCCCCCCCCCCC"], [17, 8, "CDDDCCCCCCCDDDC"], [18, 4, "KCCCDFFFDCDDDCDFFFDCCCCK"], [19, 5, "KCCDFHFDDJJJDDFHFDCCCK"], [20, 8, "DFFFDDDDDDDFFFD"], [21, 5, "CCCCDDDDDDDDDDDDDCCCCC"], [22, 5, "CCCCDDDDDDDDDDDDDCCCCC"], [23, 5, "KKCCDDDNDDDDDNDDDCCCKK"], [24, 5, "OOOODDNDNDDDNDNDDOOOOO"], [25, 5, "OOOODDDDDDLDDDDDDOOOOO"], [26, 8, "ODPPDDLLLDDPPDO"], [27, 5, "KOOODPPNDDDDDNPPDOOOOK"], [28, 4, "KOOOOODDDNQQQNDDDOOOOOOK"], [29, 10, "ODDDNNNDDDO"], [30, 12, "RRRRRRR"]],
+      [[16, 9, "CCCCCCCCCCCCC"], [17, 8, "GCCCCCCCCCCCCCCG"], [18, 8, "GCCCCCCCCCCCCCCG"], [19, 6, "GGSGGCCCCCCCCCCGGSGG"], [20, 8, "GCCCCCCCCCCCCCCG"], [21, 5, "CCCGCCCCCCKCCCCCCCGCCC"], [22, 5, "CCCCCCCCCCKCCCCCCCCCCC"], [23, 3, "CCCCCCCCCCKKsKKCCCCCCCCCCC"], [24, 5, "OOOOOOOOOOKOOOOOOOOOOO"], [25, 5, "OOOGOOOOOOKOOOOOOOGOOO"], [26, 8, "GOOOOOOOOOOOOOOG"], [27, 6, "GGSGGOOOOOOOOOOGGSGG"], [28, 8, "GOOOOOOOOOOOOOOG"], [29, 8, "GOOOOOOOOOOOOOOG"], [30, 13, "OOOOO"]]] },
+    bug: { play: "2201220122010", rows: [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbc.", "abbbbbddddddbbbbbeeeeeeeeeeeeebc", "abbbddffffffddbbbegggggggghhiebc",
+      "abbdfjjfffffffdbbeeeeeeeeeeeeebc", "abdfjkffffffkffdbelmllllllllmebc", "abdffkkffffkkffdbelmmllllllmmebc", "abdffjkffffkjffdbellhilllhillebc",
+      "abdffkkffffkkffdbellhhlllhhllebc", "abdffffkkkkffffdbelllllllllllebc", "abdfffkjkkjkfffdbelhlhlhlhlhlebc", "abdffffffffffffdbellhlhlhlhllebc",
+      "abbdddddddnodddbbeeenoeeeeeeeebc", "abbbbbbbbbnobbbbbbbbnobbbbbbbbbc", "abbbbbbbbbnobbbbbbbbnobbbbbbbbbc", "abbbbbbbbpppbbbbbbbpppbbbbbbbbbc",
+      "abbbbbbbpqqqpbpppbpqqqpbbbbbbbbc", "abbbbbbbpqrqpppppppqrqpbbbbbbbbc", "abbbbbbbpqqqpppppppqqqpbbbbsbbbc", "abbbbbbbbpppppppppppppbbbbbbbbbc",
+      "abbsbbbbbppjtpppppjtppbbbbbbbbbc", "abbbbbbbbppttppuppttppbbbbbbbbbc", "abbbbbbbbpvvppuuuppvvpbbbbbbbbbc", "abbbbbbbbpvvtppppptvvpbbbbbbbbbc",
+      "abbbbbbbbpppptttttppppbbbbbbbbbc", "abbbbbbwwwwwwwwwwwwwwwwxbbbbbbbc", "abbbbbbwyyyyyyyyyyyyyyyxbbbbbbbc", "abbbbbbwyyzzyyyAAyyyBByxbbbbCbbc",
+      "abbCbbbwyyzzyyyAAyyyBByxbbbbbbbc", "abbbbbbxxxxxxxxxxxxxxxxxbbbbbbbc", ".cbbbbbbbbqqqbbbbbbqqqbbbbbbbbc.", "..cccccccccccccccccccccccccccc.."],
+      pal: { a:"#8f74e8", b:"#0d0b2a", c:"#543aa0", d:"#1f8a70", e:"#7a56d0", f:"#7cf0c4", g:"#d0bcff", h:"#ff5f9e", i:"#ffc0dc", j:"#ffffff", k:"#0f2a30", l:"#fff4dc", m:"#4a2c7c", n:"#fffbd8", o:"#ffe14a", p:"#f3c21f", q:"#ff8d1c", r:"#ffe9a0", s:"#5a62b8", t:"#17111c", u:"#7c3d18", v:"#ef5a26", w:"#e8b277", x:"#7c4a24", y:"#b67a42", z:"#ff4a4a", A:"#3fe06a", B:"#4a9aff", C:"#8a4a9c", D:"#b89cff", E:"#e4fff4" },
+      acts: [
+      [[2, 17, "DDDDDDDDDDDDD"], [3, 6, "EEEEEEddbbbD"], [3, 29, "D"], [4, 4, "EjjEEEEEEEdbbDDDDDDDDDDDDD"], [5, 3, "EjkEEEEEEkEEdbDjmjjjjjjjjmD"], [6, 3, "EEkkEEEEkkEEdbDjmmjjjjjjmmD"], [7, 3, "EEjkEEEEkjEEdbDjjhijjjhijjD"], [8, 3, "EEkkEEEEkkEEdbDjjhhjjjhhjjD"], [9, 3, "EEEEkkkkEEEEdbDjjjjjjjjjjjD"], [10, 3, "EEEkjkkjkEEEdbDjhjhjhjhjhjD"], [11, 3, "EEEEEEEEEEEEdbDjjhjhjhjhjjD"], [12, 17, "DDDnoDDDDDDDD"]],
+      [[12, 10, "dddddbbeeeee"], [13, 10, "bbbbbbbbbbbb"], [14, 10, "bbbbbbbbbbbb"], [30, 10, "bbbbbbbbbbbb"]]] },
+    child: { play: "110000110002222222", rows: [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbc.", "abbbbbbbbbbbbbbbbbbbbbbbdbbbbbbc", "aeeeeeeeeeeeeeeeeeeeeeedddeeedec",
+      "aeeeeeeeeeeeeeeeeeeeeeddfddeedec", "aeeeeeeeeeeeeeeeeeeeedddfdddddec", "agggggggggggggggggggdddddddddddc", "aggggggggggggggggggddddddddddddc",
+      "agggggggggggggggggggddffdddffddc", "ahhhhhiiiiiiiiiiihhhddffdddffddc", "ahhhiijjjjjjjjjjjiihdddddddddddc", "akkijjlllljjlllljjjidddddddddddc",
+      "akijjliiiiijliiiiljjidffdddffddc", "amijlinnooijliooiljjidffdddffddc", "aijjlinnooijlioooiljjidddddddddc", "aijjlinooooiioooooijjidddddddddc",
+      "aijjlinoooooooooooijjliddddddddc", "ailllinoppooooppooijjliqqqqqqqqc", "ariiisoptppooptpposjjlirrrrrrrrc", "arrrsnoppupooppuposjjlivvvvvvvvc",
+      "arsssnooppooooppooslllirrrrrrrrc", "asoosnooooooooooooosiirrwwwwwwrc", "asoosnooooooooooooososrrrrrrrrrc", "arsssoooooooooooooossrrxxxxxxxxc",
+      "arrysoooooooooooozzsryrryrryrryc", "aAyyAszoooooooozzzsAyAyyAyyAyAyc", "aBBBBBsszzzzzzzssBBBBBBBBBBBBBBc", "aBBBBBszzssssszzsBBBBBBBBBBBBBBc",
+      "aBBBBBszzsBBBszzsBBBBBBBBBBBBBBc", "aBBBCCCssCCCCCssCCCCCCBBBBBBBBBc", ".cBBCCCCCCCCCCCCCCCCCCBBBBBBBBc.", "..cccccccccccccccccccccccccccc.."],
+      pal: { a:"#d08ad8", b:"#3b2a78", c:"#143a44", d:"#2f1c58", e:"#5d3490", f:"#ffd968", g:"#8c429a", h:"#bb5492", i:"#12443c", j:"#86ecb0", k:"#e0708a", l:"#2aa078", m:"#f7946c", n:"#f8f0e2", o:"#d2c5b1", p:"#17111c", q:"#6a4a9c", r:"#4c3a86", s:"#2a1c34", t:"#ffffff", u:"#8a96b8", v:"#e8906a", w:"#c06a8a", x:"#7a5ab0", y:"#3fa07c", z:"#a08f84", A:"#2c7a6a", B:"#1f5a5a", C:"#153f48", D:"#54418a" },
+      acts: [
+      [[17, 8, "oooooooo"], [18, 7, "oooooooooo"], [19, 9, "ppooppp"], [20, 8, "oooooooo"]],
+      [[8, 27, "DD"], [9, 27, "DD"]]] },
+    box: { play: "111022203330", rows: [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbc.", "addddddddddddddddddddddddddddddc", "adddeeeeeeeeeeeeeeeeeeeeeeeedddc",
+      "addeeffffffffffffffffffffffeeddc", "addeggfhhhfgggggggggfhhhfgggeddc", "addegfhiiihfgfffffgfhiiihfggeddc", "addefhiijiihfhhhhhfhiijiihfgeddc",
+      "addefhijkjihhlllllhhijkjihfgeddc", "addefhiijiihhhhhhhhhiijiihfgeddc", "addegfhiiihhhhhhhhhhhiiihfggeddc", "addeggfhhhmmhhhhhhhmmhhhfgggeddc",
+      "addeggfhmhnnnhhhhhnnnhmhfgggeddc", "addeggfhhnoppnhhhnoppnhhfgggeddc", "addeggfhhnpppnhhhnpppnhhfgggeddc", "addegfhhhnpppnqmmnpppnhhhfggeddc",
+      "addegfhrrhnnnhmmmhnnnhrrhfggeddc", "addegfrrrrhphhhhhhhphrrrrfggeddc", "addegfhrrhhhphhhhhphhhrrhfggeddc", "addeegfhhhhhhppppphhhhhhfggeeddc",
+      "adddeeeeeeeeeeeeeeeeeeeeeeeedddc", "addddddddddddddddddddddddddddddc", "adddsttsdddddduvvuddddddwxxwdddc", "addsyyttsdddduzzvvuddddwAAxxwddc",
+      "adsyyttttsdduzzvvvvuddwAAxxxxwdc", "adsttttttsdduvvvvvvuddwxxxxxxwdc", "adsttttttsdduvvvvvvuddwxxxxxxwdc", "adsttttttsdduvvvvvvuddwxxxxxxwdc",
+      "addssttssdddduuvvuuddddwwxxwwddc", "adddssssdddddduuuuddddddwwwwdddc", ".cBBBBBBBBBBBBBBBBBBBBBBBBBBBBc.", "..cccccccccccccccccccccccccccc.."],
+      pal: { a:"#f0c48c", b:"#d89c60", c:"#7c4a24", d:"#b67a42", e:"#5f3820", f:"#0a2a33", g:"#0f3b43", h:"#f3c21f", i:"#ff8d1c", j:"#ffb84a", k:"#ffe9a0", l:"#ffe678", m:"#7c3d18", n:"#fff0d8", o:"#ffffff", p:"#17111c", q:"#b4642c", r:"#ef5a26", s:"#7c1420", t:"#ea3d42", u:"#0f5230", v:"#2fb45a", w:"#143478", x:"#3c80ea", y:"#ffc4b4", z:"#c8ffd0", A:"#c4e2ff", B:"#8d5730", C:"#ffd8c0", D:"#ff9a86", E:"#e4ffd8", F:"#8cff9c", G:"#e0f6ff", H:"#8cd0ff" },
+      acts: [
+      [[22, 4, "CDDC"], [23, 3, "CooDDC"], [24, 2, "CooDDDDC"], [25, 2, "CDDDDDDC"], [26, 2, "CDDDDDDC"], [27, 2, "CDDDDDDC"], [28, 3, "CCDDCC"], [29, 4, "CCCC"]],
+      [[22, 14, "EFFE"], [23, 13, "EooFFE"], [24, 12, "EooFFFFE"], [25, 12, "EFFFFFFE"], [26, 12, "EFFFFFFE"], [27, 12, "EFFFFFFE"], [28, 13, "EEFFEE"], [29, 14, "EEEE"]],
+      [[22, 24, "GHHG"], [23, 23, "GooHHG"], [24, 22, "GooHHHHG"], [25, 22, "GHHHHHHG"], [26, 22, "GHHHHHHG"], [27, 22, "GHHHHHHG"], [28, 23, "GGHHGG"], [29, 24, "GGGG"]]] },
+    egg: { play: "11001100", rows: [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbbbbbbbbbcddddddcbbbbbbbbbbe.", "abbbbbbbbbcddfgffffddcbbbbbbbbbe", "abbbbbbbccdffggffffffdccbbbbbbbe",
+      "abbbbbbcccdfggfffffffdcccbbbbbbe", "ahhhhhcccdffgfffffffffdccchhhhhe", "ahhhhccccdiffiffiffiffdcccchhhhe", "ahhhccccjjdiidiidiididcccccchhhe",
+      "ahhhcccjkkkkllkkkkkkkjcccccchhhe", "ahhcccjkkkkkkkmmmmkkkjjcccccchhe", "ahhcccjknkkkkmmonmkkkpkjccccchhe", "aqccccjkkkkkkmmnnmkkkpkkjcccccqe",
+      "aqccccjkkkkkkkmmmkkkkppjccccccqe", "aqccccjojojojkkkkkkkkpjcccccccqe", "aqcccccorororjkkkkkkppkjccccccqe", "aqcccccrssssrjkkkkkkppkkjcccccqe",
+      "aqccccjssssrojkkkkkkpppjccccccqe", "aqccccjkojojkkkkkkkppjjcccccccqe", "atcccccjkkkkkkkkkkppjcccccccccte", "atccccccjjjjkkkkkkpjccccccccccte",
+      "atccccccicccikkkikpjicccicccccte", "atcccicigicigikifipificificcccte", "attccdiffgigggifffifffiffdicctte", "atttccdffgggggfffffffffffdccttte",
+      "atttccddfgggggffffffffffddccttte", "auuuuccdffgggffffffffffddccuuuue", "auuuuuccddffffffffffffddccuuuuue", "auuuuuuucddfffffffffdddcuuuuuuue",
+      "auuuuuuuuccdddfffddddccuuuuuuuue", "auuuuuuuuuuucddddddcuuuuuuuuuuue", ".euuuuuuuuuuuuuuuuuuuuuuuuuuuue.", "..eeeeeeeeeeeeeeeeeeeeeeeeeeee.."],
+      pal: { a:"#8ad8f4", b:"#3aa6d8", c:"#3c9cc0", d:"#c8580c", e:"#1c6498", f:"#ff9a22", g:"#ffc45a", h:"#2a8ac6", i:"#fff0a0", j:"#1e2c14", k:"#7fa238", l:"#b6cf5c", m:"#ffe14a", n:"#17111c", o:"#fffbe8", p:"#4f6e22", q:"#2070b0", r:"#8a2418", s:"#ff7a3a", t:"#195a98", u:"#144880" },
+      acts: [
+      [[13, 7, "kkkkkk"], [14, 6, "jojojojo"], [15, 6, "jjjjjjjjj"], [16, 6, "cjkkkkkk"], [17, 6, "ccjjkk"], [18, 7, "cccjj"], [19, 8, "ccccj"]]] },
+    shop: { play: "1111222222222220", rows: [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbccccbbbbccccbbbbccccbbbbccd.", "aeeeffffeeeeffffeeeeffffeeeefffd", "aeeeffffeeeeffffeeeeffffeeeefffd",
+      "aeeeffffeeeeffffeeeeffffeeeefffd", "aeeeffffeeeeffffeeeeffffeeeefffd", "aeeeffffeeeeffffeeeeffffeeeefffd", "agggccccggggccccggggccccggggcccd",
+      "aeehhffhheehhffhheehhffhheehhffd", "ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhd", "aiiiiiiiiiiiiiiiiiiiiiiiiiiiiiid", "ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhd",
+      "ahhhhjjjjjhhhhhhhhhhhhhhhhjjjjhd", "ahhjjkkkkkjjhhhhhhhhhhhhhjlllljd", "aiijkmkkkkkjiiiijjjjjiiiijljjljd", "ahjkmkkkkkkkjhjjnnnnnjjhhjljjljd",
+      "ahjkkkkokkkpjhjnqnnrnnnjhjlllljd", "ahjkkkoookkpjjnqnnnnnsnjhhjlljhd", "aijkootttoopjjnnnjjjnnnjiiiljiid", "ahjooooooooujjsnnjjjnnrjhhjljhhd",
+      "ahhjooooooojhjnnnnnnnnnjhhjllljd", "ahhhjjjjjjjhhjvnrnnnsnvjhhjljhhd", "ahhjvvvvvvvjhhjvvnnnvvjhhhjllljd", "ahhjwwwwwwwjhhhjjjjjjjhhhhjjjjhd",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad", "axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxd", "axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxd", "ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyd",
+      "azzzzzzzzzzzzzzzzzzzzzzzzzzzzzzd", "axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxd", ".dxxxxxxxxxxxxxxxxxxxxxxxxxxxxd.", "..dddddddddddddddddddddddddddd.."],
+      pal: { a:"#f0b878", b:"#ff8a78", c:"#d8bca4", d:"#6a3a1c", e:"#e8453c", f:"#fff0dc", g:"#a82420", h:"#4a2818", i:"#6a3a20", j:"#1c1226", k:"#8fd4ec", l:"#ffcf3a", m:"#ffffff", n:"#ff9ac4", o:"#4f9a58", p:"#5aa4d0", q:"#ffe0ee", r:"#ffe14a", s:"#7ce0ff", t:"#8a5038", u:"#357044", v:"#e0a050", w:"#a8642c", x:"#a8683a", y:"#7a4422", z:"#c88450" },
+      acts: [
+      [[14, 20, "i"], [15, 20, "jhh"], [16, 20, "jhhh"], [17, 20, "jjjh"]],
+      [[14, 16, "iiiii"], [15, 14, "hhhhhhhhh"], [16, 14, "hhhhhhhhhh"], [17, 13, "hhhhhhhhhhh"], [18, 13, "iiiiiiiiiii"], [19, 13, "hhhhhhhhhhh"], [20, 13, "hhhhhhhhhhh"], [21, 13, "hhhhhhhhhhh"], [22, 14, "hhhhhhhhh"], [23, 15, "hhhhhhh"]]] },
+    count: { play: "111222333444555666666", rows: [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbbbbbbbbbbbbbbbbbbbbbbbcccbd.", "abccccbbbbbbbbbbbbbbbbbccceeecbd", "aceeeeccbbbbbbbbbbbbbcceeeffecbd",
+      "acefffeeccccccccccccceefggffecbd", "abcefggffeeffffffffeeffgggfecbbd", "abcefgggfffffffhffffffggggfecbbd", "abbcefggffffffhhhfffffgggfecbbbd",
+      "abbcefggfffffihhhhfffffggfecbbbd", "ajjcefggffffihhhhhhfffffgfecjjjd", "ajjjcegfffffihhhhhhhfffffecjjjjd", "ajjjcffffffihhhhhhhhhfffffcjjjjd",
+      "ajjjcfffffihhhhhhhhhhhifffcjjjjd", "ajjcfffffihhhhhhhhhhhhhifffcjjjd", "ajjcffffihhhhhhhhhhhhhhhfffcjjjd", "ajjcfffihhhhhhhhhhhhhhhhiffcjjjd",
+      "ajjcffikkkhhhhhhhhkkkkhhhhhcjjjd", "ajjcffkkkkkhhhhhhkkkkkkhhhhcjjjd", "allcfikmmnkhhhhhkkmmnnkhhhhcllld", "allchhkmnnkhhhhhknmmnnkhhhocllld",
+      "allchhknnpkhhhhhknnnnpkhhhocllld", "allchhknppkhhhhhknnpmpkhhhocllld", "allchhhkpkhhhhhhhkpppkhhhhocllld", "alllchhhhhhqqqhhhhhhhhhhhoclllld",
+      "alrlrshhrhrhqhrhrhhhrsrshorlrlld", "armrmrrrmrmrrrmrmrrrmrmrrrmrmrrd", "ammtmmrmmtmmrmmtmmrmmtmmrmmtmmrd", "artutrvrtutrvrtutrvrtutrvrtutrvd",
+      "ammtmmrmmtmmrmmtmmrmmtmmrmmtmmrd", "armrmrvrmrmrvrmrmrvrmrmrvrmrmrvd", ".drvrvvvrvrvvvrvrvvvrvrvvvrvrvd.", "..dddddddddddddddddddddddddddd.."],
+      pal: { a:"#e8fff4", b:"#6cc6ea", c:"#120b1c", d:"#2f8a52", e:"#6b2c17", f:"#a44c27", g:"#f0a3ad", h:"#fffaf2", i:"#c86f40", j:"#94dcee", k:"#141c48", l:"#bcecea", m:"#ffffff", n:"#2b6fd0", o:"#d9cedb", p:"#6ccbf5", q:"#dd5348", r:"#2f7a3c", s:"#f8bdbd", t:"#ffd23c", u:"#f0961c", v:"#4fae4a" },
+      acts: [
+      [[21, 2, "rcr"], [22, 1, "rmrmr"], [23, 1, "mmtmmr"], [24, 1, "rtutr"], [25, 1, "mmtmm"], [26, 1, "rmrmr"], [27, 1, "vrrrv"], [28, 1, "vvrvv"], [29, 1, "vvrvv"], [30, 2, "vrv"]],
+      [[21, 8, "rpr"], [22, 7, "rmrmr"], [23, 6, "rmmtmmr"], [24, 7, "rtutr"], [25, 7, "mmtmm"], [26, 7, "rmrmr"], [27, 7, "vrrrv"], [28, 7, "vvrvv"], [29, 7, "vvrvv"], [30, 8, "vrv"]],
+      [[21, 14, "rhr"], [22, 13, "rmrmr"], [23, 12, "rmmtmmr"], [24, 13, "rtutr"], [25, 13, "mmtmm"], [26, 13, "rmrmr"], [27, 13, "vrrrv"], [28, 13, "vvrvv"], [29, 13, "vvrvv"], [30, 14, "vrv"]],
+      [[21, 20, "rpr"], [22, 19, "rmrmr"], [23, 18, "rmmtmmr"], [24, 19, "rtutr"], [25, 19, "mmtmm"], [26, 19, "rmrmr"], [27, 19, "vrrrv"], [28, 19, "vvrvv"], [29, 19, "vvrvv"], [30, 20, "vrv"]],
+      [[21, 26, "rcr"], [22, 25, "rmrmr"], [23, 24, "rmmtmmr"], [24, 25, "rtutr"], [25, 25, "mmtmm"], [26, 25, "rmrmrv"], [27, 25, "vrrrv"], [28, 25, "vvrvvv"], [29, 25, "vvrvv"], [30, 26, "vrv"]],
+      [[16, 7, "hhhhhhhhhhhhhhh"], [17, 6, "hhhhhhhhhhhhhhhhh"], [18, 6, "hkkkhhhhhhhhkkkhh"], [19, 7, "hhhkhhhhhhkhhhkh"], [20, 6, "hhhhhhhhhhkhhhhh"], [21, 6, "hhhhhhhhhhhhhhhhh"], [22, 7, "hhhhhhhhhhhhhhh"]]] }
   };
 
   var DAISY_PAL = { k:"#4a2f2a", o:"#b8582b", c:"#fffaf2", w:"#fffdf7", g:"#9db34d", n:"#1b2d5c", b:"#2d62c4",
@@ -406,16 +490,6 @@ body{
     b:"#7a3e1c", n:"#7a3e1c", r:"#e8572a", t:"#1f7f78", T:"#155f5a", u:"#2a9a6e", s:"#172a4a", G:"#5dff7a",
     m:"#e8fff0", v:"#a03cc8", w:"#b8733a", D:"#7e4a1e", L:"#d69a55", R:"#c0362b" };
   var LUMO_FRAMES = [["...kkk............kkk...", "..kyyyk..........kyyyk..", ".kyoooyk.kkkkkk.kyoooyk.", ".kyoOoykkyyyyyykkyoOoyk.", ".kyoooyyhhyyyyyyyyoooyk.", "..kyyyyyyyyyyyyyyyyyyk..", "..kyyybbyyyyyyyybbyyyk..", "..kyyyeeyyyyyyyyeeyyyk..", "..kyyexxeyyyyyyexxeyyk..", "..kyyexxeyynnyyexxeyyk..", "..krryeeyyynnyyyeeyrrk..", "..krryyyxyyyyyyxyyyrrk..", "...kyyyyyxxxxxxyyyyyk...", "....kYYYYYYYYYYYYYYk....", "...kkkkkkkkkkkkkkkkkk...", ".kkkttttttttttttttttkkk.", "kyykTtkkkkkkkkkkkktTkyyk", "kyykTtkssssssssssktTkyyk", "kyykTtkssGssssGssktTkyyk", "kuukTtkssmssssmssktTkuuk", "kwwkTtkvssmmmmsssktTkwwk", "kwDkTtkkkkkkkkkkkktTkDwk", "kkkkTttttttttttttttTkkkk", "..kkkk.TttttttttT.kkkk..", ".kwLwwkkTttttttTkkwwLwk.", ".kLDDwk.kTTTTTTk.kwDDLk.", ".kwDDLk..kkkkkk..kLDDwk.", ".kwwLwk..........kwLwwk.", "..kkkk............kkkk.."], ["...kkk............kkk...", "..kyyyk..........kyyyk..", ".kyoooyk.kkkkkk.kyoooyk.", ".kyoOoykkyyyyyykkyoOoyk.", ".kyoooyyhhyyyyyyyyoooyk.", "..kyyyyyyyyyyyyyyyyyyk..", "..kyyybbyyyyyyyybbyyyk..", "..kyyyeeyyyyyyyyeeyyyk..", "..kyyexxeyyyyyyexxeyyk..", "..kyyexxeyynnyyexxeyyk..", "..krryeeyyynnyyyeeyrrk..", "..krryyyxyyyyyyxyyyrrk..", "...kyyyyyxxxxxxyyyyyk...", "....kYYYYYYYYYYYYYYk....", "...kkkkkkkkkkkkkkkkkk...", ".kkkttttttttttttttttkkk.", "kyykTtkkkkkkkkkkkktTkyyk", "kyykTtkssssssssssktTkyyk", "kyykTtkssGssssGssktTkyyk", "kuukTtkssmssssmssktTkuuk", "kwwkTtkvssmmmmsssktTkwwk", "kwDkTtkkkkkkkkkkkktTkDwk", "kkkkTttttttttttttttTkkkk", "..kkkk.TttttttttT.kkkk..", ".kwwLwkkTttttttTkkwLwwk.", ".kwDDLk.kTTTTTTk.kLDDwk.", ".kLDDwk..kkkkkk..kwDDLk.", ".kwLwwk..........kwwLwk.", "..kkkk............kkkk.."]];
-
-  function svgIcon(art) {
-    var h = art.rows.length, w = art.rows[0].length, out = [];
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-      var c = art.rows[y].charAt(x);
-      if (art.pal[c]) out.push('<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + art.pal[c] + '"/>');
-    }
-    return '<svg class="ico" style="--rows:' + h + '" viewBox="0 0 ' + w + ' ' + h +
-           '" shape-rendering="crispEdges" aria-hidden="true">' + out.join("") + '</svg>';
-  }
 
   function paint(rows, pal, px) {
     var cv = document.createElement("canvas");
@@ -632,6 +706,41 @@ body{
     rowsEls.forEach(function (r, k) { r.classList.toggle("sel", k === i); });
   }
 
+  /* ---------- the pictures: one after another does its little act ----------
+     Only one 64px picture changes at a time, at most six times a second. The one under the mouse keeps going.
+     To stop them all: delete the setInterval. */
+  function icon(art) {
+    var base = paint(art.rows, art.pal, 1), sheet = document.createElement("canvas"), g = sheet.getContext("2d");
+    sheet.width = 33 * (art.acts.length + 1);
+    sheet.height = 32;
+    [[]].concat(art.acts).forEach(function (act, k) {
+      g.drawImage(base, 33 * k, 0);
+      act.forEach(function (p) {
+        for (var i = 0; i < p[2].length; i++) { g.fillStyle = art.pal[p[2].charAt(i)]; g.fillRect(33 * k + p[1] + i, p[0], 1, 1); }
+      });
+    });
+    var el = pic(sheet, "ico", 32);
+    el.setAttribute("aria-hidden", "true");
+    return el;
+  }
+  var icons = [], turn = 0, step = -8, held = -1, REST = 5;
+  function show(i, f) { icons[i].el.style.setProperty("--f", f); }
+  function act(i) { show(turn, 0); turn = i; step = 0; }
+  setInterval(function () {
+    if (REDUCED || document.hidden) return;
+    var play = icons[turn].play;
+    if (step >= 0 && step < play.length && play.charAt(step) !== play.charAt(step - 1)) show(turn, play.charAt(step));
+    step++;
+    if (step === play.length) show(turn, 0);
+    if (step >= play.length + REST) act(held < 0 ? (turn + 1) % icons.length : held);
+  }, 160);
+  function sizeIcons() {        /* one dot = a whole number of screen pixels, close to 2px, so that no face gets squeezed */
+    var dpr = window.devicePixelRatio || 1;
+    menu.style.setProperty("--ico-dot", Math.max(1, Math.round(2 * dpr)) / dpr + "px");
+  }
+  sizeIcons();
+  window.addEventListener("resize", sizeIcons);
+
   GAMES.forEach(function (game, i) {
     var li = document.createElement("li");
     var a = document.createElement("a");
@@ -639,13 +748,17 @@ body{
     a.href = game.href || "#";
     var tag = game.href ? (game.isNew ? "NEW!" : "PLAY") : "SOON";
     a.innerHTML =
-      '<span class="cur" aria-hidden="true">&#9654;</span>' + svgIcon(ICONS[game.icon]) +
+      '<span class="cur" aria-hidden="true">&#9654;</span>' +
       '<b class="name"></b><i class="hint"></i>' +
       '<span class="tag' + (game.href ? " play" : "") + '">' + tag + '</span>';
+    var ico = icon(ICONS[game.icon]);
+    a.insertBefore(ico, a.querySelector(".name"));
+    icons.push({ el: ico, play: ICONS[game.icon].play });
     a.querySelector(".name").textContent = game.name;
     a.querySelector(".hint").textContent = game.hint;
-    a.addEventListener("mouseenter", function () { select(i); });
-    a.addEventListener("focus", function () { select(i); });
+    a.addEventListener("mouseenter", function () { select(i); act(i); held = i; });
+    a.addEventListener("mouseleave", function () { held = -1; });
+    a.addEventListener("focus", function () { select(i); act(i); });
     a.addEventListener("click", function (e) {
       select(i);
       if (!game.href) { e.preventDefault(); showToast("COMING SOON!"); react(daisy, "soon"); }
