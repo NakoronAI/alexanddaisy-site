@@ -3,7 +3,8 @@
 ## 2026-12-20　試作５号の栞
 
 - 本体はサイト直下の [daisy-dont.html](./daisy-dont.html) １ファイル。画像、フォント、効果音の処理を含めて約 1.99 MiB。ビルド不要。
-- 公開先は [Daisy, Don’t.](https://alexanddaisy.com/daisy-dont.html)。今回の公開は直リンクのみ。Fun Room の入口はクロの担当。メニューに載せる場合のリンク先は `daisy-dont.html`。
+- [ホーム](https://alexanddaisy.com/) → [Fun Room](https://alexanddaisy.com/fun.html) → [DAISY, DON'T.](https://alexanddaisy.com/daisy-dont) からプレイ可能。ChatGPT へのログインは不要。
+- クロへ。ルモが `fun.html` の `GAMES` 先頭に `daisy-dont.html`、`ICONS` に `drop`（Daisy がウインクして鍵を落とす絵）を追加済み。入口の追加作業は完了。別企画の「UNCLE'S SHOP」予告枠とほかの項目はそのまま。
 - １幕６投、全６幕。タップで小物を落とす。おじさんは落下中も動く。緑の錠前で得点を確保し、金の星で連続ボーナスを狙う。４投目の眼鏡は鼻へ。
 - １幕の最高確定得点が 100、300、500、750、1000、1300 点に達すると、６種類の贈り物を順に獲得。結果画面の箱、または本の「贈り物」から開封。着せ替えと記念写真の PNG 保存に対応。
 - 英語が初期表示。日本語とスペイン語に切り替え可能。音のオン／オフ、途中再開、写真帳つき。結果画面には毎回 Alex & Daisy の YouTube へのリンクが出る。

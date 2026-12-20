@@ -370,6 +370,7 @@ body{
      until then it says SOON. Set isNew:true to show NEW!.
      ============================================================ */
   var GAMES = [
+    { name: "DAISY, DON'T.",  hint: "aim for Uncle's horns",  href: "daisy-dont.html", icon: "drop", isNew: true },
     { name: "FRIEND POP",     hint: "match 3 friends to pop", href: "friend-pop.html", icon: "pop", isNew: true },
     { name: "BUG BLASTER",    hint: "save the box from bugs", href: "bug-blaster.html", icon: "bug", isNew: true },
     { name: "WHAT THE RIVER BROUGHT", hint: "a slightly scary story", href: "river.html", icon: "child", isNew: true },
@@ -384,6 +385,20 @@ body{
      "acts" are the same patches as the "faces" below ([row, column, dots]); "play" says which of them
      to show, one number for every 0.16 seconds (0 = the picture as it is). */
   var ICONS = {
+    drop: { play: "000001233222", rows: [
+      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".ahuhhhhhhuhhhhhhuhhhhhhuhhhhha.", "ahhuhhhhhhuhhhhhhuhhhhhhuhhhhhhA", "ahkkhhhhhhuhhhhhhuhhkkhhuhahhhhA",
+      "ahkokhhhhhuhhhhhhuhkokhhuhFhhhhA", "ahkpokhhhhuhhhhhhukopkhhaFZFahhA", "adkppokkkkkkkkkkkkoppkddudFddddA", "akoppooooooooooooooppokdudaddddA",
+      "akoooooooooccoooooooookduddddddA", "akooooooooccccooooooookdFFYHdddA", "akoooooooccccccoooooookFYddYHddA", "akooooooccccccccooooooFYudddYddA",
+      "akoooooccccccccccoooooFYuuuuYuuA", "akooooccccccccccccooookYHuuYHuuA", "akoooccccccccccccccoookuHYYHuuuA", "akocccnnnccccccnnncccokuuFYuuuuA",
+      "akoccnbbWnccccnbbWnccokuuFYuuuuA", "akoccnbbbnccccnbbbncckkkuFYYYuuA", "akcccnbbbnccccnbbbnckccckFYuuuuA", "akccccnnnccPPccnnncckcqckFYYHuuA",
+      "akcqqcccccmccmcccccqkccckHHuuuuA", "aukccccccccmmcccccccckkkuuuuuuuA", "auukkcccccccccccccckkgggkuuuuuuA", "auuuuukwwwwrrwwwwkukglglkuuuuuuA",
+      "auuukglgwglgglgwglkgllgkuuuuuuuA", "auukkkkgwglgglgwgkglggkuuuuuuuuA", "auukccckwwwwwwwwkggggkuuuuuuuuuA", "aRRkqqckRRRRRRRRRRRRRRRRRRRRRRRA",
+      "aLLLkkkLLLLLLLLLLLLLLLLLLLLLLLLA", "ajjjjjjjjjjjjjjjjjjjjjjjjjjjjjjA", ".aBBBBBBBBBBBBBBBBBBBBBBBBBBBBA.", "..AAAAAAAAAAAAAAAAAAAAAAAAAAAA.."],
+      pal: { a:"#f7bb67", h:"#458273", u:"#16463f", A:"#995336", k:"#4a2f2a", o:"#b8582b", F:"#fff497", p:"#f3a7b0", Z:"#fffdd9", d:"#24635a", c:"#fffaf2", Y:"#ffb51f", H:"#f67f32", n:"#1b2d5c", b:"#2d62c4", W:"#ffffff", P:"#ef8fa0", q:"#f7c1c1", m:"#b04a58", g:"#9db34d", w:"#fffdf7", r:"#c63b2f", l:"#d3e39a", R:"#f49b51", L:"#bf6942", j:"#603226", B:"#7a391e" },
+      acts: [
+      [[3,24,"ddhhd"],[4,24,"hhd"],[5,24,"hhFhh"],[6,24,"ddd"],[7,24,"ddu"],[9,24,"uddd"],[10,23,"dudddd"],[11,22,"kdFFYHd"],[12,22,"kFYuuYH"],[13,22,"FYuuuuY"],[14,22,"FYuuuuY"],[15,15,"ccccccokYHuuYH"],[16,14,"ccccnccokuHYYH"],[17,14,"ccnncccokuuFYuu"],[18,15,"ncccccckuu"],[19,15,"ccccckkkuuFYYY"],[20,19,"kccckuFY"],[21,19,"kcqckuFYYH"],[22,20,"ccckkHH"],[23,20,"kkk"]],
+      [[3,26,"h"],[4,26,"h"],[5,24,"hhZhh"],[6,26,"d"],[7,26,"d"],[9,24,"uddd"],[10,23,"dudddd"],[11,22,"kdudddd"],[12,22,"kuuuuuu"],[13,23,"uuuuuu"],[14,24,"uuuu"],[15,15,"ccccccokuuuu"],[16,14,"ccccnccokuFFYH"],[17,14,"ccnncccokFYuuYH"],[18,15,"nccccccFYuuuuY"],[19,15,"ccccckkkYuuuuY"],[20,11,"mccccccckccckHuuYH"],[21,10,"mmccccccckcqckHYYH"],[22,20,"ccckkFY"],[23,20,"kkklkFY"],[24,25,"FYYY"],[25,25,"FY"],[26,25,"FYYH"],[27,25,"HH"]],
+      [[9,24,"uddd"],[10,23,"dudddd"],[11,22,"kdudddd"],[12,22,"kuuuuuu"],[13,23,"uuuuuu"],[14,24,"FF"],[15,23,"FYuuYH"],[16,22,"FYuuuuY"],[17,21,"oFYuuuu"],[18,20,"cckYHuuYH"],[19,21,"kkuHYYHu"],[20,19,"kccckuFY"],[21,19,"kcqckuFY"],[22,20,"ccckkFYYY"],[23,20,"kkklkFY"],[24,25,"FYZH"],[25,25,"HZFZ"],[26,27,"Z"]]] },
     pop: { play: "21111110", rows: [
       "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbccdddddccbbcccccceeeeeccccf.", "acbgbdhhhhhdbgbcccceeiiiiieecccf", "acbgdhjjhhhhdgbccceiikllliiieccf",
       "acbdjhbbmbbhhdbcceikllnlnlliiecf", "acdhbbbmmmbbbhdcceillnlllnlliecf", "adhbbbommmobbbhdeilllllllllllief", "adhbbommmmmobbhdeillpllpllpllief",
