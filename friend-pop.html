@@ -1121,7 +1121,7 @@ body.side{
       page.style.setProperty("--vh", window.innerHeight + "px");
     }
     view.style.width = (W * k / dpr) + "px"; view.style.height = (H * k / dpr) + "px";
-    document.querySelector(".top").style.maxWidth = document.querySelector(".hud").style.maxWidth = Math.max(260, W * k / dpr + 8) + "px";
+    document.querySelector(".top").style.maxWidth = document.querySelector(".hud").style.maxWidth = Math.max(Math.min(296, window.innerWidth - 20), W * k / dpr + 8) + "px";
     fitPanel();
     draw();
   }
