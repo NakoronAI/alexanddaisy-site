@@ -75,7 +75,17 @@ function sounds(){
     case 'flowers':bell(0,987.77);bell(.103,1174.66);bell(.202,1479.98);break;
     case 'bonk':note(0,204,63,.26,.31,'triangle');wood(.04,.85);wood(.27,.69);wood(.44,.52);break;
     case 'ring':bell(0,1150);bell(.16,1154);wood(.12,.61);break;
-    case 'munch':wood(0,.74);wood(.09,1.1);note(.13,260,840,.24,.12);break;
+    case 'nibble':{
+     const len=Math.ceil(.085*ac.sampleRate),crumbs=ac.createBuffer(1,len,ac.sampleRate);
+     const d=crumbs.getChannelData(0);let seed=1357,f=0;
+     for(let i=0;i<len;i++){
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      f+=.26*(seed/2147483648-1-f);const q=i/len;
+      d[i]=.24*f*Math.min(1,q*34)*Math.pow(1-q,2)*(.64+.36*Math.cos(32*q))
+     }
+     const crack=ac.createBufferSource();crack.buffer=crumbs;crack.connect(master);crack.start(now);
+     note(.012,385,175,.078,.10,'triangle');note(.075,450,264,.056,.036);break
+    }
     case 'hush':note(0,540,213,.64,.12);note(.08,810,319,.52,.08);break;
     case 'tick':wood(0,1.36);wood(.16,.97);bell(.35,784);break;
     case 'squeak':note(0,440,840,.14,.15,'triangle');note(.102,710,420,.215,.106,'triangle');break;
@@ -507,7 +517,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  }
  function award(ok,b){
   state=ok?'win':'lost';t=0;keys=0;v=travel=0;goal=x;swat=0;
-  if(ok){mine++;wear=b.kind;shine=.78;banked=b.ring;fx(b.ring?'flowers':wear===5?'munch':'bell')}
+  if(ok){mine++;wear=b.kind;shine=.78;banked=b.ring;if(wear===5)takeSnack(b);else fx(b.ring?'flowers':'bell')}
   else{hers++;wear=-1;fx('bonk')}
   if(finished()){
    if(ok){wins++;unlocked=max(unlocked,min(3,level+1))}
@@ -552,7 +562,10 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   if(b.y>901)b.out=true
  }
  function advance(dt){
-  t+=dt;clock+=dt;
+  const before=t;t+=dt;clock+=dt;
+  if(eating()){
+   for(const when of bites)if(before<when&&t>=when)fx('nibble')
+  }
   clang=max(0,clang-dt);kick=max(0,kick-dt);shine=max(0,shine-dt);swat=max(0,swat-dt);
   if(keys)goal=clamp(goal+keys*dt*wall*2.25,-limit,limit);
   const old=x;
@@ -571,7 +584,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
     if(state!=='fly')return
    }
    if(balls.every(b=>b.out))award(false)
-  }else if((state==='win'||state==='lost')&&t>1.12){
+  }else if((state==='win'||state==='lost')&&t>(eating()?snackEnd:1.12)){
    if(!finished()){spawn();ui()}
    else{state='curtain';t=0;from=cat;to=x;fx(mine===3?'flowers':'squeak');ui()}
   }else if(state==='curtain'){
@@ -585,6 +598,124 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   dt=min(dt,.085);
   while(dt>1e-6&&!ready()&&!idle()){const d=min(dt,1/120);advance(d);dt-=d}
   draw()
+ }
+
+ // The returned doughnut is caught at the rail. Keep the incoming position,
+ // spin and size until the paws meet it. The face is always the original doll.
+ const bites=[.46,.89,1.32],snackEnd=1.84;
+ let biteDX=0,biteY=288,biteSpin=0,biteTilt=0,toast;
+ const eating=()=>state==='win'&&wear===5;
+ function takeSnack(b){
+  biteDX=b.x-cat;biteY=b.y;biteSpin=Math.atan2(sin(b.roll),cos(b.roll));
+  biteTilt=quietMotion?0:clamp((to-from)/span,-1,1)*.035*sin(pi*clamp(catTime/catDur));
+  if(!toast)toast=bake()
+ }
+ // Three tiny, reusable cut-outs from the game's own icing and pastry.
+ function bake(){
+  const res=[],s=art.night.width/1254,[u,v,w,h]=pieces[1];
+  for(let step=0;step<3;step++){
+   const cv=make(192,192),g=cv.getContext('2d');
+   g.translate(96,96);g.scale(2.5,2.5);
+   if(!step)g.drawImage(art.night,u*s,v*s,w*s,h*s,-177*72/w,-181*72/w,72,h*72/w);
+   else{
+    if(step===2)g.rotate(1.99);
+    g.drawImage(res[step-1],-38.4,-38.4,76.8,76.8);
+    if(step===2)g.rotate(-1.99);
+    const bite=new Path2D(step===1?
+     'M-38 -44H42V-23L27 -23 Q25 -14 18 -15 Q18 -7 11 -8 Q8 -1 1 -4 Q-7 0 -11 -6 Q-19 -4 -20 -12 Q-27 -13 -27 -21 L-38 -29Z':
+     'M-43 -43H43V27L28 20 Q24 15 19 17 Q14 10 8 14 Q4 8 -3 11 Q-6 6 -13 8 Q-18 1 -23 4 Q-29 -2 -36 -1 L-43 -1Z');
+    g.globalCompositeOperation='source-atop';g.lineJoin='round';
+    g.lineWidth=8;g.strokeStyle='#b9682e';g.stroke(bite);
+    g.lineWidth=6;g.strokeStyle='#ffdc94';g.stroke(bite);
+    g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fill(bite)
+   }
+   res.push(cv)
+  }
+  return res
+ }
+ function rampIn(v,a,b){
+  const u=clamp((v-a)/(b-a));return u*u*(3-2*u)
+ }
+ function sugar(cx,my,when,which){
+  if(quietMotion||when<0||when>.46)return;
+  for(let i=0;i<7;i++){
+   const age=when-i*.006;if(age<0)continue;
+   const dir=(i+which)%2===0?-1:1;
+   const dx=dir*(10+age*(44+23*((3*i+which)%7)));
+   const height=age*(1160*age-45-12*(i%4));
+   let y=my+height;
+   if(y>rail-8){
+    const p=height-(rail-8-my);y=rail-8-min(p,42)*(42-min(p,42))*.020
+   }
+   at(cx+dx,y,clamp((.44-age)*8),age*dir*16+i,()=>{
+    const sugar=i%3===0;
+    oval(0,0,sugar?3.8:2.5,1.85,sugar?['#ff6e72','#ffe284','#74dcdd'][i/3]:'#f4c575','#834222',.55)
+   })
+  }
+ }
+ function snack(){
+  const tt=quietMotion?Math.floor(t*16)*.0625:t;
+  const fade=(a,b)=>rampIn(tt,a,b);
+  const catchIt=fade(0,.145),leanIn=fade(.11,.4)-fade(1.47,1.82),rest=fade(1.37,1.76);
+  let lift=0,bob=0,n=0;
+  for(const when of bites){
+   if(t>=when)n++;
+   lift+=fade(when-.212,when-.018)-fade(when+.014,when+.177);
+   bob+=fade(when-.093,when+.012)-fade(when+.012,when+.132)
+  }
+  const handOff=fade(.57,.77),last=fade(.89,1.045);
+  const finish=fade(1.34,1.72),finalBite=fade(1.01,1.27)-fade(1.42,1.72);
+  const nod=quietMotion?0:8.8*bob+5*(fade(1.41,1.47)-fade(1.47,1.55));
+  const z=.788+(quietMotion?0:.063*leanIn);
+  const tilt=quietMotion?0:biteTilt*(1-catchIt)+.061*leanIn-.125*fade(.56,.82)+.12*fade(1,1.21)-.056*rest+.09*finalBite;
+  const cx=cat+clamp(-cat/60,-1,1)*6*leanIn;
+  const top=112+nod-6*leanIn;
+  const mouthX=cx+z*(9*cos(tilt)-137*sin(tilt)),mouthY=top+z*(9*sin(tilt)+137*cos(tilt));
+  const roll=1.99*fade(.56,.82)+2.18*fade(.99,1.245);
+  const angle=biteSpin*(1-catchIt)+roll;
+  const handY=mix(298-6*handOff-19*last,mouthY+26,lift)+12*(1-leanIn);
+  const centreX=mix(cat+biteDX,mix(cx+3,mouthX,lift),catchIt)+10*last*lift;
+  const centreY=mix(biteY,handY,catchIt);
+  const size=mix(twins?.916:1.028,.96,catchIt);
+  saveCtx(()=>{
+   c.beginPath();c.rect(-W/2,0,W,rail+5);c.clip();daisy(cx,top,z,tilt,0,true)
+  });
+  shelf();
+  if(n<3){
+   aura(centreX+3,centreY+5,45,43,'#170904ab');
+   at(centreX,centreY,size,angle,()=>{
+    if(n===2)c.rotate(-1.99);
+    c.drawImage(toast[n],-38.4,-38.4,76.8,76.8)
+   })
+  }
+  for(const h of [-1,1]){
+   const sx=cx+h*(61+3*leanIn)-tilt*140+(h<0?15:0)*finalBite,sy=277+nod*.46+h*tilt*60;
+   const spin=roll-1.99;
+   const sliverX=-14*cos(spin)-19*sin(spin);
+   const sliverY=-14*sin(spin)+19*cos(spin);
+   const cradle=fade(.79,.914);
+   let gripX=centreX+h*35,gripY=centreY+8;
+   if(h===-1){
+    gripX=mix(gripX,centreX+sliverX-13,cradle);
+    gripY=mix(gripY,centreY+sliverY+7,cradle)
+   }else{
+    gripX=mix(gripX,cx+29,handOff);
+    gripY=mix(gripY,312,handOff)
+   }
+   const tx=mix(mix(cat+h*35,gripX,catchIt),cat+h*32,finish);
+   const ty=mix(mix(312,gripY,catchIt),313,finish),len=Math.hypot(sx-tx,ty-sy);
+   const r=Math.atan2(h*(sx-tx),ty-sy)+.09;
+   at(sx,sy,.66,h*.835,()=>{
+    c.scale(-h,1);c.beginPath();c.rect(-44,-65,105,68);c.clip();
+    shade(frill,-54,-103,-1,5);c.drawImage(frill,-54,-103)
+   });
+   at(sx,sy,1,h*r,()=>{
+    c.scale(-h*.64,clamp(len/66,.42,1.02));
+    c.beginPath();c.rect(-41,-4,78,104);c.clip();
+    shade(frill,-54,-103,-1,4,.65);c.drawImage(frill,-54,-103)
+   })
+  }
+  for(let j=0;j<3;j++)sugar(cx+[2,14,-12][j],233,t-bites[j],j);
  }
 
  const finale=()=>state==='curtain'||state==='end';
@@ -645,6 +776,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   object(kind,x,y,w*zoom,angle,0,true)
  }
  function catAtRail(){
+  if(eating()){snack();return}
   const win=state==='win',hiding=finale()&&mine===3,dancing=finale()&&hers===3;
   const still=quietMotion||state==='end',beat=still?0:t*10.8;
   let start=112,lean=0,cx=cat;
@@ -687,7 +819,6 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   if(win){
    const z=quietMotion?1:ease(t/.154);
    if(wear===3)object(3,cat+1,mix(279,start+80,z),147,-.048);
-   if(wear===5)point(5,cat+4,mix(280,start+108,z),.07,.88);
    if(wear===1)object(1,cat,mix(279,start+81,z),207,-.08,0,false);
    spark(cat+64,start+60,11+sin(t*13)*5,gold)
   }
@@ -816,8 +947,8 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   }else if(state==='win'||state==='lost'){
    const ok=state==='win';
    tag((ok?you():opponent())+'  +1',401,min(298,W-36),ok?blue:red,35);
-   const joke=!ok?local('Still reading.','読書中です。','Sigo leyendo.'):banked?local('Special delivery.','速達です。','Entrega urgente.'):wear===5?local('I ordered two.','２個頼んだのに。','Pedí dos.'):wear===3?local('I saw that.','見えてました。','Ya lo vi.'):local('For me?','私に？','¿Para mí?');
-   speech(0,523,joke,true,x)
+   const joke=!ok?local('Still reading.','読書中です。','Sigo leyendo.'):eating()?local('That was my lunch.','私のお昼です。','Era mi almuerzo.'):banked?local('Special delivery.','速達です。','Entrega urgente.'):wear===3?local('I saw that.','見えてました。','Ya lo vi.'):local('For me?','私に？','¿Para mí?');
+   if(!eating()||t>.96)speech(0,523,joke,true,x)
   }else if(state==='ready'){
    point(5,cat,341,0,.92)
   }else if(state==='hold'){
