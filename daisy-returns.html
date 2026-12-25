@@ -30,8 +30,10 @@ button svg,#fun svg{width:55%;height:55%;fill:currentColor}
 [hidden]{display:none!important}
 #start{position:absolute;bottom:4%;color:#3e200e;background:linear-gradient(#ffebb0,#ffca66,#e6a449);width:min(78%,42vh);left:50%;transform:translateX(-50%);font-size:clamp(17px,3.6vh,29px);height:8.8%;border:2px solid #ffefb4;box-shadow:0 3px 0 #44220d,inset 0 0 0 4px #ffc868,inset 0 0 0 5px #bd7d3d;white-space:nowrap;text-shadow:0 1px 1px #fff2c075}
 #start:hover{filter:brightness(1.08)}
+#start.opening{top:53.8%;bottom:auto;width:min(72%,36vh);height:9.2%;display:flex;align-items:center;justify-content:center}
+#start.opening::before{content:"";border-left:.57em solid currentColor;border-top:.37em solid transparent;border-bottom:.37em solid transparent;margin-right:.5em}
 #pick,#menu{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:min(4.4vw,2.85vh,23px);padding:0 1em;line-height:1;min-width:min(38%,21vh);height:6.6%;background:#201912f2}
-#pick{top:1.75%;color:#ffda8c}
+#pick{top:1%;height:5.85%;color:#ffda8c}
 #pick:disabled{cursor:default;opacity:1}
 #menu{top:59.5%;height:5.6%;min-width:min(32%,16vh);font-size:min(4.4vw,2.6vh,21px)}
 #status{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
@@ -40,7 +42,7 @@ button svg,#fun svg{width:55%;height:55%;fill:currentColor}
 <canvas aria-hidden="true" id="back"></canvas><canvas id="play" aria-label="Uncle's Shop"></canvas>
 <header><button id="mute" aria-label="Sound"><svg viewBox="0 0 26 26"><path d="M1 10H6L13 4V22L6 16H1Z"/><path id="speaker" d="M16 9Q20 13 16 17 M19 5Q27 13 19 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a id="fun" href="fun.html" title="Fun Room" aria-label="Fun Room"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M1 12 13 1 25 12 23 14 21 12.5V24H15V16H11V24H5V12.5L3 14Z"/></svg></a><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 26 26"><path d="M5 4H11V22H5ZM15 4H21V22H15Z"/></svg></button><button id="lang" aria-label="Language">EN</button></header>
 <button id="pick" hidden></button><button id="menu" hidden></button>
-<button id="start" disabled>Alex &amp; Daisy</button>
+<button id="start" class="opening" disabled>Alex &amp; Daisy</button>
 <a id="classic" href="daisy-dont-classic.html" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16.5" cy="7.5" r="5.5"/><path d="M12.5 11.5 3 21m1-1 3 3m.5-6.5 2 2"/></svg><span>Classic</span></a>
 <div role="status" id="status"></div></main>
 <script>
@@ -366,7 +368,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  const releaseY=courtRail+(341-rail)*catSize;
  const itemSize=.78;
  const sideAngle=1.52;
- let firstServe=false;
+ let fromCurtain=false;
  let balls=[],twins=false,feint=0,swat=0,guard=false,shine=0,clang=0;
  let kick=0,wear=-1,catchX=0,banked=false,freeze=0,keys=0,serve=false,releaseAt=0;
  const finished=()=>mine===goalScore||hers===goalScore;
@@ -429,21 +431,26 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  const bellX=()=>bellSide*(wall-28);
  // About a second to read the first serve, then shorter rallies.
  const speed=b=>min(1075,645+(level-1)*62+turn*28+min(4,b.rebounds)*48);
+ // Preview the actual next serve without starting a rally or touching the save.
+ function serveItems(point){
+  const kind=[5,3,1,5,3][point];
+  return level===3&&point%2===0?[kind,kind===5?1:5]:[kind]
+ }
  function spawn(){
-  firstServe=ready();
+  fromCurtain=state==='end';
   state='hold';t=0;banked=false;freeze=swat=clang=shine=kick=feint=0;wear=-1;
   keys=0;goal=x;travel=v=0;serve=false;releaseAt=0;
   turn=mine+hers;
   // On double serves either return can win the rally. A miss on just one
   // must never award a point to Daisy, even if both reach the floor together.
-  twins=level===3&&turn%2===0;
+  const items=serveItems(turn);
+  twins=items.length===2;
   guard=level>1&&!twins&&(turn===2||level===3&&turn===3||level===2&&turn===4);
   const side=abs(x)<1?(Math.random()<.5?-1:1):-Math.sign(x);
   from=cat;to=side*(.73+Math.random()*.19)*min(span,limit);
   if(twins)to=side*min(span-38,limit*.67);
   bellSide=-side;catTime=0;catDur=quietMotion?.008:turn===0?.52:.43;catWait=0;
-  const pattern=[5,3,1,5,3],kind=pattern[turn];
-  balls=(twins?[kind,kind===5?1:5]:[kind]).map((kind,i)=>({
+  balls=items.map((kind,i)=>({
    kind,x:cat,y:releaseY,roll:0,vx:0,vy:0,rebounds:0,out:false,ring:false,offset:twins?(i?1:-1)*side*34:0
   }))
  }
@@ -760,11 +767,11 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
    })
   })
  }
- // Title and curtain calls are close-ups. Use the long court during play.
+ // The opening and the rally share the same camera, shelf and book.
  function portrait(){
-  if(state==='ready'||state==='end')return 1;
+  if(state==='end')return 1;
   if(state==='curtain')return quietMotion?1:ease(t/.41);
-  if(state==='hold'&&firstServe&&!quietMotion)return 1-rampIn(t,0,.37);
+  if(state==='hold'&&fromCurtain&&!quietMotion)return 1-rampIn(t,0,.37);
   return 0
  }
  function stageView(){
@@ -962,17 +969,23 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   const w=min(626,W-30);
   aura(0,474,w*.81,183,'#0b0d0ae0');
   if(state==='ready'){
-   type(title(),0,407,53,cream,'Headline',w,6);
-   rules();
-   const dy=197,side=-min(166,W/2-62);
+   type(title(),0,330,58,cream,'Headline',w,6);
+   c.font='700 34px Note, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo,"Noto Sans CJK JP", sans-serif';
+   const trim=min(w*.45,232),inner=c.measureText(first()).width/2+18;
+   for(const h of [-1,1]){
+    if(inner<trim)line(h*inner,393,h*trim,393,'#ce975c',2);
+    if(inner<trim+12)spark(h*(trim+9),393,10,gold)
+   }
+   saveCtx(()=>{c.translate(0,-71);rules()});
+   const dy=136,side=-min(148,W/2-62);
    rr(side-52,dy-21,104,42,18,'#321913','#e89b88',1.8);
    path('M'+(side+50)+' '+(dy-8)+' l11 8 l-11 8',red);
    type(opponent(),side,dy,23,red,'Note',92);
    const label=local('YOU  ·  Mr. T','あなたはおじさん','TÚ  ·  Sr. T');
    const tw=lang===1?247:199;
-   rr(-tw/2,589,tw,43,19,'#102731','#6ed4fa',2);
-   path('M-10 631 L0 642 L10 631',blue);
-   type(label,0,612,25,blue,'Note',tw-14)
+   rr(-tw/2,680,tw,43,19,'#102731','#6ed4fa',2);
+   path('M-10 722 L0 733 L10 722',blue);
+   type(label,0,703,25,blue,'Note',tw-14)
   }else{
    const won=mine===3;
    if(state==='curtain'&&t<.43&&!quietMotion)return;
@@ -1013,7 +1026,9 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
    const joke=!ok?local('Still reading.','読書中です。','Sigo leyendo.'):eating()?local('That was my lunch.','私のお昼です。','Era mi almuerzo.'):banked?local('Special delivery.','速達です。','Entrega urgente.'):wear===3?local('I saw that.','見えてました。','Ya lo vi.'):local('For me?','私に？','¿Para mí?');
    if(!eating()||t>.96)speech(0,523,joke,true,x)
   }else if(state==='ready'){
-   point(5,cat,341,0,.92)
+   const items=serveItems(continuing()?checkpoint.mine+checkpoint.hers:0);
+   const pair=items.length===2;
+   items.forEach((kind,i)=>point(kind,cat+(pair?(i?34:-34):0),releaseY,0,(pair?.82:.96)*itemSize))
   }else if(state==='hold'){
    const {z,railY}=stageView();
    for(const b of balls)point(b.kind,cat+b.offset,railY+(341-rail)*z,0,(twins?.82:.96)*mix(itemSize,1,portrait()));
@@ -1063,6 +1078,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   classic.querySelector('span').textContent=['Classic','角あて','Clásico'][p.lang];
   classic.title=['Classic · Aim for Uncle’s horns','角あて · おじさんの角をねらおう','Clásico · Apunta a los cuernos del tío'][p.lang];
   classic.setAttribute('aria-label',classic.title);
+  start.classList.toggle('opening',p.home);
   start.hidden=!p.show;start.disabled=false;start.textContent=p.start;
   $('mute').setAttribute('aria-label',p.audio);$('speaker').setAttribute('d',p.muted?'M16 9L24 17 M24 9L16 17':'M16 9Q20 13 16 17 M19 5Q27 13 19 21');
   canvas.setAttribute('aria-label',p.desc);$('status').textContent=p.message
