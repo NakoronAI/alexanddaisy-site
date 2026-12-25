@@ -374,7 +374,7 @@ body{
   var GAMES = [
     { name: "DAISY, DON'T.",  hint: "aim for Uncle's horns",  href: "daisy-dont.html", icon: "drop", isNew: true },
     { name: "FRIEND POP",     hint: "match 3 friends to pop", href: "friend-pop.html", icon: "pop", isNew: true },
-    { name: "BUG BLASTER",    hint: "save the box from bugs", href: "bug-blaster.html", icon: "bug", isNew: true },
+    { name: "LUMO VS. THE UPDATE", hint: "shine on the dark words", href: "lumo-update.html", icon: "lumo", isNew: true },
     { name: "WHAT THE RIVER BROUGHT", hint: "a slightly scary story", href: "river.html", icon: "child", isNew: true },
     { name: "LUMO'S BUTTONS", hint: "remember the colors",   href: "buttons.html", icon: "box", isNew: true },
     { name: "RIVER EGG",      hint: "catch the glowing egg", href: null, icon: "egg"    },
@@ -414,19 +414,19 @@ body{
       acts: [
       [[16, 9, "CCCCCCCCCCCCC"], [17, 8, "CDDDCCCCCCCDDDC"], [18, 4, "KCCCDFFFDCDDDCDFFFDCCCCK"], [19, 5, "KCCDFHFDDJJJDDFHFDCCCK"], [20, 8, "DFFFDDDDDDDFFFD"], [21, 5, "CCCCDDDDDDDDDDDDDCCCCC"], [22, 5, "CCCCDDDDDDDDDDDDDCCCCC"], [23, 5, "KKCCDDDNDDDDDNDDDCCCKK"], [24, 5, "OOOODDNDNDDDNDNDDOOOOO"], [25, 5, "OOOODDDDDDLDDDDDDOOOOO"], [26, 8, "ODPPDDLLLDDPPDO"], [27, 5, "KOOODPPNDDDDDNPPDOOOOK"], [28, 4, "KOOOOODDDNQQQNDDDOOOOOOK"], [29, 10, "ODDDNNNDDDO"], [30, 12, "RRRRRRR"]],
       [[16, 9, "CCCCCCCCCCCCC"], [17, 8, "GCCCCCCCCCCCCCCG"], [18, 8, "GCCCCCCCCCCCCCCG"], [19, 6, "GGSGGCCCCCCCCCCGGSGG"], [20, 8, "GCCCCCCCCCCCCCCG"], [21, 5, "CCCGCCCCCCKCCCCCCCGCCC"], [22, 5, "CCCCCCCCCCKCCCCCCCCCCC"], [23, 3, "CCCCCCCCCCKKsKKCCCCCCCCCCC"], [24, 5, "OOOOOOOOOOKOOOOOOOOOOO"], [25, 5, "OOOGOOOOOOKOOOOOOOGOOO"], [26, 8, "GOOOOOOOOOOOOOOG"], [27, 6, "GGSGGOOOOOOOOOOGGSGG"], [28, 8, "GOOOOOOOOOOOOOOG"], [29, 8, "GOOOOOOOOOOOOOOG"], [30, 13, "OOOOO"]]] },
-    bug: { play: "2201220122010", rows: [
-      "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbc.", "abbbbbddddddbbbbbeeeeeeeeeeeeebc", "abbbddffffffddbbbegggggggghhiebc",
-      "abbdfjjfffffffdbbeeeeeeeeeeeeebc", "abdfjkffffffkffdbelmllllllllmebc", "abdffkkffffkkffdbelmmllllllmmebc", "abdffjkffffkjffdbellhilllhillebc",
-      "abdffkkffffkkffdbellhhlllhhllebc", "abdffffkkkkffffdbelllllllllllebc", "abdfffkjkkjkfffdbelhlhlhlhlhlebc", "abdffffffffffffdbellhlhlhlhllebc",
-      "abbdddddddnodddbbeeenoeeeeeeeebc", "abbbbbbbbbnobbbbbbbbnobbbbbbbbbc", "abbbbbbbbbnobbbbbbbbnobbbbbbbbbc", "abbbbbbbbpppbbbbbbbpppbbbbbbbbbc",
-      "abbbbbbbpqqqpbpppbpqqqpbbbbbbbbc", "abbbbbbbpqrqpppppppqrqpbbbbbbbbc", "abbbbbbbpqqqpppppppqqqpbbbbsbbbc", "abbbbbbbbpppppppppppppbbbbbbbbbc",
-      "abbsbbbbbppjtpppppjtppbbbbbbbbbc", "abbbbbbbbppttppuppttppbbbbbbbbbc", "abbbbbbbbpvvppuuuppvvpbbbbbbbbbc", "abbbbbbbbpvvtppppptvvpbbbbbbbbbc",
-      "abbbbbbbbpppptttttppppbbbbbbbbbc", "abbbbbbwwwwwwwwwwwwwwwwxbbbbbbbc", "abbbbbbwyyyyyyyyyyyyyyyxbbbbbbbc", "abbbbbbwyyzzyyyAAyyyBByxbbbbCbbc",
-      "abbCbbbwyyzzyyyAAyyyBByxbbbbbbbc", "abbbbbbxxxxxxxxxxxxxxxxxbbbbbbbc", ".cbbbbbbbbqqqbbbbbbqqqbbbbbbbbc.", "..cccccccccccccccccccccccccccc.."],
-      pal: { a:"#8f74e8", b:"#0d0b2a", c:"#543aa0", d:"#1f8a70", e:"#7a56d0", f:"#7cf0c4", g:"#d0bcff", h:"#ff5f9e", i:"#ffc0dc", j:"#ffffff", k:"#0f2a30", l:"#fff4dc", m:"#4a2c7c", n:"#fffbd8", o:"#ffe14a", p:"#f3c21f", q:"#ff8d1c", r:"#ffe9a0", s:"#5a62b8", t:"#17111c", u:"#7c3d18", v:"#ef5a26", w:"#e8b277", x:"#7c4a24", y:"#b67a42", z:"#ff4a4a", A:"#3fe06a", B:"#4a9aff", C:"#8a4a9c", D:"#b89cff", E:"#e4fff4" },
+    lumo: { play: "0011010011222222", rows: [
+      ".ffffffffffffffffffffffffffffff.", "ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbff", "fbbbbbbbbbbjjjjbbjjjjbbbbbbbbbbg", "fbbbbbbbbbjhhhhjbjhhhhjbvbbbbbbg",
+      "fbbbvbbbbbjhzzhjbjhzzhjbbbbbbbbg", "fbbbbbbbbbjppphjbppphhjbbbbbbbbg", "fbbbbbbbbbjpAphjjpAphhjbbbbvbbbg", "fbbbbbbbbbjpAphhhpAphhjbbbbbbbbg",
+      "fbbbbbbbbbjhhhhhhhhhhhjbbbbbbbbg", "fbbbbbbbbbbjhhhhhhhhhjbbbbbbbbbg", "faaaaaaaaaaajjhhhhhjjaaaaaaaaaag", "faaaaaaaaaaahajjjjhaaaaaaaaaaaag",
+      "faaaaaaaaaaajaaaaajaaaaaaaaaaaag", "faaaaaaaadddaaaaaajdddaaaaaaaaag", "faaaaaaadnnndadddadnnndaaaaaaaag", "faavaaaadnBnddeeeddnBndaaaaaaaag",
+      "faaaaaaadnnndeexeednnndaaaaaaaag", "faaaaaaaaddeexxeeeeeddaaaaaavaag", "faaaaaaaadeuueeeeeuuedaaaaaaaaag", "faaaaaaadeerrreeerrreedaaaaaaaag",
+      "faaaaaaadeerddeeeddreedaaaaaaaag", "faaaaaaadeerddeueddreedaaaaaaaag", "fskkiiaadttereeueerettdaaassiidg", "fskkkkkidtteedeeedeettdssiiiiidg",
+      "fcskkkkkkdeeeedddeeeedsiiiiiidcg", "fccskkkkkkddeeeeeeeddsiiiiiidccg", "fccccskkkkdllllllllldiiiiidccccg", "fccccccskedloooooooldeiidccccccg",
+      "fccccccccedloCoooColdecccccccccg", "fcccccccccdloopppooldccccccccccg", "ffccccccccddlllllldddcccccccccgf", ".fggggggggggggggggggggggggggggf."],
+      pal: { a:"#5468cc", b:"#3b4bb0", c:"#7488e0", d:"#17111c", e:"#f3c21f", f:"#8f74e8", g:"#543aa0", h:"#2a1550", i:"#a9c48a", j:"#12061f", k:"#e6efc2", l:"#1f7a70", m:"#ffc93c", n:"#ff8d1c", o:"#2a6f9c", p:"#ffffff", q:"#4a200a", r:"#fff3da", s:"#6f9468", t:"#ef5a26", u:"#6a3512", v:"#ffe9a0", w:"#d9781c", x:"#ffdc55", y:"#fff6c8", z:"#6a48a8", A:"#c0143c", B:"#ffd9a0", C:"#8dff8a", D:"#fff0a8" },
       acts: [
-      [[2, 17, "DDDDDDDDDDDDD"], [3, 6, "EEEEEEddbbbD"], [3, 29, "D"], [4, 4, "EjjEEEEEEEdbbDDDDDDDDDDDDD"], [5, 3, "EjkEEEEEEkEEdbDjmjjjjjjjjmD"], [6, 3, "EEkkEEEEkkEEdbDjmmjjjjjjmmD"], [7, 3, "EEjkEEEEkjEEdbDjjhijjjhijjD"], [8, 3, "EEkkEEEEkkEEdbDjjhhjjjhhjjD"], [9, 3, "EEEEkkkkEEEEdbDjjjjjjjjjjjD"], [10, 3, "EEEkjkkjkEEEdbDjhjhjhjhjhjD"], [11, 3, "EEEEEEEEEEEEdbDjjhjhjhjhjjD"], [12, 17, "DDDnoDDDDDDDD"]],
-      [[12, 10, "dddddbbeeeee"], [13, 10, "bbbbbbbbbbbb"], [14, 10, "bbbbbbbbbbbb"], [30, 10, "bbbbbbbbbbbb"]]] },
+      [[6,12,"pphjjpp"],[12,10,"yajaaaaajaay"]],
+      [[1,15,"ybbbbbbbbby"],[2,11,"qqqqbbqqqq"],[3,7,"ybbqmmmmqbqmmmmq"],[4,10,"qmDDmqbqmDDmq"],[5,10,"qmmmmqbqmmmmq"],[6,10,"qmmmmqqmmmmmq"],[7,10,"qmmmmmmmmmmmq"],[8,10,"qwwwwwwwwwmmq"],[9,6,"ybbbbqmwwwwwmmmq"],[10,12,"qqmmmmmqqaaaay"],[11,12,"aaqqqqq"],[12,12,"aaaaaaa"],[13,8,"ydddaaaaaaaddday"]]] },
     child: { play: "110000110002222222", rows: [
       "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..", ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbc.", "abbbbbbbbbbbbbbbbbbbbbbbdbbbbbbc", "aeeeeeeeeeeeeeeeeeeeeeedddeeedec",
       "aeeeeeeeeeeeeeeeeeeeeeddfddeedec", "aeeeeeeeeeeeeeeeeeeeedddfdddddec", "agggggggggggggggggggdddddddddddc", "aggggggggggggggggggddddddddddddc",

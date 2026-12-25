@@ -272,7 +272,7 @@ S = blank();
 { const j = json(SK); if (j && typeof j === "object" && j.got && typeof j.got === "object") { S = Object.assign(S, j); for (const k of ["got", "seen", "oops", "said"]) if (!S[k] || typeof S[k] !== "object") S[k] = {}; if (!LANGS.includes(S.lang)) S.lang = "en"; if (!MEM[S.lost]) S.lost = null; S.song = String(S.song || "").replace(/[^rgb]/g, ""); } if (S.last) S.gap = Math.max(0, Date.now() - S.last); }
 const save = () => { S.last = Date.now(); put(SK, JSON.stringify(S)); };
 /* he has seen the other games on this device, too */
-const other = (() => { const b = json("adBugTop10"), r = json("adRiver.v2"); return { bug:Array.isArray(b) && b.some(e => e && e.stage >= 4), river:r && r.runs > 0 ? 6 + r.runs : 0 }; })();
+const other = (() => { const b = json("adBugTop10"), r = json("adRiver.v2"); let w = ""; try { w = localStorage.getItem("adUpdateWords") || ""; } catch (e) {} return { bug:Array.isArray(b) && b.some(e => e && e.stage >= 4) || w.split("|").includes("LUMO"), river:r && r.runs > 0 ? 6 + r.runs : 0 }; })();
 const board = () => { const v = json(TK); return Array.isArray(v) ? v.filter(e => e && typeof e.name === "string" && e.score > 0) : []; };
 const who = () => (get("adPopLastName") || "").replace(/[^A-Z]/g, "").slice(0, 4);
 
