@@ -461,7 +461,7 @@ body.side{
     if (muted) return;
     try {
       if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-      if (AC.state === "suspended") AC.resume();
+      if (AC.state !== "running") { var back = AC.resume(); if (back && back.catch) back.catch(function () {}); }   /* also "interrupted": an iPhone after a call */
     } catch (e) { AC = null; }
   }
   function beep(f1, f2, dur, type, vol, delay) {
@@ -1086,7 +1086,13 @@ body.side{
   });
   view.addEventListener("pointercancel", function () { aiming = false; });
 
-  document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") showPause(); });
+  /* another window, another app, a phone call: the key or finger that was down never comes up here, so let go of everything */
+  function letGo() {
+    held.left = held.right = aiming = false;
+    document.querySelectorAll(".pad .on").forEach(function (el) { el.classList.remove("on"); });
+  }
+  window.addEventListener("blur", letGo);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { letGo(); if (state === "play") showPause(); } });
 
   /* ============================================================
      SIZE — the biggest crisp size that fits the screen.
