@@ -24,11 +24,16 @@ button svg,#fun svg{width:55%;height:55%;fill:currentColor}
 [hidden]{display:none!important}
 #start{position:absolute;bottom:4%;color:#3e200e;background:linear-gradient(#ffebb0,#ffca66,#e6a449);width:min(78%,42vh);left:50%;transform:translateX(-50%);font-size:clamp(17px,3.6vh,29px);height:8.8%;border:2px solid #ffefb4;box-shadow:0 3px 0 #44220d,inset 0 0 0 4px #ffc868,inset 0 0 0 5px #bd7d3d;white-space:nowrap;text-shadow:0 1px 1px #fff2c075}
 #start:hover{filter:brightness(1.08)}
+#pick,#menu{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:min(4.4vw,2.85vh,23px);padding:0 1em;line-height:1;min-width:min(38%,21vh);height:6.6%;background:#201912f2}
+#pick{top:1.75%;color:#ffda8c}
+#pick:disabled{cursor:default;opacity:1}
+#menu{top:59.5%;height:5.6%;min-width:min(32%,16vh);font-size:min(4.4vw,2.6vh,21px)}
 #status{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
 </style></head>
 <body><main id="stage">
 <canvas aria-hidden="true" id="back"></canvas><canvas id="play" aria-label="Uncle's Shop"></canvas>
 <header><button id="mute" aria-label="Sound"><svg viewBox="0 0 26 26"><path d="M1 10H6L13 4V22L6 16H1Z"/><path id="speaker" d="M16 9Q20 13 16 17 M19 5Q27 13 19 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a id="fun" href="fun.html" title="Fun Room" aria-label="Fun Room"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M1 12 13 1 25 12 23 14 21 12.5V24H15V16H11V24H5V12.5L3 14Z"/></svg></a><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 26 26"><path d="M5 4H11V22H5ZM15 4H21V22H15Z"/></svg></button><button id="lang" aria-label="Language">EN</button></header>
+<button id="pick" hidden></button><button id="menu" hidden></button>
 <button id="start" disabled>Alex &amp; Daisy</button>
 <div role="status" id="status"></div></main>
 <script>
@@ -318,24 +323,64 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
 
  let H=1000,W=600,range=265,c=C,rail=284,tipY=572,clock=0,tread=0,travel=0;
  const local=(en,ja,es)=>[en,ja,es][lang];
- let lang=0,muted=false,best=0;
- try{let d=JSON.parse(storage.getItem(slot));if(d&&[0,1,2].includes(d.lang)){lang=d.lang;muted=!!d.muted;best=Number.isSafeInteger(d.best)?d.best:0}}catch{}
- function save(){try{storage.setItem(slot,JSON.stringify({lang,muted,best}))}catch{}}
+ const blue='#88ddff',red='#ff998b',goalScore=3;
+ const you=()=>local('You','あなた','Tú'),opponent=()=>local('Daisy','デイジー','Daisy');
+ const stageName=n=>local('Level ','レベル','Nivel ')+n;
+ const first=()=>local('First to 3 wins!','先に３点で勝ち！','¡Gana quien llegue a 3!');
+ const title=()=>local('Return to Sender','お返しです。','De vuelta');
+ const controls=()=>local('Tap, drag or use  ← →','タップ・ドラッグ・左右キー','Toca, arrastra o usa  ← →');
  const fx=s=>{if(!muted)audio.fx(s)};
- let state='ready',paused=false,t=0,turn=0,points=0,score=0,lives=3,streak=0,record=0;
+ let state='ready',paused=false,t=0,turn=0,mine=0,hers=0,level=1,unlocked=1,wins=0,checkpoint=null;
+ let lang=0,muted=false,best=0;
+ // Keep the first trial's preferences and high score. A checkpoint only
+ // contains the last completed point, never an in-flight or timed event.
+ const valid=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
+ try{
+  const d=JSON.parse(storage.getItem(slot));
+  if(d){
+   if(valid(d.lang,0,2))lang=d.lang;
+   muted=!!d.muted;
+   if(valid(d.best,0,1e9))best=d.best;
+   if(valid(d.unlocked,1,3))unlocked=d.unlocked;
+   if(valid(d.level,1,unlocked))level=d.level;
+   if(valid(d.wins,0,1e8))wins=d.wins;
+   const p=d.checkpoint;
+   if(p&&valid(p.level,1,unlocked)&&valid(p.mine,0,2)&&valid(p.hers,0,2)&&p.mine+p.hers>0)checkpoint=p
+  }
+ }catch{}
+ function save(){try{storage.setItem(slot,JSON.stringify({lang,muted,best,level:mine===3?min(3,level+1):level,unlocked,wins,checkpoint}))}catch{}}
  let goal=0,x=0,v=0,cat=0,from=0,to=0,catWait=0,catTime=0,catDur=1;
- let wall=240,pad=90,limit=176,span=155,kind=5,bellSide=1;
+ let wall=240,pad=90,limit=176,span=155,bellSide=1;
  const low=763,high=288,mid=510;
- let bx=0,by=338,vx=0,vy=0,roll=0,rebounds=0,banked=false,freeze=0,swat=0,guard=false,shine=0,clang=0;
- let kick=0,roundSpeed=0,wear=-1,flash=0,catchX=0;
- let keys=0,serve=false,releaseAt=0;
+ let balls=[],twins=false,feint=0,swat=0,guard=false,shine=0,clang=0;
+ let kick=0,wear=-1,catchX=0,banked=false,freeze=0,keys=0,serve=false,releaseAt=0;
+ const finished=()=>mine===goalScore||hers===goalScore;
+ const ready=()=>state==='ready'||state==='end';
+ const playing=()=>state==='hold'||state==='fly';
  const waiting=()=>state==='hold'&&!serve;
  const idle=()=>waiting()&&catTime>=catDur;
  const reach=dx=>abs(dx)<=pad;
- const ready=()=>state==='ready'||state==='end';
- const text=()=>paused?local('Resume','つづき','Continuar'):state==='end'?local('Try again','もう一度','Otra vez'):local('Play','あそぶ','Jugar');
+ const continuing=()=>checkpoint&&checkpoint.level===level;
+ const totals=()=>opponent()+' '+hers+'  ·  '+you()+' '+mine;
+ const outcome=()=>mine===3?local('You win!','あなたの勝ち！','¡Ganaste!'):local('Daisy wins!','デイジーの勝ち！','¡Gana Daisy!');
+ function actionText(){
+  if(paused)return local('Resume','つづき','Continuar');
+  if(state==='end'){
+   if(mine===3&&level<3)return local('Next level','次のレベルへ','Siguiente nivel');
+   return local('Rematch','もう一戦','Revancha')
+  }
+  return continuing()?local('Continue','続きから','Continuar'):local('Play','あそぶ','Jugar')
+ }
  function ui(){
-  update({lang,muted,paused,show:paused||ready(),start:text(),pause:local('Pause','一時停止','Pausa'),audio:muted?local('Sound on','音をオン','Activar sonido'):local('Mute','音をオフ','Silenciar'),label:local('Language','言語','Idioma'),desc:local('Slide to move the book. Bounce the item to Daisy.','本を左右に動かしてデイジーに返そう。','Mueve el libro para devolverle el objeto a Daisy.'),message:points+' · '+lives})
+  const label=local('Language','言語','Idioma');
+  const desc=local('You are Mr. T. Move the book. Hit Daisy to score. If you drop it, Daisy scores. First to three wins.',
+   'あなたはおじさん。本でデイジーに返すと１点。落とすとデイジーに１点。３点先取。',
+   'Eres el Sr. T. Devuélvele el objeto a Daisy para anotar. Si cae, ella anota. Gana quien llegue a 3.');
+  update({lang,muted,paused,show:paused||ready(),home:state==='ready',canPick:unlocked>1,
+   pick:stageName(level)+(unlocked>1?'  ›':''),pickLabel:local('Change level','レベルを選ぶ','Cambiar nivel'),
+   menu:local('Title','タイトルへ','Inicio'),start:actionText(),pause:local('Pause','一時停止','Pausa'),
+   audio:muted?local('Sound on','音をオン','Activar sonido'):local('Mute','音をオフ','Silenciar'),
+   label,desc,message:state==='ready'?desc:stageName(level)+' · '+totals()+(finished()?' · '+outcome():'')})
  }
  function scale(ctx,cv){ctx.setTransform(cv.width/W,0,0,cv.height/H,cv.width/2,0);ctx.lineJoin='round';ctx.lineCap='round'}
  function resize(w,h,dpr=1){
@@ -347,8 +392,13 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   limit=wall-pad+22;
   span=wall-39;
   const k=wall/lastWall;
-  bx*=k;vx*=k;cat=clamp(cat*k,-span,span);x=clamp(x*k,-limit,limit);goal=clamp(goal*k,-limit,limit);from=clamp(from*k,-span,span);to=clamp(to*k,-span,span);
-  if(state==="ready"){cat=0;bx=cat;x=0;goal=x}
+  for(const b of balls){b.x*=k;b.vx*=k;} cat=clamp(cat*k,-span,span);x=clamp(x*k,-limit,limit);goal=clamp(goal*k,-limit,limit);from=clamp(from*k,-span,span);to=clamp(to*k,-span,span);
+  if(state==="ready"){cat=0;x=0;goal=x}
+  if(waiting()){
+   const safe=twins?min(span-38,limit*.67):limit*.98;
+   to=clamp(to,-safe,safe);
+   if(idle())cat=to
+  }
   for(let a of [canvas,scenery]){a.width=round(w*ratio);a.height=round(h*ratio)}
   c=scenery.getContext('2d');scale(c,scenery);backdrop();
   box(-W/2,0,W,100,ramp(0,0,0,100,'#160b08c4','#17120c00'));
@@ -361,31 +411,44 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   box(-W/2,907,W,93,ramp(0,907,0,1000,'#20110800','#130d08db'));
   c=C;scale(c,canvas);ui();draw()
  }
- const velocity=()=>min(840,432+roundSpeed*28+min(3,rebounds)*33);
  const bellX=()=>bellSide*(wall-29);
+ const speed=b=>min(795,413+(level-1)*38+turn*17+min(4,b.rebounds)*36);
  function spawn(){
-  state='hold';t=0;roll=0;banked=false;freeze=0;rebounds=0;clang=0;shine=0;swat=0;guard=(turn+1)%3===0;catWait=0;
-  const items=[5,3,1];
-  kind=turn<3?items[turn]:items[(items.indexOf(kind)+1+Math.floor(Math.random()*2))%3];
-  roundSpeed=min(13,turn*.72+score*.4);
-  // Pick the new side relative to the book, then wait for a fresh move.
+  state='hold';t=0;banked=false;freeze=swat=clang=shine=kick=feint=0;wear=-1;
   keys=0;goal=x;travel=v=0;serve=false;releaseAt=0;
+  turn=mine+hers;
+  // On double serves either return can win the rally. A miss on just one
+  // must never award a point to Daisy, even if both reach the floor together.
+  twins=level===3&&turn%2===0;
+  guard=level>1&&!twins&&(turn===2||level===3&&turn===3||level===2&&turn===4);
   const side=abs(x)<1?(Math.random()<.5?-1:1):-Math.sign(x);
   from=cat;to=side*(.73+Math.random()*.19)*min(span,limit);
-  bellSide=to>0?-1:1;
-  catTime=0;catDur=quietMotion?.008:turn===0?.52:.43;wear=-1;bx=cat;by=345;vx=0;vy=0
+  if(twins)to=side*min(span-38,limit*.67);
+  bellSide=-side;catTime=0;catDur=quietMotion?.008:turn===0?.52:.43;catWait=0;
+  const pattern=[5,3,1,5,3],kind=pattern[turn];
+  balls=(twins?[kind,kind===5?1:5]:[kind]).map((kind,i)=>({
+   kind,x:cat,y:345,roll:0,vx:0,vy:0,rebounds:0,out:false,ring:false,offset:twins?(i?1:-1)*side*43:0
+  }))
  }
  function boot(){
-  if(paused){paused=false;ui();draw();return}
+  if(paused){paused=false;return}
   if(!ready())return;
-  lives=3;points=score=record=streak=turn=0;
-  x=goal=0;v=0;cat=0;kick=0;flash=0;spawn();ui();draw()
+  if(state==='end'&&mine===3)level=min(3,level+1);
+  const cp=continuing()?checkpoint:null;
+  mine=cp?cp.mine:0;hers=cp?cp.hers:0;
+  x=goal=0;v=0;cat=0;spawn();save()
  }
  function action(id){
   if(id==='lang'){lang=(lang+1)%3;save()}
   if(id==='mute'){muted=!muted;save();if(muted)audio.fx('stop');else{audio.arm();fx('tap')}}
   if(id==='pause'&&!ready()){paused=true;keys=0;audio.fx('stop')}
   if(id==='go'){if(!muted)audio.arm();boot()}
+  if(id==='pick'&&state==='ready'){level=level%unlocked+1;save()}
+  if(id==='title'&&(paused||state==='end')){
+   if(mine===3)level=min(3,level+1);
+   state='ready';paused=false;mine=hers=turn=keys=0;goal=x=cat=kick=travel=swat=shine=0;
+   guard=twins=false;balls=[];catTime=0;wear=-1;audio.fx('stop');save()
+  }
   ui();draw()
  }
  function prepare(){
@@ -393,7 +456,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   serve=true;releaseAt=max(catDur+.12,t+(turn===0?.28:.16))
  }
  function move(frac,intent=true){
-  if(ready()||paused)return;
+  if(!playing()||paused)return;
   const dest=clamp(frac*W,-limit,limit);
   if(waiting()){
    if(!intent||abs(dest-x)<max(8,wall*.04))return;
@@ -402,15 +465,15 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   goal=dest
  }
  function keyboard(dir){
-  keys=paused||ready()?0:dir;
+  keys=paused||!playing()?0:dir;
   if(keys){prepare();goal=clamp(goal+keys*wall*.08,-limit,limit)}
  }
  function choose(){
   from=cat;catTime=0;
   const s=cat>.15*span?-1:cat<-.15*span?1:Math.random()>.5?-1:1;
-  to=s*span*(.4+.59*Math.random());
-  catDur=max(.58,1.30-.042*roundSpeed)*(.9+.22*Math.random());
-  catWait=.16+Math.random()*.26
+  to=s*span*(.45+.48*Math.random());
+  catDur=(1.33-level*.1+Math.random()*.26-turn*.04);
+  catWait=.23+Math.random()*.28
  }
  function walk(dt){
   if(catWait>0){catWait-=dt;return}
@@ -419,78 +482,102 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   cat=mix(from,to,u*u*(3-2*u));
   if(u===1&&state==='fly')choose()
  }
- // The contact point on the open book determines the return angle.
- function angleSpeed(dx){
-  const off=clamp(dx/pad,-1,1);
-  return (Math.abs(off)<.085?0:off)*(1.46*wall)*(velocity()/475)
- }
- function point(x,y,kind,angle=0,zoom=1){
-  const w=kind===3?145:kind===1?97:74;
-  object(kind,x,y,w*zoom,angle,0,true)
- }
- function rally(dt){
-  bx+=vx*dt;by+=vy*dt;
-  roll+=dt*(vx*.007+1.25);
-  if(abs(bx)>=wall&&bx*vx>0){
-   bx=Math.sign(bx)*(2*wall-abs(bx));vx=-vx;fx('tap')
-  }
-  if(vy<0&&!banked&&Math.hypot(bx-bellX(),by-mid)<60){
-   banked=true;clang=.69;freeze=.75;
-   vx=(cat-bx)*abs(vy)/(by-high);
-   fx('ring')
-  }
-  if(vy>0&&by>=low&&by-dt*vy<low){
-   const dx=bx-x;
-   if(reach(dx)){
-    catchX=dx;kick=.27;rebounds++;vy=-velocity();vx=angleSpeed(dx);
-    by=low-(by-low);fx('tap');
-    if(rebounds===1&&turn===0)catWait=1.1
+ function release(){
+  state='fly';t=0;
+  const side=Math.sign(cat)||1;
+  for(const [i,b] of balls.entries()){
+   b.x=cat+b.offset;
+   b.vy=speed(b)*(twins&&i?.79:1);
+   if(twins){
+    const mark=i?side*min(limit*.91,wall*.65):-side*min(limit*.76,wall*.45);
+    b.vx=(mark-b.x)*b.vy/(low-b.y)
+   }else{
+    b.vx=turn===0&&level===1?0:-side*wall*(.07+Math.random()*(.16+level*.068))
    }
   }
-  if(vy<0&&by<=high){
-   const caught=abs(bx-cat)<min(87,64+wall*.053);
+  choose();
+  if(level===1){
+   catWait=turn===0?2.65:turn===1?1.7:.56;
+   if(turn===1){to=from*.76;catDur=.95}
+  }else{
+   // A short false start, then a very readable change of direction.
+   catWait=.14;catDur=.37;to=from*.35;feint=1
+  }
+  fx('release')
+ }
+ function award(ok,b){
+  state=ok?'win':'lost';t=0;keys=0;v=travel=0;goal=x;swat=0;
+  if(ok){mine++;wear=b.kind;shine=.78;banked=b.ring;fx(b.ring?'flowers':wear===5?'munch':'bell')}
+  else{hers++;wear=-1;fx('bonk')}
+  if(finished()){
+   if(ok){wins++;unlocked=max(unlocked,min(3,level+1))}
+   checkpoint=null
+  }else checkpoint={level,mine,hers};
+  save();ui()
+ }
+ function slope(dx){
+  const off=clamp(dx/pad,-1,1);
+  return (abs(off)<.18?0:off)*(1.46*wall)/475
+ }
+ function rally(b,dt){
+  b.x+=b.vx*dt;b.y+=b.vy*dt;
+  b.roll+=dt*(b.vx*.007+1.25);
+  if(abs(b.x)>=wall&&b.x*b.vx>0){
+   b.x=Math.sign(b.x)*(2*wall-abs(b.x));b.vx=-b.vx;fx('tap')
+  }
+  if((turn||level>1)&&b.vy<0&&!banked&&Math.hypot(b.x-bellX(),b.y-mid)<56){
+   b.ring=banked=true;clang=.69;freeze=1;guard=false;
+   b.vx=(cat-b.x)*abs(b.vy)/(b.y-high);fx('ring')
+  }
+  if(b.vy>0&&b.y>=low&&b.y-dt*b.vy<low){
+   const dx=b.x-x;
+   if(reach(dx)){
+    catchX=dx;kick=.27;b.rebounds++;b.vy=-speed(b);b.vx=slope(dx)*-b.vy;
+    b.y=low-(b.y-low);fx('tap');
+    if(b.rebounds===1&&turn===0&&level===1)catWait=1.16
+   }
+  }
+  if(b.vy<0&&b.y<=high){
+   const caught=abs(b.x-cat)<min(88,66+wall*.06);
    if(caught&&guard&&!banked){
-    // Every third delivery Daisy saves one swat. Ringing the bell distracts her.
     guard=false;swat=.67;freeze=.24;
-    by=high+(high-by);vy=velocity();vx=(cat>0?-1:1)*wall*(.66+Math.random()*.53);
+    b.y=high+(high-b.y);b.vy=speed(b);b.vx=(cat>0?-1:1)*wall*(.57+Math.random()*.4);
     fx('squeak');return
    }
-   if(caught){
-    score++;streak++;record=max(streak,record);wear=kind;
-    const value=100+25*min(streak-1,8);flash=banked?value*2:value;
-    points+=flash;
-    if(points>best){best=points;save()}
-    state='win';t=0;shine=.8;fx(banked?'flowers':kind===5?'munch':'bell');ui()
-   }else{
-    by=high+(high-by);vy=velocity();
-    vx=clamp(vx*.69+(bx>0?-1:1)*wall*(.20+Math.random()*.25),-wall*1.78,wall*1.78);
-    if(rebounds===1)fx('squeak');else fx('tap')
-   }
+   if(caught){award(true,b);return}
+   b.y=high+(high-b.y);b.vy=speed(b);
+   b.vx=clamp(b.vx*.69+(b.x>0?-1:1)*wall*(.20+Math.random()*.25),-wall*1.78,wall*1.78);
+   fx(b.rebounds===1?'squeak':'tap')
   }
-  if(by>923){
-   lives--;streak=0;t=0;state='lost';fx('bonk');ui()
-  }
+  if(b.y>901)b.out=true
  }
  function advance(dt){
   t+=dt;clock+=dt;
-  clang=max(0,clang-dt);kick=max(0,kick-dt);shine=max(0,shine-dt);swat=max(0,swat-dt)
+  clang=max(0,clang-dt);kick=max(0,kick-dt);shine=max(0,shine-dt);swat=max(0,swat-dt);
   if(keys)goal=clamp(goal+keys*dt*wall*2.25,-limit,limit);
   const old=x;
   x+=clamp((goal-x)*(1-Math.exp(-24*dt)),-wall*dt*4.8,wall*dt*4.8);
   v=(x-old)/dt;travel=quietMotion?0:clamp(v/710,-1,1);
   if(state==='hold'){
-   walk(dt);bx=cat;
-   if(serve&&t>=releaseAt){
-    state='fly';t=0;vy=velocity();vx=turn===0?0:-Math.sign(cat)*wall*(.05+Math.random()*.73);choose();
-    if(turn===0)catWait=2.51;else if(turn<3)catWait=.65;
-    fx('release')
-   }
+   walk(dt);
+   if(serve&&t>=releaseAt)release()
   }else if(state==='fly'){
-   if(freeze>0)freeze-=dt;else walk(dt);
-   rally(dt)
-  }else if((state==='win'&&t>1.11)||(state==='lost'&&t>1.12)){
-   if(!lives){state='end';keys=0;ui()}
-   else{turn++;spawn()}
+   if(freeze>0)freeze-=dt;
+   else if(feint===1&&t>.44){
+    feint=2;from=cat;to=Math.sign(cat)*span*.92;catTime=0;catDur=.45;catWait=.04
+   }else walk(dt);
+   for(const b of balls){
+    if(!b.out)rally(b,dt);
+    if(state!=='fly')return
+   }
+   if(balls.every(b=>b.out))award(false)
+  }else if((state==='win'||state==='lost')&&t>1.12){
+   if(!finished()){spawn();ui()}
+   else{state='curtain';t=0;from=cat;to=x;fx(mine===3?'flowers':'squeak');ui()}
+  }else if(state==='curtain'){
+   const p=ease(t/.68);cat=from*(1-p);goal=x=to*(1-p);
+   if(hers===3&&t>=.62&&t-dt<.62)fx('tap');
+   if(t>(quietMotion?.42:2.15)){state='end';keys=0;x=goal=cat=0;ui()}
   }
  }
  function tick(dt){
@@ -499,46 +586,83 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   while(dt>1e-6&&!ready()&&!idle()){const d=min(dt,1/120);advance(d);dt-=d}
   draw()
  }
+
+ const finale=()=>state==='curtain'||state==='end';
+ // Hinge the photographed left cover toward the right and bring the
+ // puppet's hands together. The book closes only after a lost match.
+ function closeBook(q){
+  const hinge=q*54,left=109*max(0,cos(q*pi*.78)),right=109;
+  at(-6,722+15*q,1,.048-.13*q,()=>{
+   aura(0,62,158,83,'#130701ce');
+   for(let h of [-1,1])at(h*(115-53*q),74,.80,h*(3.8-.43*q),()=>{
+    c.scale(h,1);c.drawImage(sleeve,-51,-118)
+   });
+   c.drawImage(book,310,0,310,318,-hinge,0,right,112);
+   if(left>.7)c.drawImage(book,0,0,310,318,-left-hinge,0,left,112);
+   if(q>.48){
+    const w=8*q;
+    rr(-hinge-w,10,w+3,99,3,'#613720','#301604',1);
+    for(const yy of [22,29,88,94])line(-hinge-w,yy,-hinge+3,yy,gold,1.6)
+   }
+   for(let h of [-1,1])at(h*(117-56*q),71,.84,h*1.92,()=>{
+    c.scale(h,1);aura(0,6,24,39,'#0a0605a8');c.drawImage(fingers,-29,-16)
+   })
+  })
+ }
  function shopper(){
-  const knocked=state==='lost'||state==='end';
+  const knocked=state==='lost'||finale()&&hers===3;
+  const shut=knocked&&finale()?(state==='end'||quietMotion?1:ease((t-.22)/.56)):0;
   const bounce=quietMotion?0:kick*sin(kick*15)*41;
   const size=pad/109,base=795;
-  // Keep the actual spine of the book aligned with the collision line.
   saveCtx(()=>{
    c.beginPath();c.rect(-W/2,485,W,388);c.clip();
    at(x+5*size,base+bounce,size,quietMotion?0:travel*.035,()=>{
     c.translate(0,-722);aura(0,702,229,194,'#100900aa');
     if(!knocked)saveCtx(()=>{c.beginPath();c.rect(-180,750,360,104);c.clip();c.drawImage(look,-169.8,tipY-9.2,321.03,445.26)});
-    face(knocked);folio(1,knocked,false,false)
+    face(knocked);
+    if(shut)closeBook(shut);else folio(1,knocked,false,false)
    })
   });
   aura(x,873,pad*1.53,15,'#110900ec');
   c.drawImage(art.shop,0,851,1672,66,-W/2,872,W,43);
   line(-W/2,872,W/2,872,'#f7c17d',1.7);
   box(-W/2,874,W,43,ramp(0,874,0,917,'#1d0c0000','#190e06bd'));
-  const y=base+bounce;
-  at(x,y,1,quietMotion?0:travel*.039,()=>{
-   path('M'+(-pad)+' 2 Q'+(-pad*.52)+' -5 0 7 Q'+(pad*.51)+' -5 '+pad+' 2',null,'#ffe69e',3);
+  if(finale())return;
+  at(x,base+bounce,1,quietMotion?0:travel*.039,()=>{
+   path('M'+(-pad)+' 2 Q'+(-pad*.52)+' -5 0 7 Q'+(pad*.51)+' -5 '+pad+' 2',null,blue,3);
    for(let h of [-1,1]){
-    oval(pad*h,2,4.2,4.2,gold);spark(h*pad,2,7,cream);
-    if(state==='ready'||waiting()||((state==='fly'||state==='hold')&&turn===0&&rebounds===0)){
-     const u=pad+25;
-     path('M'+(h*u)+' 57 l'+(h*15)+' -12 l'+(-h*15)+' -12',null,gold,5)
+    oval(pad*h,2,4,4,blue);spark(h*pad,2,7,cream);
+    if((state==='ready'||waiting())&&abs(x+h*(pad+36))<W/2-4){
+     const u=pad+22;
+     path('M'+(h*u)+' 57 l'+(h*14)+' -12 l'+(-h*14)+' -12',null,blue,5)
     }
    }
   });
   if(kick>0)burst(x+catchX,low,.27-kick,12,1)
  }
+ function point(kind,x,y,angle=0,zoom=1){
+  const w=kind===3?145:kind===1?97:74;
+  object(kind,x,y,w*zoom,angle,0,true)
+ }
  function catAtRail(){
-  const win=state==='win',dip=win&&!quietMotion?18*sin(t*14)*Math.exp(-t*4):0;
-  const lean=win?.04:quietMotion?0:clamp((to-from)/span,-1,1)*.035*sin(pi*clamp(catTime/catDur));
-  const start=112+dip,scale=.788;
+  const win=state==='win',hiding=finale()&&mine===3,dancing=finale()&&hers===3;
+  const still=quietMotion||state==='end',beat=still?0:t*10.8;
+  let start=112,lean=0,cx=cat;
+  if(win){if(!still)start+=18*sin(t*14)*Math.exp(-t*4);lean=.04}
+  else if(dancing){
+   cx+=sin(beat)*34;start+=12-32*abs(sin(beat));lean=.17*sin(beat)+.06;
+  }else if(hiding){
+   // Ears disappear, the eyes venture out once, then just the ears remain.
+   const peek=still?0:sin(pi*clamp((t-.66)/.97));
+   start=still?246:112+190*ease(t/.33)-56*ease((t-.51)/.36)-71*peek;
+   cx+=12*peek;lean=-.03-.11*peek
+  }else if(!quietMotion)lean=clamp((to-from)/span,-1,1)*.035*sin(pi*clamp(catTime/catDur));
   saveCtx(()=>{
    c.beginPath();c.rect(-W/2,0,W,rail+5);c.clip();
-   daisy(cat,start,scale,lean,0,!win)
+   daisy(cx,start,.788,lean,0,!win&&!finale())
   });
   shelf();
-  if(!win){
+  if(!win&&!finale()){
    const pinch=state==='hold'||state==='ready'?0:ease(t/.18);
    const arm=cat<0?1:-1;
    const swing=swat&&!quietMotion?sin(pi*clamp((.67-swat)/.29)):0;
@@ -547,20 +671,25 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
     c.scale(-h,1);shade(frill,-54,-103,-1,7);c.drawImage(frill,-54,-103)
    })
   }
+  if(dancing){
+   for(const h of [-1,1]){
+    spark(cx+h*106,180+h*26*sin(beat),15+5*cos(beat),gold,.15*h);
+    spark(cx+h*132,219,9,cream)
+   }
+  }
   if(swat>0){
    burst(cat,rail+12,.67-swat,13,1);
    type(local('Nope!','やだ。','¡No!'),cat<0?min(wall-46,cat+130):max(46-wall,cat-130),375,36,'#ffdd86','Headline',135,6)
   }else if(guard&&!banked&&state==='fly'){
    type('!',cat+(cat<0?1:-1)*86,rail+78,43,'#ffe482','Headline',48,6)
   }
-  if(shine>0)burst(cat,163,.8-shine,20);
+  if(shine>0)burst(cat,163,.78-shine,20);
   if(win){
    const z=quietMotion?1:ease(t/.154);
    if(wear===3)object(3,cat+1,mix(279,start+80,z),147,-.048);
-   if(wear===5)point(cat+4,mix(280,start+108,z),5,.07,.88);
+   if(wear===5)point(5,cat+4,mix(280,start+108,z),.07,.88);
    if(wear===1)object(1,cat,mix(279,start+81,z),207,-.08,0,false);
-   spark(cat+64,start+60,11+sin(t*13)*5,gold);
-   type('+'+flash,cat,361,43,banked?gold:'#9cf6d7','Headline',159,6)
+   spark(cat+64,start+60,11+sin(t*13)*5,gold)
   }
  }
  function targetBell(){
@@ -568,101 +697,157 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   if(clang)burst(xx,mid,.69-clang);
   if(banked&&!clang)return;
   at(xx,mid,1,quietMotion?0:clang?.41*sin(clang*31):sin(4.1*clock)*.075,()=>{
-   aura(0,0,74,73,'#ffc65482');
-   oval(0,0,41,41,'#321d10a0','#eeb05f',2);
-   miniature(0,0,0,47);
-   rr(-23,36,46,26,12,'#ffe093','#512a13',2);
-   type('×2',0,50,21,'#422210')
+   aura(0,0,71,72,'#ffc65482');
+   oval(0,0,39,39,'#321d10b9','#eeb05f',2);
+   miniature(0,0,0,52);
   })
  }
  function reflect(a){
   return wall-abs(((a+wall)%(4*wall)+4*wall)%(4*wall)-2*wall)
  }
- function trajectory(){
-  if(state!=='fly'||vy<=0||by>=low)return;
-  const time=(low-by)/vy,ax=reflect(bx+vx*time),dx=ax-x;
-  const okay=reach(dx);
-  if(time<.80||turn<2){
-   for(let i=0;i<11;i++){
-    const h=.13+i*.08;
-    oval(reflect(bx+vx*time*h),mix(by,low,h),2.6,2.6,'#fff4d68c')
-   }
-   oval(ax,low+28,16,4,okay?'#8ff9c5':'#ff9f7b')
+ function trajectory(b){
+  if(b.vy<=0||b.y>=low)return;
+  const time=(low-b.y)/b.vy,ax=reflect(b.x+b.vx*time),dx=ax-x;
+  for(let i=0;i<11;i++){
+   const h=.13+i*.08;
+   oval(reflect(b.x+b.vx*time*h),mix(b.y,low,h),2.6,2.6,'#fff4d68c')
   }
-  if(!okay)return;
-  const speed=angleSpeed(dx);
+  oval(ax,low+28,16,4,reach(dx)?blue:'#ffb18a');
+  if(!reach(dx))return;
+  const k=slope(dx);
   for(let i=1;i<17;i++){
    const d=454*i/17;
-   oval(reflect(ax+speed*d/velocity()),low-d,3.5,3.5,'#92ffdbd8')
+   oval(reflect(ax+k*d),low-d,3.5,3.5,'#8de8ffd8')
   }
-  spark(reflect(ax+speed*454/velocity()),low-447,10,'#adffe2')
+  spark(reflect(ax+k*454),low-447,10,'#adf6ff')
  }
+ function ballArt(b){
+  if(b.vy<0){
+   aura(b.x,b.y,77,77,b.ring?'#ffcf4390':'#7ce4e551');
+   for(let i=1;i<5;i++)spark(b.x-b.vx*i*.012,b.y+18*i,7-i,b.ring?gold:blue)
+  }
+  point(b.kind,b.x,b.y,b.kind===3?.16*sin(b.roll):b.roll,twins?.89:1)
+ }
+ // A little brass scoreboard. Each sewn button represents exactly one rally.
  function scoreboard(){
-  const b=min(390,max(164,W-282));
-  rr(-b/2,12,b,75,23,'#151813f2','#c49654',2);
-  type(points,0,35,35,cream,'Headline',b-26);
-  for(let j=-1;j<=1;j++)heart(j*25,67,.62,j+1<lives)
+  const w=min(410,max(174,W-244)),dx=w*.245;
+  rr(-w/2,13,w,81,22,'#1a0e08bd');
+  rr(-w/2,9,w,81,22,ramp(0,9,0,90,'#352016','#160f0e'),'#cf985a',2);
+  line(0,21,0,78,'#c490587a',2);
+  for(const h of [-1,1]){
+   const n=h<0?hers:mine,co=h<0?red:blue;
+   const pulse=h<0?state==='lost':state==='win';
+   type(h<0?opponent():you(),dx*h,34,26,co,'Note',dx*2-14);
+   const gap=min(38,dx*.56),r=min(11,gap*.43);
+   for(let i=0;i<3;i++){
+    const on=i<n,xx=dx*h+gap*(i-1);
+    oval(xx,66,r+1,r+1,'#100908','#ac8659',1.7);
+    if(on){
+     const a=pulse&&i===n-1&&!quietMotion?sin(pi*clamp(t/.36)):0;
+     const sz=r*(1+a*.47);
+     aura(xx,66,r*2.1,r*2,co+'6a');
+     oval(xx,66,sz,sz,co,'#ffedc1',1);
+     oval(xx-2,63,sz*.37,sz*.25,'#fff6daab');
+     if(a)burst(xx,66,t,7)
+    }
+   }
+  }
+ }
+ function tag(msg,y,w,co=cream,size=28){
+  rr(-w/2,y-26,w,53,23,'#130c09af');
+  rr(-w/2,y-29,w,52,23,'#182420f7','#c39762',2);
+  type(msg,0,y-1,size,co,'Note',w-26)
+ }
+ function rules(){
+  const w=min(565,W-32);
+  type(first(),0,464,34,gold,'Note',w,5);
+  type(local('Hit Daisy with a return  ·  You +1','当てれば  あなたに１点','Si le das a Daisy  ·  Tú +1'),0,512,28,blue,'Note',w,5);
+  type(local('Drop it  ·  Daisy +1','落とすと  デイジーに１点','Si se cae  ·  Daisy +1'),0,551,28,red,'Note',w,5)
  }
  function hero(){
-  const top=state==='ready',b=min(616,W-32);
-  const title=top?local('Return to Sender','お返しです。','De vuelta'):local('Shop closed','本日は閉店','Cerrado');
-  aura(0,479,b*.77,184,'#0b0c09cc');
-  type('A L E X   &   D A I S Y',0,399,21,gold,'Note',b-60,4);
-  const maxi=min(b-16,555);
-  type(title,0,461,top?58:61,cream,'Headline',maxi,6);
-  if(top){
-   type(local('Move the book to return the toss!','本を左右に動かして、はね返そう。','¡Mueve el libro y devuélveselo!'),0,528,29,cream,'Note',b-12,5);
-   type(local('Tap, drag or use the arrow keys.','タップ・ドラッグ・左右キーで移動','Toca, arrastra o usa las flechas.'),0,570,25,'#ffda8c','Note',b-16,4)
+  const w=min(626,W-30);
+  aura(0,474,w*.81,183,'#0b0d0ae0');
+  if(state==='ready'){
+   type(title(),0,407,53,cream,'Headline',w,6);
+   rules();
+   const dy=197,side=-min(166,W/2-62);
+   rr(side-52,dy-21,104,42,18,'#321913','#e89b88',1.8);
+   path('M'+(side+50)+' '+(dy-8)+' l11 8 l-11 8',red);
+   type(opponent(),side,dy,23,red,'Note',92);
+   const label=local('YOU  ·  Mr. T','あなたはおじさん','TÚ  ·  Sr. T');
+   const tw=lang===1?247:199;
+   rr(-tw/2,589,tw,43,19,'#102731','#6ed4fa',2);
+   path('M-10 631 L0 642 L10 631',blue);
+   type(label,0,612,25,blue,'Note',tw-14)
   }else{
-   type(local('Returns ','お返し ','Devueltos ')+score+'     ·     '+local('Best streak ','最高連続 ','Mejor racha ')+record,0,528,30,cream,'Note',b-12,4);
-   type(local('Best score ','最高得点 ','Mejor puntuación ')+best,0,575,29,'#ffda8c','Note',b-18,4)
+   const won=mine===3;
+   if(state==='curtain'&&t<.43&&!quietMotion)return;
+   type(stageName(level),0,376,28,gold,'Note',w,4);
+   type(outcome(),0,441,57,won?blue:red,'Headline',w,6);
+   const scoreGap=min(110,w*.244);
+   type(opponent()+'  '+hers,-scoreGap,503,31,red,'Note',scoreGap*1.78,5);
+   type('–',0,503,29,cream,'Note',24,4);
+   type(you()+'  '+mine,scoreGap,503,31,blue,'Note',scoreGap*1.78,5);
+   const hook=!won?local('One more game?','もう一戦する？','¿Otra partida?'):
+     level===1?local('Next: Daisy fakes you out!','次はフェイントを使ってくるよ。','Ahora Daisy hará fintas.'):
+     level===2?local('Next: two at once!','次は２個いっぺんに！','¡Ahora vienen dos a la vez!'):
+     local('All three levels won!','全３レベル制覇！','¡Superaste los tres niveles!');
+   type(hook,0,558,28,gold,'Note',w,4);
+   if(state==='curtain')burst(0,402,t-.40,28,0)
   }
+ }
+ function note(){
+  if(state==='win'||state==='lost')return first();
+  if(banked)return local('Bell! Daisy stops.','チーン！ デイジーが止まった','¡Campana! Daisy se para.');
+  if(twins)return local('Return either one to score','どちらか１個返せば１点','Devuelve uno para anotar');
+  if(guard)return local('Watch her paw! Aim for the bell.','猫パンチ注意！ ベルを狙おう','¡Zarpazo! Toca la campana.');
+  if(level>1&&turn===0)return local('Watch out for her fake!','フェイントに注意！','¡Cuidado con la finta!');
+  if(turn===0)return controls();
+  if(turn===1)return local('The bell stops Daisy','ベルでデイジーが止まる','La campana frena a Daisy');
+  return local('Use the edges to aim','本の端でななめに返せるよ','Usa los bordes para apuntar')
  }
  function draw(){
   c=C;scale(c,canvas);c.clearRect(-W/2,0,W,H);
   catAtRail();
-  if(state==='hold'||state==='fly')targetBell();
+  if(playing()&&(turn||level>1))targetBell();
   shopper();
-  if(state==='win'||state==='lost'){
-   const joke=state==='lost'?local('Still reading.','読書中です。','Sigo leyendo.'):banked?local('Special delivery.','速達です。','Entrega urgente.'):kind===5?local('I ordered two.','２個頼んだのに。','Pedí dos.'):kind===3?local('I saw that.','見えてました。','Ya lo vi.'):local('For me?','私に？','¿Para mí?');
-   speech(0,499,joke,true,x)
-  }else if(state==='ready'||state==='hold'){
-   point(cat,341,kind,0,.96);
+  if(paused){
+   // The rules replace the in-play prompts while the action is frozen.
+  }else if(state==='win'||state==='lost'){
+   const ok=state==='win';
+   tag((ok?you():opponent())+'  +1',401,min(298,W-36),ok?blue:red,35);
+   const joke=!ok?local('Still reading.','読書中です。','Sigo leyendo.'):banked?local('Special delivery.','速達です。','Entrega urgente.'):wear===5?local('I ordered two.','２個頼んだのに。','Pedí dos.'):wear===3?local('I saw that.','見えてました。','Ya lo vi.'):local('For me?','私に？','¿Para mí?');
+   speech(0,523,joke,true,x)
+  }else if(state==='ready'){
+   point(5,cat,341,0,.92)
+  }else if(state==='hold'){
+   for(const b of balls)point(b.kind,cat+b.offset,341,0,twins?.82:.96);
    if(waiting()){
-    const msg=local('Move the book to start','本を動かすと投げるよ','Mueve el libro para empezar');
-    const ww=min(W-42,384);
-    rr(-ww/2,393,ww,58,28,'#182c23f5','#ebbf71',2);
-    type(msg,0,422,28,cream,'Note',ww-24)
+    const tip=level===1&&turn===0?local('Move your book under Daisy','本をデイジーの真下へ','Pon el libro debajo de Daisy'):local('Tap to move your book','タップで本を動かそう','Toca para mover el libro');
+    tag(tip,430,min(W-32,396));
+    const pointNext=mine===2&&hers===2?local('Deciding point!','この１点で決まる！','¡Punto decisivo!'):first();
+    type(pointNext,0,516,29,gold,'Note',min(W-176,410),5);
+    if(level===1&&turn===0&&idle()){
+     for(let j=0;j<7;j++)oval(cat,572+j*20,3.5,3.5,'#fff3d0b5');
+     at(cat,730,1,0,()=>path('M-14 -16 L0 -2 L14 -16',null,blue,6))
+    }
    }
   }else if(state==='fly'){
-   trajectory();
-   if(vy<0){
-    aura(bx,by,77,77,banked?'#ffcf4390':'#7ce4e551');
-    for(let i=1;i<5;i++)spark(bx-vx*i*.012,by+18*i,7-i,banked?gold:'#acf9d9')
-   }
-   point(bx,by,kind,kind===3?.16*sin(roll):roll)
+   for(const b of balls)if(!b.out)trajectory(b);
+   for(const b of balls)if(!b.out)ballArt(b)
   }
-  if(ready())hero();
-  else{
-   const note=state==='lost'?local('Missed!','すり抜けた！','¡Se escapó!'):banked?local('Bell! Double points','ベル命中！  得点２倍','¡Campana! Puntos dobles'):
-     waiting()&&turn===0?local('Tap, drag or use  ← →','タップ・ドラッグ・左右キー','Toca, arrastra o usa  ← →'):
-     turn===0&&rebounds===0?local('Aim under the doughnut','ドーナツの下へ！','¡Debajo de la dona!'):
-     state==='win'?local('Streak  ','連続  ','Racha  ')+streak:guard?local('Paw ready! Ring the bell','猫パンチ注意！ ベルを狙え','¡Zarpazo! Toca la campana'):
-     turn===1?local('Aim for the bell  ×2','ベルを狙うと２倍','Apunta a la campana  ×2'):
-     local('Returns  ','お返し  ','Devueltos  ')+score+'     ·     '+local('Streak  ','連続  ','Racha  ')+streak;
-   const w=min(W-26,437);
-   rr(-w/2,923,w,57,26,'#112c28f5','#d8aa67',2);
-   type(note,0,952,27,cream,'Note',w-29);
-  }
+  if(!paused&&(state==='ready'||finale()))hero();
+  else if(!paused)tag(note(),955,min(W-23,482),cream,26);
   if(paused){
-   box(-W/2,0,W,H,'#100c0aae');
-   type(local('Taking a break','ひとやすみ','Pausa'),0,474,49,cream,'Headline',W-45,3);
-   type(local('Hit the bell for double points.','ベルに当てると得点２倍。','La campana dobla los puntos.'),0,538,26,gold,'Note',W-36,3)
+   box(-W/2,0,W,H,'#100c0ad1');
+   type(local('Time out','ひとやすみ','Pausa'),0,393,47,cream,'Headline',W-45,3);
+   rules()
   }
-  scoreboard()
+  if(state!=='ready')scoreboard()
  }
  return {action,resize,move,keyboard,tick,get active(){return !paused&&!ready()},get animating(){return !paused&&!ready()&&!idle()}}
 }
+
 (async function main(){
  const canvas=$('play'),scenery=$('back'),stage=$('stage'),audio=sounds(),start=$('start'),pause=$('pause');
  const art={};await Promise.all(Object.keys(images).map(async k=>{
@@ -675,6 +860,8 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   document.documentElement.lang=['en','ja','es'][p.lang];
   $('lang').textContent=['EN','日本語','ES'][p.lang];$('lang').setAttribute('aria-label',p.label);
   pause.hidden=p.show;pause.setAttribute('aria-label',p.pause);
+  const pick=$('pick');pick.hidden=!p.home;pick.disabled=!p.canPick;pick.textContent=p.pick;pick.setAttribute('aria-label',p.canPick?p.pickLabel+' · '+p.pick:p.pick);
+  $('menu').hidden=!p.show||p.home;$('menu').textContent=p.menu;
   $('fun').hidden=!p.show;
   start.hidden=!p.show;start.disabled=false;start.textContent=p.start;
   $('mute').setAttribute('aria-label',p.audio);$('speaker').setAttribute('d',p.muted?'M16 9L24 17 M24 9L16 17':'M16 9Q20 13 16 17 M19 5Q27 13 19 21');
@@ -692,6 +879,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  function wake(){if(game.animating&&!frame&&!document.hidden){last=performance.now();frame=requestAnimationFrame(loop)}}
  function act(id){game.action(id);wake()}
  $('lang').onclick=()=>act('lang');$('mute').onclick=()=>act('mute');pause.onclick=()=>act('pause');start.onclick=()=>act('go');
+ $('pick').onclick=()=>act('pick');$('menu').onclick=()=>act('title');
  function pointer(e){
   const pressed=drag===e.pointerId;
   if(e.isPrimary&&(e.pointerType==='mouse'||pressed)){
