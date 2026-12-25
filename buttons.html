@@ -451,9 +451,9 @@ const mode = c => { B.classList.toggle("ti", c === "ti"); };
 async function title() {
   cut(); scene = "title"; mode("ti"); reset(); song = []; flies = []; miss = 0; bkTo = bk = 0; slot = [0, 1, 2]; place(); glass.mode = "logo"; glass.to = 1; pulse = "r"; air(1); hum.i = 0; hum.t = T + 1.2; labels(); $("#keys").textContent = tx(L.keys); const gen0 = gen;
   for (let k = 0; ; k++) {
-    const b = board()[0], list = S.runs ? [[L.red], [L.green, { N:kept() + "/" + ALL }], b ? [L.best, { N:b.n, NAME:b.name }] : [L.red], [L.blue]] : [[L.red], [L.note]], [t, o] = list[k % list.length]; say(t, "", Object.assign({ mute:k > 0 }, o)); const c = await listen(k ? 4 : 5); if (gen !== gen0) return;
+    const b = board()[0], list = S.runs ? [[L.red], [L.green, { N:kept() + "/" + ALL }], b ? [L.best, { N:b.n, NAME:b.name }] : [L.red], [L.blue]] : [[L.red], [L.note]], [t, o] = list[k % list.length]; say(t, "", Object.assign({ mute:k > 0 }, o)); let c = await listen(k ? 4 : 5); if (gen !== gen0) return;
+    if (c === null && k % 8 === 7) { pulse = null; sink[2] = .9; sfx.dull(); glass.stat = .8; say(L.there); c = await listen(3); if (gen !== gen0) return; pulse = "r"; }          /* nobody pressed that. An answer counts */
     if (c === "r") return run(); if (c === "g") { light("g", .25); book(); } else if (c === "b") return sleep(); else if (c === "face") glass.stat = .7;
-    if (c === null && k % 8 === 7) { pulse = null; sink[2] = .9; sfx.dull(); glass.stat = .8; say(L.there); await wait(3); pulse = "r"; }          /* nobody pressed that */
   }
 }
 /* blue, on the title: good night. He does not always sleep */
