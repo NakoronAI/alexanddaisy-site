@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1e1914"><title>Return to Sender · Alex &amp; Daisy</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1e1914"><title>Daisy vs. Mr. T · Alex &amp; Daisy</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico?v=1" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png?v=1">
@@ -11,7 +11,7 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;background:#140f0a;color:#fff1cb;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-main{position:relative;width:min(100%,177vh);height:min(100vh,234vw);height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),234vw);overflow:hidden;isolation:isolate}
+main{position:relative;width:100%;min-width:0;height:min(100vh,234vw);height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),234vw);overflow:hidden;isolation:isolate}
 canvas{position:absolute;inset:0;height:100%;width:100%;display:block}
 #play{touch-action:none;cursor:ew-resize}
 header{--key:min(11vw,clamp(34px,7vh,54px));position:absolute;display:flex;gap:6px;top:1.4%;left:max(7px,1.5%);right:max(7px,1.5%);pointer-events:none;align-items:center}
@@ -68,7 +68,7 @@ header svg{display:block;width:calc(var(--key)*.54);height:calc(var(--key)*.54);
 #status{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
 </style></head>
 <body><main id="stage">
-<canvas aria-hidden="true" id="back"></canvas><canvas id="play" aria-label="Uncle's Shop"></canvas>
+<canvas aria-hidden="true" id="back"></canvas><canvas id="play" aria-label="Daisy vs. Mr. T"></canvas>
 <header><button id="mute" aria-label="Sound"><svg viewBox="0 0 26 26"><path d="M1 10H6L13 4V22L6 16H1Z"/><path id="speaker" d="M16 9Q20 13 16 17 M19 5Q27 13 19 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a id="fun" href="fun.html" title="Fun Room" aria-label="Fun Room"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M1 12 13 1 25 12 23 14 21 12.5V24H15V16H11V24H5V12.5L3 14Z"/></svg></a><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 26 26"><path d="M5 4H11V22H5ZM15 4H21V22H15Z"/></svg></button><button id="lang" aria-label="Language">EN</button></header>
 <button id="pick" hidden></button><button id="menu" hidden></button>
 <button id="start" class="opening" disabled>Alex &amp; Daisy</button>
@@ -386,8 +386,24 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
  const has=(col,p=turn)=>!!(chapter()[col]&(1<<p));
  const usesBell=()=>level>=3;
  const outdoors=()=>level>=3&&level<=9;
+ const hanging=()=>outdoors()||W>1830;
  const cordInset=21;
- const railEdge=()=>max(range+44,W<850?W/2:min(W*.283,525));
+ const railEdge=()=>max(range+44,W<850?W/2:min(W*.283,517));
+ // Windmill, bridge, apples, train, lighthouse, lily and balloon. Keep the
+ // landmark in view when the screen is wider than the original photograph.
+ const wideFocus=[.18,.06,.52,.40,.02,.86,.56];
+ function room(photo,upright){
+  const w=photo.width,h=photo.height,wide=W>1770;
+  // The edge panels include both lamps. Only the unadorned wall expands.
+  const flank=wide?.27:upright?(level===2?.175:.125):.223;
+  const sprite=round(w*flank);
+  const side=wide?sprite/h*H:clamp(sprite/h*H,W*.138,W*(upright?.208:.273));
+  const inner=W-2*side;
+  c.drawImage(photo,0,0,sprite,h,-W/2,0,side+1,H);
+  c.drawImage(photo,sprite,0,w-2*sprite,h,-inner/2,0,inner,H);
+  c.drawImage(photo,w-sprite,0,sprite,h,inner/2-1,0,side+1,H);
+  box(-W/2,0,W,H,ramp(0,0,0,H,'#12090940','#10090905','#1a0b0600','#1409003a'))
+ }
  function measureBook(){
   const help=[1.30,1.23,1.16,1.12,1.08,1.04,1.02,1,1,1][level-1];
   pad=clamp(wall*.209,46,71)*help;limit=wall-pad+13;span=wall-32
@@ -395,9 +411,9 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
  // Paint the fixed set only on a scene change, decode or resize.
  function paintSet(){
   const key=level===1?'':String(level)+(!outdoors()&&W<860?'p':'');
-  const photo=sceneImage(key);
+  const photo=sceneImage(key)||(!key&&art.shop);
   c=scenery.getContext('2d');scale(c,scenery);
-  if(!key)backdrop();
+  if(!key&&W<=1770)backdrop();
   else if(!photo){
    const tint=['','#522523','#355538','#22505b','#643822','#364156','#774448','#123b33','#524767','#192b50'][level-1];
    box(-W/2,0,W,H,ramp(0,0,0,H,'#1c1411',tint,'#180f0c'))
@@ -408,25 +424,21 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
     // Crop towards the windmill, train or lighthouse in portrait mode.
     const crop=min(w,h*W/H*max(1,1.24-W/5000));
     const left=clamp(chapter()[9]*w-crop/2,0,w-crop);
-    c.drawImage(photo,left,0,crop,h,-W/2,0,W,H);
+    const visibleH=min(h,w*H/W);
+    let top=(h-visibleH)*wideFocus[level-3];
+    if(level===4)top=max(top,min(h*.21,h*.68-visibleH*.89));
+    c.drawImage(photo,left,top,crop,visibleH,-W/2,0,W,H);
     box(-W/2,0,W,H,ramp(0,0,0,H,'#140e1659','#0e12101e','#16121355','#16111644','#0a0a12bc'));
     const shade=level===8?'#0513173a':'#100f19a0';
     aura(0,545,min(W*.84,790),570,shade);
-    // The travelling shelf hangs by two waxed cords.
-    for(const s of [-1,1]){
-     const px=s*(min(W/2,railEdge())-cordInset);
-     line(px,-4,px,courtRail+6,'#2c160c',8);
-     line(px-1,-4,px-1,courtRail+6,'#c19962',3);
-     for(let y=4;y<courtRail;y+=11)line(px-2,y,px+2,y+3,'#705030',1.7)
-    }
-   }else{
-    const upright=key.endsWith('p'),flank=upright?(level===2?.175:.125):.223;
-    const sprite=Math.round(w*flank),side=clamp(sprite/h*H,W*.138,W*(upright?.208:.273)),inner=W-2*side;
-    c.drawImage(photo,0,0,sprite,h,-W/2,0,side+1,H);
-    c.drawImage(photo,sprite,0,w-2*sprite,h,-inner/2,0,inner,H);
-    c.drawImage(photo,w-sprite,0,sprite,h,inner/2-1,0,side+1,H);
-    box(-W/2,0,W,H,ramp(0,0,0,H,'#12090940','#10090905','#1a0b0600','#1409003a'))
-   }
+   }else room(photo,key.endsWith('p'))
+  }
+  // Suspend the beam wherever the shelves no longer reach it.
+  if(hanging())for(const s of [-1,1]){
+   const px=s*(min(W/2,railEdge())-cordInset);
+   line(px,-4,px,courtRail+6,'#2c160c',8);
+   line(px-1,-4,px-1,courtRail+6,'#c19962',3);
+   for(let y=4;y<courtRail;y+=11)line(px-2,y,px+2,y+3,'#705030',1.7)
   }
   box(-W/2,0,W,100,ramp(0,0,0,100,'#160b08c4','#17120c00'));
   const lights=level===10?['#d5eaff','#93cdff']:level===2?['#fff1bc','#ff8393']:level===8?['#eaff81','#b9ffd0']:['#ffe7a8','#e7883a'];
@@ -445,7 +457,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
  const you=()=>local('You','あなた','Tú'),opponent=()=>local('Daisy','デイジー','Daisy');
  const stageName=n=>local('Level ','レベル','Nivel ')+n;
  const first=()=>local('First to 3 wins!','先に３点で勝ち！','¡Gana quien llegue a 3!');
- const title=()=>local('Return to Sender','お返しです。','De vuelta');
+ const title=()=>local('Daisy vs. Mr. T','デイジー対おじさん','Daisy vs. el Sr. T');
  const controls=()=>local('Tap, drag or use  ← →','タップ・ドラッグ・左右キー','Toca, arrastra o usa  ← →');
  const fx=s=>{if(!muted)audio.fx(s)};
  let state='ready',paused=false,t=0,turn=0,mine=0,hers=0,level=1,unlocked=1,wins=0,checkpoint=null;
@@ -503,7 +515,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
   const desc=local('You are Mr. T. Move the book. Hit Daisy to score. If you drop it, Daisy scores. First to three wins.',
    'あなたはおじさん。本でデイジーに返すと１点。落とすとデイジーに１点。３点先取。',
    'Eres el Sr. T. Devuélvele el objeto a Daisy para anotar. Si cae, ella anota. Gana quien llegue a 3.');
-  update({lang,level,unlocked,globe,showPrize:globe&&state==='end'&&mine===3&&level===lastStage,locations:chapters.map(a=>a[lang]),muted,paused,show:paused||ready(),home:state==='ready',canPick:true,
+  update({lang,title:title(),level,unlocked,globe,showPrize:globe&&state==='end'&&mine===3&&level===lastStage,locations:chapters.map(a=>a[lang]),muted,paused,show:paused||ready(),home:state==='ready',canPick:true,
    pick:stageName(level)+' / '+lastStage+'  ›',pickLabel:local('Choose level','レベルを選ぶ','Elige nivel')+' · '+place(level),
    menu:local('Title','タイトルへ','Inicio'),start:actionText(),pause:local('Pause','一時停止','Pausa'),
    audio:muted?local('Sound on','音をオン','Activar sonido'):local('Mute','音をオフ','Silenciar'),
@@ -512,7 +524,8 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
  function scale(ctx,cv){ctx.setTransform(cv.width/W,0,0,cv.height/H,cv.width/2,0);ctx.lineJoin='round';ctx.lineCap='round'}
  function resize(w,h,dpr=1){
   const ratio=min(2,dpr,Math.sqrt(1240000/(w*h))),lastWall=wall;
-  W=clamp(1000*w/h,426,1770);
+  // A wider window reveals more of the set. The walls still stop at ±455.
+  W=max(426,H*w/h);
   wall=min(W/2-30,455);
   range=wall+18;
   measureBook();
@@ -895,14 +908,14 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
   const {z,railY}=stageView(),edge=railEdge();
   saveCtx(()=>{
    scale(c,canvas);
-   if(outdoors()&&railY>courtRail+1)for(const sign of [-1,1]){
+   if(hanging()&&railY>courtRail+1)for(const sign of [-1,1]){
     const x=sign*(min(W/2,edge)-cordInset);
     line(x,courtRail,x,railY+6,'#2c160c',8);
     line(x-1,courtRail,x-1,railY+6,'#c19962',3)
    }
    box(-edge,railY+28*z,2*edge,100*z,ramp(0,railY+32*z,0,railY+128*z,'#090602dc','#15080351','#10060000'));
    c.drawImage(art.shop,0,851,1672,66,-edge,railY-7*z,edge*2,50*z);
-   if(outdoors())for(const sign of [-1,1]){
+   if(hanging())for(const sign of [-1,1]){
     const x=sign*(min(W/2,edge)-cordInset);oval(x,railY+11*z,6*z,6*z,'#754420','#ffd78f',2*z)
    }
    line(-edge,railY-7*z,edge,railY-7*z,'#f1b262',1.5);
@@ -1097,7 +1110,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
     line(h*(decor-14),328,h*(decor-39),328,'#e7b766',2)
    }
    type(title(),0,403,60,cream,'Headline',w,7);
-   type(local('Hit Daisy 3 times to win','デイジーに３回返せば勝ち','Acierta 3 veces para ganar'),0,475,30,cream,'Note',w-8,5);
+   type(local('Hit it back to Daisy 3 times','本でデイジーに３回返せば勝ち','Devuélveselo a Daisy 3 veces'),0,475,30,cream,'Note',w-8,5);
    if(continuing()){
     tag(opponent()+'  '+checkpoint.hers+'     ·     '+you()+'  '+checkpoint.mine,700,min(w,330),cream,26)
    }
@@ -1236,6 +1249,8 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
  function update(p){
   view=p;
   document.documentElement.lang=['en','ja','es'][p.lang];
+  const pageName=p.title+' · Alex & Daisy';
+  if(document.title!==pageName)document.title=pageName;
   $('lang').textContent=['EN','日本語','ES'][p.lang];$('lang').setAttribute('aria-label',p.label);
   pause.hidden=p.show;pause.setAttribute('aria-label',p.pause);
   const pick=$('pick');pick.hidden=!p.home;pick.disabled=!p.canPick;pick.textContent=p.pick;pick.setAttribute('aria-label',p.canPick?p.pickLabel+' · '+p.pick:p.pick);
