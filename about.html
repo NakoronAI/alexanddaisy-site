@@ -19,8 +19,8 @@
    THROUGH a window into the same little house.
 
    The same blurred house artwork sits behind everything, so the
-   world is continuous. No new images are generated — house.png
-   is the only picture, exactly as on the homepage.
+   world is continuous. No new images are generated — the only
+   picture is house.png, in a smaller copy (images/rooms/house_far.webp).
 
    NOTE: this CSS is written so it can later be lifted, almost
    unchanged, into a shared "rooms.css" once the room look is
@@ -59,7 +59,7 @@ body{
   position: fixed;
   inset: -48px;
   z-index: -2;
-  background-image: url("house.png");
+  background-image: url("images/rooms/house_far.webp");   /* the house, only smaller (418px, 37KB). It is blurred this much anyway, and house.png is 3MB */
   background-size: cover;
   background-position: center 22%;
   filter: blur(18px) brightness(0.82) saturate(0.92);
