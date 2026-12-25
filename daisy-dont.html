@@ -762,7 +762,7 @@ function theatre({canvas, scenery, art, make, storage, fx, controls, quietMotion
  }
  const reader=light(reading,.70,-.23,18),look=light(uncle,.74,-.25,18);
  const frontCat=light(kitty,1,-.35,24),sideCat=light(profile,1,-.32,24),litCat=light(kitty,1,.48);
- const frill=light(sprite(art.d,420,195,112,205,'M31 94 Q30 88 38 80 Q46 50 67 31 L82 30 Q102 43 106 69 L105 85 L92 106 L85 118 L74 119 L68 139 Q84 167 60 167 L57 187 Q43 199 24 172 Q22 136 40 103 Z'),.86,-.12,7);
+ const frill=light(sprite(art.d,420,195,112,205,'M31 94 Q30 88 38 80 Q52 54 74 50 Q102 51 105 85 L92 106 L85 118 L74 119 L68 139 Q84 167 60 167 L57 187 Q43 199 24 172 Q22 136 40 103 Z'),.86,-.12,7);
  const leftPaw=light(pawL,.9,-.55,7),rightPaw=light(pawR,.97,.52,7);
  const sleeve=light(cuff,.95),fingers=light(claw,.85);
  const book=sprite(art.book,0,0,620,318,'M5 31 Q8 12 28 20 L47 20 L49 15 L68 14 L69 9 L92 11 L97 4 Q187 -1 297 46 Q312 29 323 46 Q426 1 524 5 L527 10 L551 10 L553 16 L573 18 L593 17 Q615 17 615 34 L611 250 Q612 274 600 279 L334 308 Q312 317 284 309 L20 278 Q5 276 7 250 Z');
@@ -770,11 +770,16 @@ function theatre({canvas, scenery, art, make, storage, fx, controls, quietMotion
   if(!s.shade)return;
   saveCtx(()=>{c.globalAlpha*=strength;c.drawImage(s.shade,x+dx-s.pad,y+dy-s.pad)})
  }
- function daisy(x,y,s,r,side=0){
+ // The holding pose has its own moving sleeves. Hide the resting upper
+ // arms behind the apron so the same shoulder is never drawn twice.
+ const apronPose=new Path2D('M-184 -160 H184 V136 L79 155 Q95 163 96 191 L53 265 H-54 L-96 191 Q-95 164 -79 155 L-184 136 Z');
+ function daisy(x,y,s,r,side=0,holding=false){
   at(x,y,s,r,()=>{
    if(side===-1)c.scale(-1,1);
    let actor=side?sideCat:frontCat,px=side?-244:-154;
-   aura(0,161,213,214,'#160b0494');shade(actor,px,-7,-x*.088,17,.90);
+   aura(0,161,213,214,'#160b0494');
+   if(holding)c.clip(apronPose);
+   shade(actor,px,-7,-x*.088,17,.90);
    c.drawImage(actor,px,-7);
    if(!side&&x>0){
     saveCtx(()=>{c.globalAlpha=clamp(x/range)*.83;c.drawImage(litCat,px,-7)})
@@ -1073,7 +1078,7 @@ function theatre({canvas, scenery, art, make, storage, fx, controls, quietMotion
    c.beginPath();c.rect(-W/2,0,W,rail+32);c.clip();
    let bob=quietMotion?0:sin(5*clock)*3;
    const hat=S.wear>=2,low=hat?41+min(13,topInset*.38):0;
-   daisy(x,128+low+252*duck+bob,.86-low/229,tilt,false);
+   daisy(x,128+low+252*duck+bob,.86-low/229,tilt,false,moving||falling);
   });
   shelf();
   if(moving||falling){
@@ -1083,7 +1088,9 @@ function theatre({canvas, scenery, art, make, storage, fx, controls, quietMotion
    let pinch=moving?0:ease(t/.16);
    let l=128+(quietMotion?0:sin(5*clock)*3);
    aura(x,319,142,12,'#110601cc');
-   for(const h of [-1,1])at(x+h*((S.wear>=2?61:76)+pinch*2),l+186-7*pinch,S.wear>=2?.662:.728,h*(1.078-pinch*.37),()=>{
+   const hat=S.wear>=2,rise=hat?min(13,topInset*.38):0;
+   const half=hat?53-rise*.24:60,arm=hat?.587-rise*.0018:.655;
+   for(const h of [-1,1])at(x+h*(half+pinch*2),l+(hat?191:189)-4*pinch,arm,h*(1.057-pinch*.267),()=>{
     c.scale(-h,1);shade(frill,-54,-103,-1,7);c.drawImage(frill,-54,-103)
    })
   }
