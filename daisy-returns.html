@@ -210,19 +210,10 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   box(-W/2,0,W,172,ramp(0,0,0,172,'#0c0908b6','#15070000'));
   box(-W/2,836,W,164,ramp(0,836,0,1000,'#11080000','#13080299'));
   for(let h of [-1,1]){aura(h*(half+40),185,175,195,'#ffb6442b')}
-  let span=max(range+65,W<850?W/2:min(W*.283,525));
-  box(-span,rail+41,2*span,115,ramp(0,rail+41,0,rail+156,'#090602e8','#13080577','#1208011f','#13080100'));
-  box(-span,rail+25,2*span,51,ramp(0,rail+25,0,rail+76,'#100600ce','#1a090000'));
   for(const h of [-1,1])aura(h*half*.94,199,151,198,'#ff9c311c');
   aura(0,839,263,29,'#190f04da');
   box(-W/2,935,W,65,ramp(0,935,0,1000,'#160c0400','#150b0377'));
   
- }
- function shelf(){
-  let edge=max(range+65,W<850?W/2:min(W*.283,525));
-  c.drawImage(art.shop,0,851,1672,66,-edge,rail-7,edge*2,50);
-  line(-edge,rail-7,edge,rail-7,'#f1b262',1.5);
-  line(-edge,rail+42,edge,rail+42,'#30130a',3);
  }
 
  // Sheet coordinates below are normalized to a 1254 pixel contact print.
@@ -361,7 +352,14 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  function save(){try{storage.setItem(slot,JSON.stringify({lang,muted,best,level:mine===3?min(3,level+1):level,unlocked,wins,checkpoint}))}catch{}}
  let goal=0,x=0,v=0,cat=0,from=0,to=0,catWait=0,catTime=0,catDur=1;
  let wall=240,pad=90,limit=176,span=155,bellSide=1;
- const low=763,high=288,mid=510;
+ // Physics uses the full display height. Keep the photographed puppets in
+ // their original local coordinates so the hand positions and bites stay aligned.
+ const courtRail=197,catSize=.66,bookTop=877;
+ const high=courtRail+4,low=bookTop-24,mid=514,flight=low-high;
+ const releaseY=courtRail+(341-rail)*catSize;
+ const itemSize=.78;
+ const sideAngle=1.52;
+ let firstServe=false;
  let balls=[],twins=false,feint=0,swat=0,guard=false,shine=0,clang=0;
  let kick=0,wear=-1,catchX=0,banked=false,freeze=0,keys=0,serve=false,releaseAt=0;
  const finished=()=>mine===goalScore||hers===goalScore;
@@ -396,11 +394,11 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  function resize(w,h,dpr=1){
   const ratio=min(2,dpr,Math.sqrt(1240000/(w*h))),lastWall=wall;
   W=clamp(1000*w/h,426,1770);
-  wall=min(W/2-39,467);
+  wall=min(W/2-30,455);
   range=wall+18;
-  pad=clamp(wall*.31,69,106);
-  limit=wall-pad+22;
-  span=wall-39;
+  pad=clamp(wall*.209,46,71);
+  limit=wall-pad+13;
+  span=wall-32;
   const k=wall/lastWall;
   for(const b of balls){b.x*=k;b.vx*=k;} cat=clamp(cat*k,-span,span);x=clamp(x*k,-limit,limit);goal=clamp(goal*k,-limit,limit);from=clamp(from*k,-span,span);to=clamp(to*k,-span,span);
   if(state==="ready"){cat=0;x=0;goal=x}
@@ -413,17 +411,19 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   c=scenery.getContext('2d');scale(c,scenery);backdrop();
   box(-W/2,0,W,100,ramp(0,0,0,100,'#160b08c4','#17120c00'));
   for(let side of [-1,1]){
-   const edge=side*(wall+32);
-   line(edge,332,edge,803,'#382717da',8);
-   line(edge,332,edge,803,'#ac753bba',2);
-   for(let i=0;i<=7;i++){const yy=342+i*65;fairy(edge,yy,4.8,i%2?'#ffe7a8':'#e7883a')}
+   const edge=side*(wall+24);
+   line(edge,courtRail+28,edge,bookTop+5,'#382717da',8);
+   line(edge,courtRail+28,edge,bookTop+5,'#ac753bba',2);
+   for(let i=0;i<=10;i++){const yy=244+i*62;fairy(edge,yy,4.8,i%2?'#ffe7a8':'#e7883a')}
   }
   box(-W/2,907,W,93,ramp(0,907,0,1000,'#20110800','#130d08db'));
   c=C;scale(c,canvas);ui();draw()
  }
- const bellX=()=>bellSide*(wall-29);
- const speed=b=>min(795,413+(level-1)*38+turn*17+min(4,b.rebounds)*36);
+ const bellX=()=>bellSide*(wall-28);
+ // About a second to read the first serve, then shorter rallies.
+ const speed=b=>min(1075,645+(level-1)*62+turn*28+min(4,b.rebounds)*48);
  function spawn(){
+  firstServe=ready();
   state='hold';t=0;banked=false;freeze=swat=clang=shine=kick=feint=0;wear=-1;
   keys=0;goal=x;travel=v=0;serve=false;releaseAt=0;
   turn=mine+hers;
@@ -437,7 +437,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   bellSide=-side;catTime=0;catDur=quietMotion?.008:turn===0?.52:.43;catWait=0;
   const pattern=[5,3,1,5,3],kind=pattern[turn];
   balls=(twins?[kind,kind===5?1:5]:[kind]).map((kind,i)=>({
-   kind,x:cat,y:345,roll:0,vx:0,vy:0,rebounds:0,out:false,ring:false,offset:twins?(i?1:-1)*side*43:0
+   kind,x:cat,y:releaseY,roll:0,vx:0,vy:0,rebounds:0,out:false,ring:false,offset:twins?(i?1:-1)*side*34:0
   }))
  }
  function boot(){
@@ -492,23 +492,34 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   cat=mix(from,to,u*u*(3-2*u));
   if(u===1&&state==='fly')choose()
  }
+ // Aim for a real landing point in book space. Unfold a bank shot across
+ // exactly one side wall. Never send a serve outside reachable book centres.
+ function serveTarget(side,i){
+  if(!turn&&level===1)return cat;
+  const dice=Math.random();
+  if(twins){
+   const across=i===0;
+   return (across?-side:side)*limit*(across?.47+.45*dice:.53+.40*dice)
+  }
+  if(level===1&&turn===1)return side*limit*(.12+.17*dice);
+  const wide=turn%2===0?1:-1;
+  return side*limit*(wide>0?-.28-.61*dice:.38-.48*dice)
+ }
  function release(){
   state='fly';t=0;
   const side=Math.sign(cat)||1;
   for(const [i,b] of balls.entries()){
    b.x=cat+b.offset;
    b.vy=speed(b)*(twins&&i?.79:1);
-   if(twins){
-    const mark=i?side*min(limit*.91,wall*.65):-side*min(limit*.76,wall*.45);
-    b.vx=(mark-b.x)*b.vy/(low-b.y)
-   }else{
-    b.vx=turn===0&&level===1?0:-side*wall*(.07+Math.random()*(.16+level*.068))
-   }
+   const mark=serveTarget(side,i);
+   const bank=!twins&&level>=2&&(turn===1||turn===4||turn===3&&level===3);
+   const aim=bank?2*side*wall-mark:mark;
+   b.vx=(aim-b.x)*b.vy/(low-b.y)
   }
   choose();
   if(level===1){
-   catWait=turn===0?2.65:turn===1?1.7:.56;
-   if(turn===1){to=from*.76;catDur=.95}
+   catWait=turn===0?2.32:turn===1?.48:.38;
+   if(turn===1){to=side*limit*.23;catDur=1.04}
   }else{
    // A short false start, then a very readable change of direction.
    catWait=.14;catDur=.37;to=from*.35;feint=1
@@ -527,15 +538,17 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  }
  function slope(dx){
   const off=clamp(dx/pad,-1,1);
-  return (abs(off)<.18?0:off)*(1.46*wall)/475
+  return (abs(off)<.155?0:off)*(sideAngle*wall)/flight
  }
  function rally(b,dt){
   b.x+=b.vx*dt;b.y+=b.vy*dt;
+  if(b.bounce)b.bounce=max(0,b.bounce-dt);
   b.roll+=dt*(b.vx*.007+1.25);
   if(abs(b.x)>=wall&&b.x*b.vx>0){
+   b.bounce=.22;
    b.x=Math.sign(b.x)*(2*wall-abs(b.x));b.vx=-b.vx;fx('tap')
   }
-  if((turn||level>1)&&b.vy<0&&!banked&&Math.hypot(b.x-bellX(),b.y-mid)<56){
+  if((turn||level>1)&&b.vy<0&&!banked&&Math.hypot(b.x-bellX(),b.y-mid)<47){
    b.ring=banked=true;clang=.69;freeze=1;guard=false;
    b.vx=(cat-b.x)*abs(b.vy)/(b.y-high);fx('ring')
   }
@@ -548,7 +561,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
    }
   }
   if(b.vy<0&&b.y<=high){
-   const caught=abs(b.x-cat)<min(88,66+wall*.06);
+   const caught=abs(b.x-cat)<min(61,44+wall*.044);
    if(caught&&guard&&!banked){
     guard=false;swat=.67;freeze=.24;
     b.y=high+(high-b.y);b.vy=speed(b);b.vx=(cat>0?-1:1)*wall*(.57+Math.random()*.4);
@@ -559,7 +572,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
    b.vx=clamp(b.vx*.69+(b.x>0?-1:1)*wall*(.20+Math.random()*.25),-wall*1.78,wall*1.78);
    fx(b.rebounds===1?'squeak':'tap')
   }
-  if(b.y>901)b.out=true
+  if(b.y>949)b.out=true
  }
  function advance(dt){
   const before=t;t+=dt;clock+=dt;
@@ -606,7 +619,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  let biteDX=0,biteY=288,biteSpin=0,biteTilt=0,toast;
  const eating=()=>state==='win'&&wear===5;
  function takeSnack(b){
-  biteDX=b.x-cat;biteY=b.y;biteSpin=Math.atan2(sin(b.roll),cos(b.roll));
+  biteDX=(b.x-cat)/catSize;biteY=rail+(b.y-courtRail)/catSize;biteSpin=Math.atan2(sin(b.roll),cos(b.roll));
   biteTilt=quietMotion?0:clamp((to-from)/span,-1,1)*.035*sin(pi*clamp(catTime/catDur));
   if(!toast)toast=bake()
  }
@@ -676,7 +689,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   const handY=mix(298-6*handOff-19*last,mouthY+26,lift)+12*(1-leanIn);
   const centreX=mix(cat+biteDX,mix(cx+3,mouthX,lift),catchIt)+10*last*lift;
   const centreY=mix(biteY,handY,catchIt);
-  const size=mix(twins?.916:1.028,.96,catchIt);
+  const size=mix((twins?.916:1.028)*itemSize/catSize,.96,catchIt);
   saveCtx(()=>{
    c.beginPath();c.rect(-W/2,0,W,rail+5);c.clip();daisy(cx,top,z,tilt,0,true)
   });
@@ -740,13 +753,44 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
    })
   })
  }
+ // Title and curtain calls are close-ups. Use the long court during play.
+ function portrait(){
+  if(state==='ready'||state==='end')return 1;
+  if(state==='curtain')return quietMotion?1:ease(t/.41);
+  if(state==='hold'&&firstServe&&!quietMotion)return 1-rampIn(t,0,.37);
+  return 0
+ }
+ function stageView(){
+  let k=portrait();
+  // Keep the existing three bites legible once the ball has been caught.
+  if(eating())k=quietMotion?0:rampIn(t,0,.34)*(1-rampIn(t,1.48,1.83));
+  return {z:mix(catSize,1,k),railY:mix(courtRail,rail,k)}
+ }
+ function shelf(){
+  const {z,railY}=stageView(),edge=max(range+44,W<850?W/2:min(W*.283,525));
+  saveCtx(()=>{
+   scale(c,canvas);
+   box(-edge,railY+28*z,2*edge,100*z,ramp(0,railY+32*z,0,railY+128*z,'#090602dc','#15080351','#10060000'));
+   c.drawImage(art.shop,0,851,1672,66,-edge,railY-7*z,edge*2,50*z);
+   line(-edge,railY-7*z,edge,railY-7*z,'#f1b262',1.5);
+   line(-edge,railY+42*z,edge,railY+42*z,'#30130a',2.5)
+  })
+ }
+ function drawDaisy(){
+  const {z,railY}=stageView();
+  at(cat,railY,z,0,()=>{
+   c.translate(-cat,-rail);catAtRail()
+  })
+ }
  function shopper(){
   const knocked=state==='lost'||finale()&&hers===3;
   const shut=knocked&&finale()?(state==='end'||quietMotion?1:ease((t-.22)/.56)):0;
   const bounce=quietMotion?0:kick*sin(kick*15)*41;
-  const size=pad/109,base=795;
+  const k=portrait(),bookHalf=mix(pad,clamp(wall*.31,69,106),k);
+  const size=bookHalf/109,base=mix(bookTop,795,k);
+  const desk=mix(bookTop+min(56,pad*.93),872,k);
   saveCtx(()=>{
-   c.beginPath();c.rect(-W/2,485,W,388);c.clip();
+   c.beginPath();c.rect(-W/2,485,W,desk-484);c.clip();
    at(x+5*size,base+bounce,size,quietMotion?0:travel*.035,()=>{
     c.translate(0,-722);aura(0,702,229,194,'#100900aa');
     if(!knocked)saveCtx(()=>{c.beginPath();c.rect(-180,750,360,104);c.clip();c.drawImage(look,-169.8,tipY-9.2,321.03,445.26)});
@@ -754,18 +798,18 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
     if(shut)closeBook(shut);else folio(1,knocked,false,false)
    })
   });
-  aura(x,873,pad*1.53,15,'#110900ec');
-  c.drawImage(art.shop,0,851,1672,66,-W/2,872,W,43);
-  line(-W/2,872,W/2,872,'#f7c17d',1.7);
-  box(-W/2,874,W,43,ramp(0,874,0,917,'#1d0c0000','#190e06bd'));
+  aura(x,desk+1,bookHalf*1.53,15,'#110900ec');
+  c.drawImage(art.shop,0,851,1672,66,-W/2,desk,W,43);
+  line(-W/2,desk,W/2,desk,'#f7c17d',1.7);
+  box(-W/2,desk+2,W,43,ramp(0,desk+2,0,desk+45,'#1d0c0000','#190e06bd'));
   if(finale())return;
   at(x,base+bounce,1,quietMotion?0:travel*.039,()=>{
-   path('M'+(-pad)+' 2 Q'+(-pad*.52)+' -5 0 7 Q'+(pad*.51)+' -5 '+pad+' 2',null,blue,3);
+   path('M'+(-bookHalf)+' 2 Q'+(-bookHalf*.52)+' -5 0 7 Q'+(bookHalf*.51)+' -5 '+bookHalf+' 2',null,blue,3);
    for(let h of [-1,1]){
-    oval(pad*h,2,4,4,blue);spark(h*pad,2,7,cream);
-    if((state==='ready'||waiting())&&abs(x+h*(pad+36))<W/2-4){
-     const u=pad+22;
-     path('M'+(h*u)+' 57 l'+(h*14)+' -12 l'+(-h*14)+' -12',null,blue,5)
+    oval(bookHalf*h,2,4,4,blue);spark(bookHalf*h,2,7,cream);
+    if((state==='ready'||waiting())&&abs(x+h*(bookHalf+36))<W/2-4){
+     const u=bookHalf+19;
+     path('M'+(h*u)+' '+mix(40,57,k)+' l'+(h*14)+' -12 l'+(-h*14)+' -12',null,blue,5)
     }
    }
   });
@@ -828,9 +872,9 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   if(clang)burst(xx,mid,.69-clang);
   if(banked&&!clang)return;
   at(xx,mid,1,quietMotion?0:clang?.41*sin(clang*31):sin(4.1*clock)*.075,()=>{
-   aura(0,0,71,72,'#ffc65482');
-   oval(0,0,39,39,'#321d10b9','#eeb05f',2);
-   miniature(0,0,0,52);
+   aura(0,0,62,63,'#ffc65482');
+   oval(0,0,33,33,'#321d10b9','#eeb05f',2);
+   miniature(0,0,0,45);
   })
  }
  function reflect(a){
@@ -839,28 +883,40 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  function trajectory(b){
   if(b.vy<=0||b.y>=low)return;
   const time=(low-b.y)/b.vy,ax=reflect(b.x+b.vx*time),dx=ax-x;
-  for(let i=0;i<11;i++){
-   const h=.13+i*.08;
-   oval(reflect(b.x+b.vx*time*h),mix(b.y,low,h),2.6,2.6,'#fff4d68c')
+  const teach=level===1&&turn===0;
+  const peek=teach?time:min(time,level===1?.49:.31);
+  for(let i=1;i<=10;i++){
+   const h=peek*i/11;
+   oval(reflect(b.x+b.vx*h),b.y+b.vy*h,2.55,2.55,'#fff4d68c')
   }
-  oval(ax,low+28,16,4,reach(dx)?blue:'#ffb18a');
+  if(time>peek)return;
+  oval(ax,bookTop-1,13,3.7,reach(dx)?blue:'#ffad7c');
   if(!reach(dx))return;
-  const k=slope(dx);
-  for(let i=1;i<17;i++){
-   const d=454*i/17;
-   oval(reflect(ax+k*d),low-d,3.5,3.5,'#8de8ffd8')
+  const k=slope(dx),distance=flight*(teach?.95:level===1?.64:.38);
+  const dots=Math.ceil(distance/24);
+  for(let i=1;i<dots;i++){
+   const d=distance*i/dots;
+   oval(reflect(ax+k*d),low-d,3,3,'#8de8ffd8')
   }
-  spark(reflect(ax+k*454),low-447,10,'#adf6ff')
+  spark(reflect(ax+k*distance),low-distance,9,'#adf6ff')
  }
  function ballArt(b){
+  if(b.bounce>0&&!quietMotion){
+   const side=Math.sign(b.x-b.vx*(.22-b.bounce)),p=b.bounce/.22;
+   spark(side*wall,b.y-b.vy*(.22-b.bounce),18*p,gold,1-p)
+  }
   if(b.vy<0){
    aura(b.x,b.y,77,77,b.ring?'#ffcf4390':'#7ce4e551');
    for(let i=1;i<5;i++)spark(b.x-b.vx*i*.012,b.y+18*i,7-i,b.ring?gold:blue)
   }
-  point(b.kind,b.x,b.y,b.kind===3?.16*sin(b.roll):b.roll,twins?.89:1)
+  point(b.kind,b.x,b.y,b.kind===3?.16*sin(b.roll):b.roll,(twins?.89:1)*itemSize)
  }
  // A little brass scoreboard. Each sewn button represents exactly one rally.
  function scoreboard(){
+  const k=portrait();
+  saveCtx(()=>{c.scale(1,mix(.875,1,k));scorePanel()})
+ }
+ function scorePanel(){
   const w=min(410,max(174,W-244)),dx=w*.245;
   rr(-w/2,13,w,81,22,'#1a0e08bd');
   rr(-w/2,9,w,81,22,ramp(0,9,0,90,'#352016','#160f0e'),'#cf985a',2);
@@ -939,7 +995,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
  }
  function draw(){
   c=C;scale(c,canvas);c.clearRect(-W/2,0,W,H);
-  catAtRail();
+  drawDaisy();
   if(playing()&&(turn||level>1))targetBell();
   shopper();
   if(paused){
@@ -952,15 +1008,16 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   }else if(state==='ready'){
    point(5,cat,341,0,.92)
   }else if(state==='hold'){
-   for(const b of balls)point(b.kind,cat+b.offset,341,0,twins?.82:.96);
+   const {z,railY}=stageView();
+   for(const b of balls)point(b.kind,cat+b.offset,railY+(341-rail)*z,0,(twins?.82:.96)*mix(itemSize,1,portrait()));
    if(waiting()){
     const tip=level===1&&turn===0?local('Move your book under Daisy','本をデイジーの真下へ','Pon el libro debajo de Daisy'):local('Tap to move your book','タップで本を動かそう','Toca para mover el libro');
-    tag(tip,430,min(W-32,396));
+    tag(tip,408,min(W-32,396));
     const pointNext=mine===2&&hers===2?local('Deciding point!','この１点で決まる！','¡Punto decisivo!'):first();
-    type(pointNext,0,516,29,gold,'Note',min(W-176,410),5);
+    type(pointNext,0,515,29,gold,'Note',min(W-176,410),5);
     if(level===1&&turn===0&&idle()){
-     for(let j=0;j<7;j++)oval(cat,572+j*20,3.5,3.5,'#fff3d0b5');
-     at(cat,730,1,0,()=>path('M-14 -16 L0 -2 L14 -16',null,blue,6))
+     for(let j=0;j<11;j++)oval(cat,575+j*20,3.5,3.5,'#fff3d0b5');
+     at(cat,825,1,0,()=>path('M-14 -16 L0 -2 L14 -16',null,blue,6))
     }
    }
   }else if(state==='fly'){
@@ -968,7 +1025,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
    for(const b of balls)if(!b.out)ballArt(b)
   }
   if(!paused&&(state==='ready'||finale()))hero();
-  else if(!paused)tag(note(),955,min(W-23,482),cream,26);
+  else if(!paused)tag(note(),969,min(W-23,482),cream,26);
   if(paused){
    box(-W/2,0,W,H,'#100c0ad1');
    type(local('Time out','ひとやすみ','Pausa'),0,393,47,cream,'Headline',W-45,3);
