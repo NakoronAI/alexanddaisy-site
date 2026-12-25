@@ -19,6 +19,12 @@ button,#fun{border:1.5px solid #d2a564;border-radius:50px;color:#fff1d3;backgrou
 button:focus-visible,#fun:focus-visible{outline:3px solid white}
 button:hover,#fun:hover{background:#473626}
 #fun{text-decoration:none}
+#classic{position:absolute;top:1.4%;right:calc(max(7px,1.5%) + min(11vw,clamp(34px,7vh,54px)) + 22px);display:flex;gap:.38em;align-items:center;justify-content:center;height:min(11vw,clamp(34px,7vh,54px));padding:0 .78em;color:#ffe4a1;text-decoration:none;background:linear-gradient(#49301ce8,#25180df5);border:1.5px solid #d2a564;border-radius:4em;box-shadow:0 2px 0 #140d08;font:700 min(4vw,clamp(14px,2.7vh,19px)) Note,sans-serif;line-height:1}
+#classic svg{height:1.24em;width:1.24em;color:#ffd47b}
+#classic:hover{background:#533821}
+#classic:focus-visible{outline:3px solid white}
+@media(max-aspect-ratio:11/10){#classic{top:10%;right:max(7px,1.5%);font-size:clamp(12px,3.6vw,18px);padding:0 .65em;height:clamp(34px,5.6vh,48px)}}
+#classic[hidden]{display:none}
 button svg,#fun svg{width:55%;height:55%;fill:currentColor}
 #lang{margin-left:auto;padding:0 10px}
 [hidden]{display:none!important}
@@ -35,6 +41,7 @@ button svg,#fun svg{width:55%;height:55%;fill:currentColor}
 <header><button id="mute" aria-label="Sound"><svg viewBox="0 0 26 26"><path d="M1 10H6L13 4V22L6 16H1Z"/><path id="speaker" d="M16 9Q20 13 16 17 M19 5Q27 13 19 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a id="fun" href="fun.html" title="Fun Room" aria-label="Fun Room"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M1 12 13 1 25 12 23 14 21 12.5V24H15V16H11V24H5V12.5L3 14Z"/></svg></a><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 26 26"><path d="M5 4H11V22H5ZM15 4H21V22H15Z"/></svg></button><button id="lang" aria-label="Language">EN</button></header>
 <button id="pick" hidden></button><button id="menu" hidden></button>
 <button id="start" disabled>Alex &amp; Daisy</button>
+<a id="classic" href="daisy-dont-classic.html" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16.5" cy="7.5" r="5.5"/><path d="M12.5 11.5 3 21m1-1 3 3m.5-6.5 2 2"/></svg><span>Classic</span></a>
 <div role="status" id="status"></div></main>
 <script>
 function sounds(){
@@ -1051,6 +1058,11 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update}){
   const pick=$('pick');pick.hidden=!p.home;pick.disabled=!p.canPick;pick.textContent=p.pick;pick.setAttribute('aria-label',p.canPick?p.pickLabel+' · '+p.pick:p.pick);
   $('menu').hidden=!p.show||p.home;$('menu').textContent=p.menu;
   $('fun').hidden=!p.show;
+  const classic=$('classic');
+  classic.hidden=!p.home;
+  classic.querySelector('span').textContent=['Classic','角あて','Clásico'][p.lang];
+  classic.title=['Classic · Aim for Uncle’s horns','角あて · おじさんの角をねらおう','Clásico · Apunta a los cuernos del tío'][p.lang];
+  classic.setAttribute('aria-label',classic.title);
   start.hidden=!p.show;start.disabled=false;start.textContent=p.start;
   $('mute').setAttribute('aria-label',p.audio);$('speaker').setAttribute('d',p.muted?'M16 9L24 17 M24 9L16 17':'M16 9Q20 13 16 17 M19 5Q27 13 19 21');
   canvas.setAttribute('aria-label',p.desc);$('status').textContent=p.message
