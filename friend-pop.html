@@ -89,6 +89,8 @@ body{
   display: block;
   touch-action: none;
   cursor: crosshair;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
 
 .banner{
@@ -451,15 +453,15 @@ body{
   };
 
   /* ============================================================
-     THE BOARD — everything is drawn at 144x222 "art pixels"
-     into a small buffer, then scaled up crisply.
+     THE BOARD — everything is drawn at 144x222 "art pixels",
+     and the browser scales it up crisply (light on tablets).
      ============================================================ */
   var W = 144, H = 222, D = 16, R = 8, ROWH = 14, COLS = 8, ROWS = 12;
   var LEFT = 4, RIGHT = 140, TOP0 = 6, DANGER = 178;
   var LX = 72, LY = 202, SPEED = 300;
 
-  var buf = canvasOf(W, H), g = buf.getContext("2d");
-  var view = document.getElementById("game"), vg = view.getContext("2d");
+  var view = document.getElementById("game"), g = view.getContext("2d", { alpha: false });
+  view.width = W; view.height = H;      /* one dot is one pixel here; the browser makes it big (see #game, and fit below) */
 
   var grid = [], drops = 0, shots = 0, level = 1, score = 0, cfg;
   var state = "title", angle = 90, cur = 0, nxt = 0, ball = null;
@@ -776,9 +778,6 @@ body{
 
     /* dim the board under menus */
     if (state === "paused") { g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(0, 0, W, H); }
-
-    vg.imageSmoothingEnabled = false;
-    vg.drawImage(buf, 0, 0, view.width, view.height);
   }
 
   /* ============================================================
@@ -1043,10 +1042,7 @@ body{
     var availH = Math.max(200, window.innerHeight - used);
     var availW = Math.min(window.innerWidth - 36, 560);
     var k = Math.max(1, Math.floor(Math.min(availW / W, availH / H) * dpr));
-    view.width = W * k;
-    view.height = H * k;
-    view.style.width = (W * k / dpr) + "px";
-    view.style.height = (H * k / dpr) + "px";
+    view.style.width = (W * k / dpr) + "px"; view.style.height = (H * k / dpr) + "px";
     document.querySelector(".top").style.maxWidth = document.querySelector(".hud").style.maxWidth = Math.max(260, W * k / dpr + 8) + "px";
     draw();
   }

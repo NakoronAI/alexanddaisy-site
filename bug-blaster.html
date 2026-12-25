@@ -60,7 +60,7 @@ body{
   background: #000;
   line-height: 0;
 }
-#game{ display: block; touch-action: none; }
+#game{ display: block; touch-action: none; image-rendering: crisp-edges; image-rendering: pixelated; }
 
 .banner{
   position: absolute; left: 50%; top: 42%;
@@ -316,11 +316,11 @@ body{
   };
 
   /* ============================================================
-     THE GAME — drawn at 144x224 "art pixels", scaled up crisply
+     THE GAME — drawn at 144x224 "art pixels"; the browser scales it up crisply
      ============================================================ */
   var W = 144, H = 224, PY = 204, SHIP_SPEED = 82, SHOT_SPEED = 210;
-  var buf = canvasOf(W, H), g = buf.getContext("2d");
-  var view = document.getElementById("game"), vg = view.getContext("2d");
+  var view = document.getElementById("game"), g = view.getContext("2d", { alpha: false });
+  view.width = W; view.height = H;      /* one dot is one pixel here; the browser makes it big (see #game, and fit below) */
 
   var state = "title", t = 0, stage = 1, score = 0, lives = 3, nextLife = 10000;
   var ship = { x: 72, alive: true, respawn: 0, safe: 0, wing: false, cool: 0 };
@@ -743,9 +743,6 @@ body{
     for (var l = 0; l < Math.min(lives - (ship.alive ? 1 : 0), 6); l++) g.drawImage(SPR.head, 3 + l * 16, H - 7);
 
     if (state === "paused") { g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(0, 0, W, H); }
-
-    vg.imageSmoothingEnabled = false;
-    vg.drawImage(buf, 0, 0, view.width, view.height);
   }
 
   /* ============================================================
@@ -988,7 +985,6 @@ body{
     var availH = Math.max(200, window.innerHeight - used);
     var availW = Math.min(window.innerWidth - 36, 560);
     var k = Math.max(1, Math.floor(Math.min(availW / W, availH / H) * dpr));
-    view.width = W * k; view.height = H * k;
     view.style.width = (W * k / dpr) + "px"; view.style.height = (H * k / dpr) + "px";
     document.querySelector(".top").style.maxWidth = document.querySelector(".hud").style.maxWidth = Math.max(260, W * k / dpr + 8) + "px";
     draw(0);
