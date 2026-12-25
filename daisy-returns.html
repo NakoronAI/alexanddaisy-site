@@ -14,7 +14,7 @@ body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh
 main{position:relative;width:min(100%,177vh);height:min(100vh,234vw);height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),234vw);overflow:hidden;isolation:isolate}
 canvas{position:absolute;inset:0;height:100%;width:100%;display:block}
 #play{touch-action:none;cursor:ew-resize}
-header{position:absolute;display:flex;gap:6px;top:1.4%;left:max(7px,1.5%);right:max(7px,1.5%);pointer-events:none;align-items:center}
+header{--key:min(11vw,clamp(34px,7vh,54px));position:absolute;display:flex;gap:6px;top:1.4%;left:max(7px,1.5%);right:max(7px,1.5%);pointer-events:none;align-items:center}
 button,#fun{border:1.5px solid #d2a564;border-radius:50px;color:#fff1d3;background:#24190ee6;box-shadow:0 2px 0 #140d08;padding:0;cursor:pointer;pointer-events:auto;font:700 min(4vw,clamp(14px,2.7vh,19px)) Note,sans-serif;min-width:min(11vw,clamp(34px,7vh,54px));height:min(11vw,clamp(34px,7vh,54px));display:grid;place-items:center}
 button:focus-visible,#fun:focus-visible{outline:3px solid white}
 button:hover,#fun:hover{background:#473626}
@@ -25,8 +25,15 @@ button:hover,#fun:hover{background:#473626}
 #classic:focus-visible{outline:3px solid white}
 @media(max-aspect-ratio:11/10){#classic{top:10%;right:max(7px,1.5%);font-size:clamp(12px,3.6vw,18px);padding:0 .65em;height:clamp(34px,5.6vh,48px)}}
 #classic[hidden]{display:none}
-button svg,#fun svg{width:55%;height:55%;fill:currentColor}
-#lang{margin-left:auto;padding:0 10px}
+/* Give each icon a definite box even when WebKit measures the SVG first. */
+header button,header #fun{-webkit-appearance:none;appearance:none;flex:none;min-width:var(--key);height:var(--key)}
+#mute,#pause,header #fun{width:var(--key);max-width:var(--key);border-radius:50%}
+header svg{display:block;width:calc(var(--key)*.54);height:calc(var(--key)*.54);fill:currentColor}
+#lang{margin-left:auto;padding:0 .5em}
+@media(max-aspect-ratio:11/10){
+ header{top:1%;gap:5px}
+ @supports(height:1dvh){header{--key:min(11vw,clamp(34px,6.5dvh,54px))}}
+}
 [hidden]{display:none!important}
 #start{position:absolute;bottom:4%;color:#3e200e;background:linear-gradient(#ffebb0,#ffca66,#e6a449);width:min(78%,42vh);left:50%;transform:translateX(-50%);font-size:clamp(17px,3.6vh,29px);height:8.8%;border:2px solid #ffefb4;box-shadow:0 3px 0 #44220d,inset 0 0 0 4px #ffc868,inset 0 0 0 5px #bd7d3d;white-space:nowrap;text-shadow:0 1px 1px #fff2c075}
 #start:hover{filter:brightness(1.08)}
@@ -339,7 +346,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
  }
 
  function fairy(x,y,r,tint){
-  aura(x,y,r*6,r*6,tint+'59');oval(x,y,r,r*1.19,tint);oval(x-1,y-r*.23,r*.51,r*.57,'#fffae8');
+  aura(x,y,min(r*6,W/2-abs(x)),r*6,tint+'59');oval(x,y,r,r*1.19,tint);oval(x-1,y-r*.23,r*.51,r*.57,'#fffae8');
  }
 
  const pieces=[[70,8,285,413],[444,44,363,357],[876,9,321,402],[18,476,392,272],[445,441,355,324],[810,427,432,315],[20,819,376,418],[404,792,426,407],[827,791,413,425]];
@@ -379,6 +386,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
  const has=(col,p=turn)=>!!(chapter()[col]&(1<<p));
  const usesBell=()=>level>=3;
  const outdoors=()=>level>=3&&level<=9;
+ const cordInset=21;
  const railEdge=()=>max(range+44,W<850?W/2:min(W*.283,525));
  function measureBook(){
   const help=[1.30,1.23,1.16,1.12,1.08,1.04,1.02,1,1,1][level-1];
@@ -406,7 +414,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
     aura(0,545,min(W*.84,790),570,shade);
     // The travelling shelf hangs by two waxed cords.
     for(const s of [-1,1]){
-     const px=s*(min(W/2,railEdge())-21);
+     const px=s*(min(W/2,railEdge())-cordInset);
      line(px,-4,px,courtRail+6,'#2c160c',8);
      line(px-1,-4,px-1,courtRail+6,'#c19962',3);
      for(let y=4;y<courtRail;y+=11)line(px-2,y,px+2,y+3,'#705030',1.7)
@@ -423,7 +431,8 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
   box(-W/2,0,W,100,ramp(0,0,0,100,'#160b08c4','#17120c00'));
   const lights=level===10?['#d5eaff','#93cdff']:level===2?['#fff1bc','#ff8393']:level===8?['#eaff81','#b9ffd0']:['#ffe7a8','#e7883a'];
   for(let side of [-1,1]){
-   const edge=side*(wall+24);
+   // Keep the lights within the frame independently of the bounce wall.
+   const edge=side*min(wall+24,W/2-cordInset);
    line(edge,courtRail+28,edge,bookTop+5,'#382717da',8);
    line(edge,courtRail+28,edge,bookTop+5,'#ac753bba',2);
    for(let i=0;i<=10;i++)fairy(edge,244+i*62,4.8,lights[i%2])
@@ -887,14 +896,14 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
   saveCtx(()=>{
    scale(c,canvas);
    if(outdoors()&&railY>courtRail+1)for(const sign of [-1,1]){
-    const x=sign*(min(W/2,edge)-21);
+    const x=sign*(min(W/2,edge)-cordInset);
     line(x,courtRail,x,railY+6,'#2c160c',8);
     line(x-1,courtRail,x-1,railY+6,'#c19962',3)
    }
    box(-edge,railY+28*z,2*edge,100*z,ramp(0,railY+32*z,0,railY+128*z,'#090602dc','#15080351','#10060000'));
    c.drawImage(art.shop,0,851,1672,66,-edge,railY-7*z,edge*2,50*z);
    if(outdoors())for(const sign of [-1,1]){
-    const x=sign*(min(W/2,edge)-21);oval(x,railY+11*z,6*z,6*z,'#754420','#ffd78f',2*z)
+    const x=sign*(min(W/2,edge)-cordInset);oval(x,railY+11*z,6*z,6*z,'#754420','#ffd78f',2*z)
    }
    line(-edge,railY-7*z,edge,railY-7*z,'#f1b262',1.5);
    line(-edge,railY+42*z,edge,railY+42*z,'#30130a',2.5)
@@ -1042,7 +1051,8 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
   saveCtx(()=>{c.scale(1,mix(.875,1,k));scorePanel()})
  }
  function scorePanel(){
-  const w=min(410,max(174,W-244)),dx=w*.245;
+  // Reserve both ends of the header for the touch controls.
+  const w=min(410,max(174,W-244),W*.45),dx=w*.245;
   rr(-w/2,13,w,81,22,'#1a0e08bd');
   rr(-w/2,9,w,81,22,ramp(0,9,0,90,'#352016','#160f0e'),'#cf985a',2);
   line(0,21,0,78,'#c490587a',2);
@@ -1077,7 +1087,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
   type(local('Drop it  ·  Daisy +1','落とすと  デイジーに１点','Si se cae  ·  Daisy +1'),0,551,28,red,'Note',w,5)
  }
  function hero(){
-  const w=min(626,W-30);
+  const w=min(626,W-2*(cordInset+16));
   aura(0,458,w*.79,241,outdoors()?'#0b0d0af7':'#0b0d0acc');
   if(state==='ready'){
    const decor=min(w*.45,230);
@@ -1140,7 +1150,7 @@ function returnsGame({canvas,scenery,art,storage,audio,quietMotion,update,sceneI
    for(const b of balls)point(b.kind,cat+b.offset,railY+(341-rail)*z,0,(twins?.82:.96)*mix(itemSize,1,portrait()));
    if(waiting()){
     const tip=level===1?local('Move your book under Daisy','本をデイジーの真下へ','Pon el libro debajo de Daisy'):local('Tap to move your book','タップで本を動かそう','Toca para mover el libro');
-    tag(tip,408,min(W-32,396));
+    tag(tip,408,min(W-2*(cordInset+12),396));
     const pointNext=mine===2&&hers===2?local('Deciding point!','この１点で決まる！','¡Punto decisivo!'):first();
     type(pointNext,0,495,29,gold,'Note',min(W-140,410),5);
     if(turn===0)type(stageName(level)+'  ·  '+place(level),0,552,25,cream,'Note',min(W-90,452),5);
