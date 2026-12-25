@@ -569,8 +569,9 @@ async function switchedOff() {
 /* ---------- afterwards ---------- */
 const keep = id => { if (!S.got[id]) newly.push(id); S.got[id] = (S.got[id] || 0) + 1; };
 async function slip() {
-  miss++; streak = 0; const m = song[fault.i], short = S.runs > 2; S.oops[m.id] = (S.oops[m.id] || 0) + 1; S.lost = m.id; lampBad.add(fault.i); if (fault.k === "wrong") { sfx.miss(); quake = .3; buzz(70); } Object.assign(glass, { mode:"bust", face:"S", lv:null, pic:null, tint:null, stat:.9 }); hush(); bkTo = miss; if (miss > 2) { sfx.creep(); await wait(1.5); return true; }
+  miss++; streak = 0; const m = song[fault.i], short = S.runs > 2; S.oops[m.id] = (S.oops[m.id] || 0) + 1; S.lost = m.id; lampBad.add(fault.i); if (fault.k === "wrong") { sfx.miss(); quake = .3; buzz(70); } Object.assign(glass, { mode:"bust", face:"S", lv:null, pic:null, tint:null, stat:.9 }); hush(); bkTo = Math.min(miss, 2);
   await wait(.45); if (fault.k !== "caught") { const f = fault, word = c => "{" + c + "|" + L.w[li()][ci(c)] + "}"; Object.assign(glass, { mode:"row", pic:null, row:() => song.map((q, j) => j < f.i ? { c:q.c, st:"on" } : j === f.i ? { c:q.c, st:"fix", was:f.c } : { st:"off" }) }); light(m.c, .55); note(m.c, fault.i); if (f.c) say(L.oops, "", { P:word(f.c), Q:word(m.c), now:1 }); else say(L.was, "", { WHAT:"{" + m.c + "|" + nameOf(m.id) + "}", now:1 }); await wait(lesson() || S.runs < 2 ? 2.6 : 1.9); Object.assign(glass, { mode:"bust", row:null }); }
+  if (miss > 2) { hush(); Object.assign(glass, { face:"S", tint:null, stat:.9 }); bkTo = 3; sfx.creep(); await wait(1.5); return true; }   /* the third one is shown too, and only then does he turn black */
   sfx.creep(); glass.pic = null; glass.tint = null; glass.face = "W"; if (miss === 1 && short) { await wait(.5); return false; } say(miss === 1 ? L.ear : L.two); await wait(total * speed() * 1.2 + 1.1); return false;
 }
 async function won(t) {
