@@ -115,10 +115,8 @@ body{
   position: absolute;
   inset: 0;
   display: none;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   padding: 14px 10px;
   background: rgba(8, 6, 28, 0.86);
   line-height: 1.5;
@@ -128,6 +126,8 @@ body{
   cursor: pointer;
 }
 .panel.show{ display: flex; }
+.pin{ flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.panel.out{ inset: auto; z-index: 2; background: rgba(8, 6, 28, 0.97); box-shadow: 0 0 0 3px #fff; }   /* a small game screen: the menu may stand out over its edge */
 .panel h1{ margin: 0; font-size: 18px; font-weight: 400; line-height: 1.3; text-shadow: 3px 3px 0 #000, 4px 4px 0 #2a1e7a; }
 .panel h2{ margin: 0; font-size: 12px; font-weight: 400; color: #ffe14a; }
 .panel p{ margin: 0; }
@@ -253,6 +253,45 @@ body{
   .pad{ display: flex; }
   .keys{ display: none; }
 }
+/* ---------- a low, wide window (a PC with a short window, a phone or tablet on its side):
+   the game takes the whole height, and everything else stands beside it. fit() decides ---------- */
+body.side{
+  display: grid; align-items: start; justify-content: center;
+  grid-template: "back box snd" auto "hud box keys" 1fr "cross box ab" auto / minmax(110px, 200px) auto minmax(110px, 200px);
+  column-gap: 26px; height: var(--vh, 100vh); min-height: 0; padding: 0 14px;
+}
+.side .top{ display: contents; }
+.side .back{ grid-area: back; justify-self: end; margin-top: 12px; }
+.side .snd{ grid-area: snd; justify-self: start; margin-top: 12px; }
+.side .hud{ grid-area: hud; flex-direction: column; justify-content: flex-start; gap: 16px; margin: 20px 0 0; text-align: right; font-size: 10px; }
+.side .hud b{ display: block; margin-top: 7px; font-size: 14px; }
+.side .stagebox{ grid-area: box; align-self: center; }
+.side.thin .stagebox{ box-shadow: 0 0 0 3px #3a2a9a; }
+.side .keys{ grid-area: keys; margin: 24px 0 0; text-align: left; font-size: 9px; line-height: 1.5; }
+.side .keys i{ display: block; height: 9px; overflow: hidden; }
+@media (pointer: coarse), (max-width: 700px){
+  body.side{ grid-template-columns: minmax(110px, 1fr) auto minmax(110px, 1fr); }
+  .side .pad{ display: contents; }
+  .side .back{ justify-self: start; }
+  .side .snd{ justify-self: end; }
+  .side .hud{ text-align: left; }
+  .side .cross, .side .ab, .side .mid{
+    padding: 10px; border-radius: 14px; touch-action: none;
+    background: linear-gradient(180deg, #d9d2c2, #bdb5a3);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 4px 0 #6a6352;
+  }
+  .side .cross{ grid-area: cross; justify-self: start; margin-bottom: 14px; }
+  .side .ab{ grid-area: ab; justify-self: end; margin-bottom: 14px; }
+  .side .mid{ grid-area: keys; justify-self: end; align-self: end; margin-bottom: 14px; padding: 8px 12px 7px; }
+}
+@media (pointer: coarse) and (min-height: 460px) and (min-width: 800px){
+  .side .cross{ grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); }
+  .side .ab button{ width: 64px; height: 64px; }
+}
+@media (max-height: 400px){
+  .side .hud{ gap: 9px; margin-top: 10px; font-size: 9px; }
+  .side .hud b{ display: inline; font-size: 9px; }
+}
 @media (prefers-reduced-motion: reduce){
   .panel .blink, .board li.me{ animation: none; }
 }
@@ -277,7 +316,7 @@ body{
   <div class="panel" id="panel"></div>
 </div>
 
-<div class="keys" id="keys">&#9664; &#9654; AIM &nbsp; SPACE THROW &nbsp; X SWAP &nbsp; P PAUSE<br>or aim and click with the mouse</div>
+<div class="keys" id="keys">&#9664; &#9654; AIM<i> &nbsp; </i>SPACE THROW<i> &nbsp; </i>X SWAP<i> &nbsp; </i>P PAUSE<br><i></i>or aim and click with the mouse</div>
 
 <div class="pad" id="pad" aria-label="Game controller">
   <div class="cross">
@@ -801,7 +840,28 @@ body{
   function hideBanner() { elBanner.classList.remove("show"); }
 
   var panel = document.getElementById("panel");
-  function showPanel(html) { panel.innerHTML = html; panel.classList.add("show"); }
+  function showPanel(html) { panel.innerHTML = '<div class="pin">' + html + '</div>'; panel.classList.add("show"); fitPanel(); }
+  /* a menu that is too big for the game screen gets smaller; when it would get too small to read, it may stand out over the edge */
+  function fitPanel() {
+    var pin = panel.firstElementChild, box = panel.parentNode, bw = box.clientWidth, bh = box.clientHeight, s, w = bw, h = bh;
+    panel.classList.remove("out"); panel.style.cssText = "";
+    if (!pin) return;
+    pin.style.cssText = "";
+    function wide() { return pin.clientWidth + 2 * (pin.scrollWidth - pin.clientWidth); }
+    function fits() { pin.style.width = (w - 20) / s + "px"; return pin.offsetHeight * s <= h - 4 && wide() * s <= w - 4; }
+    for (s = 1; s > 0.5 && !fits(); s -= 0.05);
+    if (s < 0.79) {
+      var r = box.getBoundingClientRect(), small = s;
+      w = Math.max(bw, Math.min(300, window.innerWidth - 16)); h = Math.max(bh, window.innerHeight - 12);
+      for (s = 1; s > small && !fits(); s -= 0.05);
+      w = Math.max(bw, wide() * s + 24); h = Math.max(bh, Math.min(h, pin.offsetHeight * s + 20));
+      panel.classList.add("out");
+      panel.style.width = w + "px"; panel.style.height = h + "px";
+      panel.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + (r.width - w) / 2)) - r.left - box.clientLeft + "px";
+      panel.style.top = Math.max(6, Math.min(window.innerHeight - h - 6, r.top + (r.height - h) / 2)) - r.top - box.clientTop + "px";
+    }
+    if (s < 1) pin.style.zoom = s; else pin.style.width = "";
+  }
   function hidePanel() { panel.classList.remove("show"); panel.innerHTML = ""; }
 
   /* ---------- top 10 on this device ---------- */
@@ -1029,11 +1089,15 @@ body{
   document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") showPause(); });
 
   /* ============================================================
-     SIZE — the biggest crisp size that fits the screen
+     SIZE — the biggest crisp size that fits the screen.
+     Normally score, game and buttons stand on top of each other.
+     In a low, wide window that would press the game flat, so there
+     the rest moves to its sides (body.side).
      ============================================================ */
   function fit() {
-    var dpr = window.devicePixelRatio || 1;
+    var dpr = window.devicePixelRatio || 1, page = document.body;
     var used = 0;
+    page.classList.remove("side", "thin");
     ["top", "hud"].forEach(function (cls) { var el = document.querySelector("." + cls); if (el) used += el.getBoundingClientRect().height; });
     var pad = document.getElementById("pad"), keys = document.getElementById("keys");
     if (getComputedStyle(pad).display !== "none") used += pad.getBoundingClientRect().height + 12;
@@ -1042,8 +1106,17 @@ body{
     var availH = Math.max(200, window.innerHeight - used);
     var availW = Math.min(window.innerWidth - 36, 560);
     var k = Math.max(1, Math.floor(Math.min(availW / W, availH / H) * dpr));
+    var tall = (window.innerHeight - 14) / H * dpr, side = Math.floor(tall);
+    if (side < 4 && tall - side >= 0.8) side = tall;          /* nearly the next size: take it, only a dot here and there is narrower */
+    if (H * k / dpr < 400 && side > k && window.innerWidth - W * side / dpr > 360) {
+      k = side;
+      page.classList.add("side");
+      page.classList.toggle("thin", H * k / dpr + 26 > window.innerHeight);
+      page.style.setProperty("--vh", window.innerHeight + "px");
+    }
     view.style.width = (W * k / dpr) + "px"; view.style.height = (H * k / dpr) + "px";
     document.querySelector(".top").style.maxWidth = document.querySelector(".hud").style.maxWidth = Math.max(260, W * k / dpr + 8) + "px";
+    fitPanel();
     draw();
   }
   window.addEventListener("resize", fit);
