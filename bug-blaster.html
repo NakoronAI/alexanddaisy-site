@@ -558,7 +558,7 @@ body.side{
     bo.bt += dt;
     if (bo.mode === "enter") {
       bo.y += 30 * dt;
-      if (bo.y >= 42) { bo.y = 42; bo.mode = "fight"; }
+      if (bo.y >= 42) { bo.y = 42; bo.mode = "fight"; bo.bt = 0; }   /* his swing starts from where he is */
     } else if (bo.mode === "fight") {
       bo.x = 72 + 44 * Math.sin(bo.bt * 0.6) * Math.cos(bo.bt * 0.23);
       bo.y = 42 + 5 * Math.sin(bo.bt * 1.3);
