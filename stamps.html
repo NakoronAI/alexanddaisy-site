@@ -78,7 +78,7 @@ html:lang(ja) .head p{ font-size:17px; }
 .shake{ animation:shake .34s; } @keyframes shake{ 20%{ transform:translateX(-4px); } 45%{ transform:translateX(4px); } 70%{ transform:translateX(-2px); } }
 
 /* ---------- the games that still have no stamp ---------- */
-.left{ max-width:1100px; margin:30px auto 0; padding:0 16px; text-align:center; } .left h2{ margin:0 0 14px; font-weight:400; font-style:italic; font-size:22px; color:#f7eccd; text-wrap:balance; }
+.left{ max-width:1100px; margin:30px auto 0; padding:0 16px; text-align:center; } .left h2{ margin:0 0 14px; font-weight:400; font-style:italic; font-size:22px; color:#f7eccd; text-wrap:balance; white-space:pre-line; }
 .tags{ display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin:0; padding:0; list-style:none; } .tags li:nth-child(odd){ transform:rotate(-.8deg); } .tags li:nth-child(even){ transform:rotate(.7deg); }
 .tag{ display:block; min-width:240px; padding:11px 20px 12px 40px; position:relative; text-align:left; text-decoration:none; border-radius:5px; box-shadow:0 2px 5px rgba(8,30,24,.34); font-size:20px; line-height:1.2; clip-path:polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 68%, 0 32%); font-family:"IM Fell English", Georgia, serif; }
 .tag::before{ content:""; position:absolute; left:14px; top:50%; width:11px; height:11px; margin-top:-5.5px; border-radius:50%; background:#2f6354; box-shadow:0 0 0 2px #c79a5a; } .tag small{ display:block; margin-top:3px; font-family:var(--serif); font-size:16px; font-style:italic; opacity:.82; }
@@ -97,12 +97,14 @@ html:lang(ja) .head p{ font-size:17px; }
   .no{ right:auto; left:22px; top:13px; bottom:auto; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px){ body{ font-size:16px; } .head p, .door p{ font-size:16px; } .card{ padding-top:16px; } }
+@media (max-width:400px){ .top{ padding-left:12px; padding-right:12px; } .tape{ padding:0 12px; font-size:17px; } .langs{ gap:5px; } .langs .tape{ padding:0 8px; min-width:40px; font-size:15px; } }   /* ゲームルーム is longer than Fun Room */
+@media (max-width:350px){ .tape{ padding:0 9px; font-size:16px; } .desk .cr{ display:none; } }
 @media (prefers-reduced-motion:reduce){ .spot.press .tool{ display:none; } .hit, .shake, .inside.wag img{ animation:none; } .flap{ transition:none; } }
 </style>
 </head>
 <body>
 
-<nav class="top"><a class="tape back" href="fun.html">&larr;&nbsp; Fun Room</a><div class="langs" id="langs"></div></nav>
+<nav class="top"><a class="tape back" href="fun.html">&larr;&nbsp; <span>Fun Room</span></a><div class="langs" id="langs"></div></nav>
 <main id="cards"></main>
 <section class="left" id="left"></section>
 <div class="desk" aria-hidden="true"><img class="pad" src="images/stamps/pad.webp?v=1" alt=""><img class="tl" src="images/stamps/tool.webp?v=1" alt=""><img class="cr" src="images/stamps/crumbs.webp?v=1" alt=""></div>
@@ -114,14 +116,16 @@ html:lang(ja) .head p{ font-size:17px; }
   "use strict";
   /* what the page says: English, Japanese, Spanish */
   var L = {
+    title: ["Stamp Card — Alex & Daisy", "スタンプカード — Alex & Daisy", "Tarjeta de sellos — Alex & Daisy"],
+    room:  ["Fun Room", "ゲームルーム", "Fun Room"],
     sub:   ["One stamp for every game you finish.", "ゲームをひとつクリアすると、スタンプがひとつ。", "Un sello por cada juego que termines."],
-    shut:  ["Five stamps open this door.", "5つ集まると、このとびらが開く。", "Cinco sellos abren esta puerta."],
-    ready: ["It isn't locked any more.", "もう、かぎは、かかっていない。", "Ya no está cerrada con llave."],
-    cloth: ["Not ready yet.\nPlease don't lift the cloth.", "まだ、できていません。\n布は、めくらないでね。", "Aún no está listo.\nNo levantes la tela, por favor."],
-    moved: ["...It moved.", "……うごいた。", "...Se movió."],
+    shut:  ["Five stamps open this door.", "5つ集まると、この扉が開く。", "Cinco sellos abren esta puerta."],
+    ready: ["It isn't locked any more.", "もう、鍵はかかっていない。", "Ya no está cerrada con llave."],
+    cloth: ["Not ready yet.\nPlease don't lift the cloth.", "まだ、できていません。\n布は、めくらないでください。", "Aún no está listo.\nNo levantes la tela, por favor."],
+    moved: ["...It moved.", "……動いた。", "...Se movió."],
     left:  ["Still without a stamp", "まだスタンプのないゲーム", "Todavía sin sello"],
-    none:  ["Every game has its stamp. More games are being made.", "ぜんぶのゲームに、スタンプがついた。新しいゲームを、作っているところ。", "Todos los juegos tienen su sello. Hay más en camino."],
-    door:  ["A paper door", "紙のとびら", "Una puerta de papel"]
+    none:  ["Every game has its stamp. More games are being made.", "全部のゲームにスタンプが付きました。\n新しいゲームを制作中です。", "Todos los juegos tienen su sello. Hay más en camino."],
+    door:  ["A paper door", "紙の扉", "Una puerta de papel"]
   }, LANGS = ["en", "ja", "es"], NAMES = ["EN", "日本語", "ES"];
   var A = window.AdStamps, $ = function (q) { return document.querySelector(q); };
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } } function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -172,13 +176,13 @@ html:lang(ja) .head p{ font-size:17px; }
   function leftOver() {
     var box = $("#left"), rest = A.games.filter(function (g) { return !list.some(function (x) { return x.id === g.id; }); }); box.innerHTML = "";
     box.appendChild(el("h2", "", say(rest.length ? "left" : "none"))); var u = el("ul", "tags");
-    rest.forEach(function (g) { var l = el("li"), a = el("a", "tag paper"); a.href = g.href; a.textContent = g.name; a.appendChild(el("small", "", g.how[li])); l.appendChild(a); u.appendChild(l); }); box.appendChild(u);
+    rest.forEach(function (g) { var l = el("li"), a = el("a", "tag paper"); a.href = g.href; a.textContent = g.names ? g.names[li] : g.name; a.appendChild(el("small", "", g.how[li])); l.appendChild(a); u.appendChild(l); }); box.appendChild(u);
   }
   function langs() {
     var b = $("#langs"); b.innerHTML = ""; NAMES.forEach(function (n, i) { var e = el("button", "tape" + (i === li ? " on" : ""), n); e.lang = LANGS[i]; e.setAttribute("aria-pressed", i === li); e.addEventListener("click", function () { li = i; if (G) G.set(LANGS[i]); draw(); }); b.appendChild(e); });
   }
   function draw() {
-    document.documentElement.lang = LANGS[li]; langs(); var m = $("#cards"); m.innerHTML = ""; for (var k = 0; k < Math.max(1, Math.ceil(list.length / A.full)); k++) m.appendChild(card(k)); lamps(); leftOver();
+    document.documentElement.lang = LANGS[li]; document.title = say("title"); $(".back span").textContent = say("room"); langs(); var m = $("#cards"); m.innerHTML = ""; for (var k = 0; k < Math.max(1, Math.ceil(list.length / A.full)); k++) m.appendChild(card(k)); lamps(); leftOver();
   }
 
   /* a stamp that was still owed is pressed now, while you watch */

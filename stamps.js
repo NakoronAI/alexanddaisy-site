@@ -15,19 +15,23 @@
   "use strict";
   var GAMES = [
     { id: "vs",      name: "DAISY VS. MR. T",        href: "daisy-dont.html",   ink: "#7c2f62",
-      how: ["Win all 10 levels", "10面まで、ぜんぶ勝つ", "Gana los 10 niveles"],
+      names: ["DAISY VS. MR. T", "デイジー対おじさん", "DAISY VS. EL SR. T"],
+      how: ["Win all 10 levels", "10面まで全部勝つ", "Gana los 10 niveles"],
       done: function () { return json("ad.returnToSender.trial.1").globe === true; } },
     { id: "pop",     name: "FRIEND POP",             href: "friend-pop.html",   ink: "#c33a2d",
       how: ["Clear level 5", "レベル5をクリアする", "Completa el nivel 5"],
       done: function () { var b = json("adPopTop10"); return Array.isArray(b) && b.some(function (e) { return e && e.lv > 5; }); } },
     { id: "lumo",    name: "LUMO VS. THE UPDATE",    href: "lumo-update.html",  ink: "#2d4487",
+      names: ["LUMO VS. THE UPDATE", "ルモ対アップデート", "LUMO VS. LA ACTUALIZACIÓN"],
       how: ["Fly until morning", "朝まで飛ぶ", "Vuela hasta la mañana"],
       done: function () { return ("|" + (get("adUpdateWords") || "") + "|").indexOf("|THEN|") >= 0; } },
     { id: "river",   name: "WHAT THE RIVER BROUGHT", href: "river.html",        ink: "#1f6c62",
-      how: ["Look into every window", "ぜんぶの窓を、のぞいてみる", "Mira por todas las ventanas"],
+      names: ["WHAT THE RIVER BROUGHT", "川が運んできたもの", "LO QUE TRAJO EL RÍO"],
+      how: ["Look into every window", "全部の窓をのぞく", "Mira por todas las ventanas"],
       done: function () { return !!json("adRiver.v2").attic; } },
     { id: "buttons", name: "LUMO'S BUTTONS",         href: "buttons.html",      ink: "#a86419",
-      how: ["Remember 12 lights", "光を12こ、おぼえる", "Recuerda 12 luces"],
+      names: ["LUMO'S BUTTONS", "ルモのボタン", "LOS BOTONES DE LUMO"],
+      how: ["Remember 12 lights", "光を12個、覚える", "Recuerda 12 luces"],
       done: function () { return !!json("adButtons.v1").clay; } }
   ];
   var FULL = 5, KEY = "adStamps.v1", COOKIE = "adStamps", V = "?v=1";
@@ -103,7 +107,7 @@
     "@keyframes hit{0%{transform:translateY(0) rotate(-1.4deg)}35%{transform:translateY(5px) rotate(-.4deg)}100%{transform:translateY(0) rotate(-1.4deg)}}@keyframes on{to{opacity:1}}@keyframes dot{to{transform:scale(1)}}" +
     "@keyframes tool{0%{opacity:0;transform:translateY(-120px) rotate(-9deg)}12%{opacity:1}36%,52%{opacity:1;transform:translateY(0) rotate(0)}82%{opacity:1}100%{opacity:0;transform:translate(26px,-120px) rotate(10deg)}}" +
     "@media (prefers-reduced-motion:reduce){.c{transform:rotate(-1.4deg);opacity:0;animation:on .3s forwards,off .4s 4.2s forwards}.m,.d i.new:after,.n.o{opacity:1;transform:none;animation:none}.t{display:none}@keyframes off{to{opacity:0}}}";
-  var OPEN = { en: "A door is open.", ja: "とびらが開いた。", es: "Se abrió una puerta." };
+  var OPEN = { en: "A door is open.", ja: "扉が開いた。", es: "Se abrió una puerta." };
   var queue = [], busy = false;
   function show(id, o) {
     queue.push([id, o || {}, list.map(function (x) { return x.id; }).indexOf(id)]); if (!busy) next();

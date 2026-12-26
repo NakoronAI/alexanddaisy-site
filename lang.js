@@ -1,6 +1,6 @@
 /* One language for the whole site: English, Japanese or Spanish.
    The first visit follows the language the phone or the computer is set to. Not the country: somebody from Japan who lives
-   in Georgia gets Japanese, and a traveler in Tokyo keeps English. Any other language gets English.
+   in America gets Japanese, and a traveler in Tokyo keeps English. Any other language gets English.
    Pressing a language anywhere is kept (adLang, only in this browser), and every page follows it.
 
      <script src="lang.js"></script>          before the page's own script, without defer

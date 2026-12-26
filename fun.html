@@ -270,6 +270,37 @@ body{
 .seal.on-ico{ position: absolute; right: -5px; bottom: -5px; }
 .row .tag.done{ color: #ffe14a; }
 
+/* ---------- EN, 日本語, ES (lang.js). It opens in the visitor's own language; these are for changing it ---------- */
+.langs{ display: flex; justify-content: center; gap: 10px; margin: 22px 0 0; }
+.langs button{
+  min-width: 52px;
+  height: 40px;
+  padding: 0 12px;
+  color: #8f97c9;
+  background: #000;
+  border: 3px solid #3a2a9a;
+  font: 11px/1 "Press Start 2P", "DotGothic16", monospace;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.langs button:nth-child(2){ font-size: 16px; }
+.langs button[aria-pressed="true"]{ color: #ffe14a; border-color: #ffe14a; }
+.langs button:hover, .langs button:focus-visible{ color: #fff; outline: none; border-color: #fff; }
+
+/* Japanese: the same dots, but thinner letters, so they are larger, and doubled by one dot where they have to shout */
+html[lang="ja"] body{ font-family: "Press Start 2P", "DotGothic16", ui-monospace, monospace; }
+html[lang="ja"] .back{ font-size: 16px; }
+html[lang="ja"] .row .name{ font-size: clamp(17px, 4.7vw, 23px); text-shadow: 1px 0 0 currentColor; letter-spacing: 0.02em; }
+html[lang="ja"] .row .name.latin{ font-size: clamp(11px, 3.2vw, 16px); text-shadow: none; letter-spacing: 0; }
+html[lang="ja"] .row .hint{ font-size: clamp(13px, 3.4vw, 16px); }
+html[lang="ja"] .row .tag{ font-size: clamp(13px, 3.2vw, 15px); }
+html[lang="ja"] .row .tag.latin{ font-size: clamp(8px, 2.2vw, 10px); }
+html[lang="ja"] .tick{ font-size: clamp(14px, 3.7vw, 19px); letter-spacing: 0; }
+html[lang="ja"] .tick b{ text-shadow: 1px 0 0 currentColor; }
+html[lang="ja"] .press{ font-size: clamp(15px, 3.8vw, 18px); }
+html[lang="ja"] .toast{ font-size: 17px; }
+html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
+
 .press{ margin: 20px 0 0; font-size: clamp(9px, 2.6vw, 12px); letter-spacing: 0.12em; }
 .foot{ margin: 14px 0 0; font-size: 9px; color: #555b88; letter-spacing: 0.1em; }
 
@@ -383,6 +414,7 @@ body{
   </div>
   <ul class="menu" id="menu"></ul>
   <p class="press blink">TAP A GAME TO PLAY</p>
+  <div class="langs" id="langs"></div>
   <p class="foot">&copy; 2026 ALEX &amp; DAISY</p>
 </main>
 
@@ -390,6 +422,7 @@ body{
 <div class="ground" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="lang.js"></script>
 <script src="stamps.js"></script>
 <script>
 (function () {
@@ -400,17 +433,72 @@ body{
   /* ============================================================
      GAMES — the menu. Give a game an href when its page exists;
      until then it says SOON. Set isNew:true to show NEW!.
+     name and hint: [English, Japanese, Spanish]. Only English is fine, too: "FRIEND POP".
+     Japanese: never word for word, and not all in hiragana (it is not for kindergarten); the last two are what they say in
+     the novel (chapter 5). Spanish: small letters, because
+     the capitals of this typeface have no room for an accent.
      ============================================================ */
   var GAMES = [
-    { name: "DAISY VS. MR. T", hint: "hit it back with your book", href: "daisy-dont.html", icon: "drop", isNew: true },
-    { name: "FRIEND POP",     hint: "match 3 friends to pop", href: "friend-pop.html", icon: "pop", isNew: true },
-    { name: "LUMO VS. THE UPDATE", hint: "shine on the dark words", href: "lumo-update.html", icon: "lumo", isNew: true },
-    { name: "WHAT THE RIVER BROUGHT", hint: "a slightly scary story", href: "river.html", icon: "child", isNew: true },
-    { name: "LUMO'S BUTTONS", hint: "remember the colors",   href: "buttons.html", icon: "box", isNew: true },
-    { name: "RIVER EGG",      hint: "catch the glowing egg", href: null, icon: "egg"    },
-    { name: "UNCLE'S SHOP",   hint: "take what you like",    href: null, icon: "shop"   },
-    { name: "COUNT TO FIVE",  hint: "count with Daisy",      href: null, icon: "count" }
+    { name: ["DAISY VS. MR. T", "デイジー対おじさん", "Daisy vs. el Sr. T"],
+      hint: ["hit it back with your book", "飛んでくる物を、本で打ち返せ", "devuélvelo con tu libro"], href: "daisy-dont.html", icon: "drop", isNew: true },
+    { name: "FRIEND POP",
+      hint: ["match 3 friends to pop", "同じ顔を３つそろえて消す", "junta 3 amigos iguales"], href: "friend-pop.html", icon: "pop", isNew: true },
+    { name: ["LUMO VS. THE UPDATE", "ルモ対アップデート", "Lumo vs. la Actualización"],
+      hint: ["shine on the dark words", "暗い言葉を、光で照らせ", "ilumina las palabras oscuras"], href: "lumo-update.html", icon: "lumo", isNew: true },
+    { name: ["WHAT THE RIVER BROUGHT", "川が運んできたもの", "Lo que trajo el río"],
+      hint: ["a slightly scary story", "少しだけ怖い話", "un cuento algo inquietante"], href: "river.html", icon: "child", isNew: true },
+    { name: ["LUMO'S BUTTONS", "ルモのボタン", "Los botones de Lumo"],
+      hint: ["remember the colors", "光った順番を覚えろ", "recuerda los colores"], href: "buttons.html", icon: "box", isNew: true },
+    { name: ["RIVER EGG", "川からの卵", "El huevo del río"],
+      hint: ["catch the glowing egg", "光る卵をつかまえろ", "atrapa el huevo que brilla"], href: null, icon: "egg" },
+    { name: ["UNCLE'S SHOP", "おじさんの店", "La tienda del tío"],
+      hint: ["take what you like", "あー、持ってきな", "llévate lo que quieras"], href: null, icon: "shop" },
+    { name: ["COUNT TO FIVE", "５まで数えて", "Cuenta hasta cinco"],
+      hint: ["count with Daisy", "私、５までしか数えられない", "cuenta junto a Daisy"], href: null, icon: "count" }
   ];
+
+  /* ---------- three languages ----------
+     label(element, words) writes the words in the language of the visitor, and again when it is changed. */
+  var L = {
+    title: ["Fun Room — Alex & Daisy", "ゲームルーム — Alex & Daisy", "¡A jugar! — Alex & Daisy"],
+    back:  ["◀ BACK TO THE HOUSE", "◀ 森の家へ戻る", "◀ VOLVER A LA CASA"],
+    tap:   ["TAP A GAME TO PLAY", "ゲームを選んでスタート", "TOCA UN JUEGO PARA EMPEZAR"],
+    fresh: ["NEW!", "NEW!", "¡NUEVO!"],
+    play:  ["PLAY", "PLAY", "JUGAR"],
+    soon:  ["SOON", "準備中", "PRONTO"],
+    clear: ["CLEAR!", "クリア！", "¡LISTO!"],
+    toast: ["COMING SOON!", "もうすぐ公開！", "¡MUY PRONTO!"],
+    card:  ["STAMP CARD", "スタンプカード", "SELLOS"],
+    stamp: ["NEW STAMP!", "新しいスタンプ！", "¡UN SELLO!"],
+    door:  ["DOOR OPEN!", "扉が開いた！", "¡SE ABRE!"]
+  };
+  var LANGS = ["en", "ja", "es"], lang = 0, said = [];
+  function inWords(words) { return typeof words === "string" ? words : words[lang] || words[0]; }
+  function write(s) {
+    var t = inWords(s.words);
+    s.el.textContent = t;
+    if (s.el.classList) s.el.classList.toggle("latin", /^[ -~]+$/.test(t));
+  }
+  function label(el, words) {
+    var s = said.filter(function (x) { return x.el === el; })[0];
+    if (s) s.words = words;
+    else said.push(s = { el: el, words: words });
+    write(s);
+  }
+  function setLang(k) {
+    lang = Math.max(0, LANGS.indexOf(k));
+    document.documentElement.lang = LANGS[lang];
+    if (k === "ja" && !setLang.ja) {                        /* the letters: only the ones that are not in Press Start 2P */
+      setLang.ja = true;
+      AdLang.font("DotGothic16", 400, (JSON.stringify([GAMES, L]) + "日本語").replace(/[ -~\u00a0-\u00ff◀—]/g, ""));
+    }
+    said.forEach(write);
+  }
+  setLang(window.AdLang ? AdLang.get() : "en");
+  label(document.querySelector("title"), L.title);
+  label(document.querySelector(".back"), L.back);
+  label(document.querySelector(".press"), L.tap);
+  if (window.AdLang) AdLang.buttons(document.getElementById("langs"), setLang);
 
   /* ---------- pixel art (one letter = one pixel) ---------- */
   /* The pictures beside the games: 32 x 32 dots, one letter = one dot, each a small scene from its game.
@@ -793,22 +881,23 @@ body{
     var a = document.createElement("a");
     a.className = "row";
     a.href = game.href || "#";
-    var tag = game.href ? (game.isNew ? "NEW!" : "PLAY") : "SOON";
+    var tag = game.href ? (game.isNew ? L.fresh : L.play) : L.soon;
     a.innerHTML =
       '<span class="cur" aria-hidden="true">&#9654;</span>' +
       '<b class="name"></b><i class="hint"></i>' +
-      '<span class="tag' + (game.href ? " play" : "") + '">' + tag + '</span>';
+      '<span class="tag' + (game.href ? " play" : "") + '"></span>';
     var ico = icon(ICONS[game.icon]);
     a.insertBefore(ico, a.querySelector(".name"));
     icons.push({ el: ico, play: ICONS[game.icon].play });
-    a.querySelector(".name").textContent = game.name;
-    a.querySelector(".hint").textContent = game.hint;
+    label(a.querySelector(".name"), game.name);
+    label(a.querySelector(".hint"), game.hint);
+    label(a.querySelector(".tag"), tag);
     a.addEventListener("mouseenter", function () { select(i); act(i); held = i; });
     a.addEventListener("mouseleave", function () { held = -1; });
     a.addEventListener("focus", function () { select(i); act(i); });
     a.addEventListener("click", function (e) {
       select(i);
-      if (!game.href) { e.preventDefault(); showToast("COMING SOON!"); react(daisy, "soon"); }
+      if (!game.href) { e.preventDefault(); showToast(inWords(L.toast)); react(daisy, "soon"); }
     });
     li.appendChild(a);
     menu.appendChild(li);
@@ -859,9 +948,10 @@ body{
       var open = have.length >= A.full, seen = false, box = document.createElement("span");
       try { seen = localStorage.getItem("adStampsDoor") !== null; } catch (e) { /* then it says so every time */ }
       a.innerHTML = "<b></b><s></s>";
-      a.firstChild.textContent = owed.length ? "NEW STAMP!" : open && !seen ? "DOOR OPEN!" : "STAMP CARD";
-      a.setAttribute("aria-label", "Stamp card. " + have.length + (have.length === 1 ? " stamp." : " stamps.") + (owed.length ? " A new stamp is waiting." : open ? " The door is open." : ""));
+      label(a.firstChild, owed.length ? L.stamp : open && !seen ? L.door : L.card);
       box.className = "seals";
+      box.setAttribute("role", "img");                      /* for those who hear the page: "Stamp card, 2 / 5" */
+      box.setAttribute("aria-label", here.length + " / " + A.full);
       waiting = [];
       for (var i = 0; i < A.full; i++) {
         var game = A.games.filter(function (g) { return g.id === here[i]; })[0], el = seal(game ? game.ink : "#000", "");
@@ -878,8 +968,8 @@ body{
         el.style.setProperty("--f", 1);
         ico.style.position = "relative";
         ico.appendChild(el);
-        tag.textContent = "CLEAR!";
         tag.className = "tag done";
+        label(tag, L.clear);
       });
     }
     function sizeSeals() {
