@@ -107,6 +107,7 @@ html:lang(ja) .head p{ font-size:17px; }
 <section class="left" id="left"></section>
 <div class="desk" aria-hidden="true"><img class="pad" src="images/stamps/pad.webp?v=1" alt=""><img class="tl" src="images/stamps/tool.webp?v=1" alt=""><img class="cr" src="images/stamps/crumbs.webp?v=1" alt=""></div>
 
+<script src="lang.js"></script>
 <script src="stamps.js"></script>
 <script>
 (function () {
@@ -125,7 +126,8 @@ html:lang(ja) .head p{ font-size:17px; }
   var A = window.AdStamps, $ = function (q) { return document.querySelector(q); };
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } } function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; }
-  var li = Math.max(0, LANGS.indexOf(get("adStampsLang") || get("adUpdateLang") || "en"));
+  var G = window.AdLang; if (G) G.before(get("adStampsLang"));
+  var li = Math.max(0, LANGS.indexOf(G ? G.get() : "en"));
   function say(k) { return L[k][li]; }
 
   var tryN = (location.search.match(/[?&]try=(\d+)/) || [])[1], list = A.list(), still = window.matchMedia("(prefers-reduced-motion:reduce)").matches, ac = null;
@@ -173,7 +175,7 @@ html:lang(ja) .head p{ font-size:17px; }
     rest.forEach(function (g) { var l = el("li"), a = el("a", "tag paper"); a.href = g.href; a.textContent = g.name; a.appendChild(el("small", "", g.how[li])); l.appendChild(a); u.appendChild(l); }); box.appendChild(u);
   }
   function langs() {
-    var b = $("#langs"); b.innerHTML = ""; NAMES.forEach(function (n, i) { var e = el("button", "tape" + (i === li ? " on" : ""), n); e.lang = LANGS[i]; e.setAttribute("aria-pressed", i === li); e.addEventListener("click", function () { li = i; put("adStampsLang", LANGS[i]); draw(); }); b.appendChild(e); });
+    var b = $("#langs"); b.innerHTML = ""; NAMES.forEach(function (n, i) { var e = el("button", "tape" + (i === li ? " on" : ""), n); e.lang = LANGS[i]; e.setAttribute("aria-pressed", i === li); e.addEventListener("click", function () { li = i; if (G) G.set(LANGS[i]); draw(); }); b.appendChild(e); });
   }
   function draw() {
     document.documentElement.lang = LANGS[li]; langs(); var m = $("#cards"); m.innerHTML = ""; for (var k = 0; k < Math.max(1, Math.ceil(list.length / A.full)); k++) m.appendChild(card(k)); lamps(); leftOver();

@@ -75,6 +75,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 <div id="bar"><div><button id="rest"></button><div id="dr" role="img"></div><div class="lg" id="lg"></div></div><div><button id="lang" aria-haspopup="true"></button><button id="snd"></button><div id="lm"></div><button id="it"></button></div></div>
 <div id="kb" role="dialog" aria-modal="true"></div>
 <div id="sr" aria-live="polite"></div>
+<script src="lang.js"></script>
 <script src="stamps.js" defer></script>
 <script>
 {
@@ -469,6 +470,7 @@ const NUM = [["", "one", "two", "three", "four", "five"], ["", "いち", "に", 
 const SK = "adRiver.v2", fresh = () => ({ lang:S ? S.lang : "en", snd:S ? S.snd : 1, at:null, win:null, res:null, last:null, got:{}, runs:0, base:0, attic:0, egg:null, w:0, ok:null, still:null, alexN:7, alexP:7, let:0, knock:[], same:0, taps:0, born:0, letK:0, drops:7, hand:null, f:{}, here:null, next:null, told:0, step:0, seen:{}, dried:[], trail:[], named:0, tags:{}, did:null, name:"", color:0, fin:0 }), START_RUN = { drops:7, hand:null, here:null, next:null };
 let S = null; S = fresh();
 try { const j = JSON.parse(localStorage.getItem(SK)) || {}, old = JSON.parse(localStorage.getItem("adRiver.v1")); if (old && !j.lang && LANGS.includes(old.lang)) S.lang = old.lang; localStorage.removeItem("adRiver.v1"); if (j && j.got) { S = Object.assign(S, j); if (S.at && !T[S.at]) S.at = null; if (S.res && !RES[S.res]) S.res = S.last = null; if (!LANGS.includes(S.lang)) S.lang = "en"; for (const k of ["knock", "dried", "trail"]) if (!Array.isArray(S[k])) S[k] = []; for (const k of ["f", "seen", "tags"]) if (!S[k] || typeof S[k] !== "object") S[k] = {}; } } catch (e) {}
+if (window.AdLang) { AdLang.before(S.lang); S.lang = AdLang.get(); }               /* one language for the whole site (lang.js) */
 const save = () => { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} };
 let asN = 0;                                                             /* a keepsake keeps the number it had when you found it */
 const newRun = () => Object.assign(S, START_RUN, { f:{}, trail:[] });
@@ -882,7 +884,7 @@ function seat() {                                                        /* the 
   const top = Math.floor($("#box").getBoundingClientRect().top / dot), low = wide ? HZ + 5 - sy : Math.min(HZ + 58, top - 14); if (!wide) sy = clamp(CAM.title[0] + HZ + 58 - low, 0, MH - rows); logoY = low;
 }
 function langButtons() { return LANGS.map((k, i) => { const b = el("button", { textContent:LNAME[i], lang:k, className:k === S.lang ? "on" : "" }); b.setAttribute("aria-pressed", k === S.lang); b.addEventListener("click", e => { e.stopPropagation(); wake(); setLang(k); }); return b; }); }
-function setLang(k) { $("#lm").classList.remove("on"); if (wipe) return; S.lang = k; save(); labels(); placeHot(); hud(); if (scene === "title") title(); else { ch.textContent = ""; info.textContent = ""; if (page.end) ending(); else if (cur) setText(say(cur)); else if (page.t) setText(say(page.t)); } }
+function setLang(k) { $("#lm").classList.remove("on"); if (wipe) return; S.lang = k; if (window.AdLang) AdLang.set(k); save(); labels(); placeHot(); hud(); if (scene === "title") title(); else { ch.textContent = ""; info.textContent = ""; if (page.end) ending(); else if (cur) setText(say(cur)); else if (page.t) setText(say(page.t)); } }
 function labels() {
   fit(); $("#lang").textContent = LNAME[li()]; $("#lang").setAttribute("aria-label", say(L.lang) + ": " + LNAME[li()]); $("#rest").innerHTML = eggIcon(1); $("#rest").append(say(L.rest)); $("#lm").textContent = ""; $("#lm").append(...langButtons()); $("#lg").textContent = ""; $("#lg").append(...langButtons()); const s = $("#snd"); s.setAttribute("aria-label", say(S.snd ? L.on : L.off)); s.innerHTML = `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 3h2v-1h1v-1h1v-1h1v10h-1v-1h-1v-1h-1v-1h-2z"/>${S.snd ? '<path fill="#ffc46a" d="M6 3h1v4h-1zM8 1h1v1h1v6h-1v1h-1v-1h1v-6h-1z"/>' : '<path fill="#ff7a8a" d="M6 3h1v1h1v1h1v-1h1v-1h0v1h-1v1h-1v1h1v1h1v1h-1v-1h-1v-1h-1v1h-1v-1h1v-1h1v-1h-1v-1h-1z"/>'}</svg>`;
   document.documentElement.lang = S.lang; document.title = say(L.title) + say(L.smp); for (const b of document.querySelectorAll("#wins .win")) b.setAttribute("aria-label", say(L.w[b.dataset.k]));

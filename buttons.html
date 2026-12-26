@@ -74,6 +74,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 <div id="void" aria-hidden="true"><p></p></div>
 <div id="sr" aria-live="polite"></div>
 <div id="load" aria-hidden="true"><svg viewBox="0 0 78 26"><circle cx="13" cy="13" r="10" fill="#e0525a"/><circle cx="39" cy="13" r="10" fill="#44b868"/><circle cx="65" cy="13" r="10" fill="#5a94ea"/></svg></div>
+<script src="lang.js"></script>
 <script src="stamps.js" defer></script>
 <script>
 {
@@ -271,6 +272,7 @@ let S = null;
 const blank = () => ({ lang:S ? S.lang : "en", snd:S ? S.snd : get("adPopMute") === "1" ? 0 : 1, runs:0, best:0, got:{}, seen:{}, oops:{}, first:0, last:0, gap:0, taps:0, lost:null, song:"", clay:0, which:0, off:0, offFor:0, nights:0, said:{} });
 S = blank();
 { const j = json(SK); if (j && typeof j === "object" && j.got && typeof j.got === "object") { S = Object.assign(S, j); for (const k of ["got", "seen", "oops", "said"]) if (!S[k] || typeof S[k] !== "object") S[k] = {}; if (!LANGS.includes(S.lang)) S.lang = "en"; if (!MEM[S.lost]) S.lost = null; S.song = String(S.song || "").replace(/[^rgb]/g, ""); } if (S.last) S.gap = Math.max(0, Date.now() - S.last); }
+if (window.AdLang) { AdLang.before(S.lang); S.lang = AdLang.get(); }               /* one language for the whole site (lang.js) */
 const save = () => { S.last = Date.now(); put(SK, JSON.stringify(S)); };
 /* he has seen the other games on this device, too */
 const other = (() => { const b = json("adBugTop10"), r = json("adRiver.v2"); let w = ""; try { w = localStorage.getItem("adUpdateWords") || ""; } catch (e) {} return { bug:Array.isArray(b) && b.some(e => e && e.stage >= 4) || w.split("|").includes("LUMO"), river:r && r.runs > 0 ? 6 + r.runs : 0 }; })();
@@ -651,7 +653,7 @@ document.addEventListener("pointerdown", () => { byKey = false; });
 function labels() {
   document.documentElement.lang = S.lang; document.title = tx(L.title) + tx(L.more); for (const b of KEYS) b.setAttribute("aria-label", tx(L["c" + b.dataset.c])); $("#face").setAttribute("aria-label", tx(L.cf)); $("#four").setAttribute("aria-label", tx(L.ck)); $("#quit").setAttribute("aria-label", tx(L.quit)); $("#quit").innerHTML = '<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffc46a" d="M5 0h1v7h-1v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1z"/></svg>'; $("#snd").setAttribute("aria-label", tx(S.snd ? L.on : L.off));
   $("#snd").innerHTML = `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 3h2v-1h1v-1h1v-1h1v10h-1v-1h-1v-1h-1v-1h-2z"/>${S.snd ? '<path fill="#ffc46a" d="M6 3h1v4h-1zM8 1h1v1h1v6h-1v1h-1v-1h1v-6h-1z"/>' : '<path fill="#ff7a8a" d="M6 3h1v1h1v1h1v-1h1v-1h0v1h-1v1h-1v1h1v1h1v1h-1v-1h-1v-1h-1v1h-1v-1h1v-1h1v-1h-1v-1h-1z"/>'}</svg>`;
-  const lg = $("#lg"); lg.textContent = ""; LANGS.forEach((k, i) => { const b = btn(LNAME[i], () => { S.lang = k; save(); title(); }, k === S.lang ? "on" : ""); b.lang = k; b.setAttribute("aria-pressed", k === S.lang); lg.append(b); });
+  const lg = $("#lg"); lg.textContent = ""; LANGS.forEach((k, i) => { const b = btn(LNAME[i], () => { S.lang = k; if (window.AdLang) AdLang.set(k); save(); title(); }, k === S.lang ? "on" : ""); b.lang = k; b.setAttribute("aria-pressed", k === S.lang); lg.append(b); });
 }
 $("#quit").addEventListener("click", e => { e.currentTarget.blur(); wake(); save(); title(); });
 $("#snd").addEventListener("click", e => { if (e.detail) e.currentTarget.blur(); S.snd = S.snd ? 0 : 1; save(); labels(); wake(); if (outG) outG.gain.setTargetAtTime(S.snd ? .9 : 0, AC.currentTime, .04); });

@@ -24,6 +24,20 @@ if (window.AdStamps) AdStamps.give("vs", { ac: 音のAudioContext（消音のと
 - カードは画面の上に4.6秒。さわれないし、ゲームは止まらない。すぐ次の場面に行くゲームは、`true` のときだけ5秒くらい待つと、押されるところが見える
 - つないでいないゲームでも、`GAMES` の `done` が「クリア済み」を見つけると、Fun Room の券が「NEW STAMP!」になり、スタンプ置き場で押される
 
+## 言葉（lang.js）
+
+サイト全体で、言葉は1つ。はじめて来た人には、その人のスマホやパソコンの言葉の設定に合わせて、英語・日本語・スペイン語のどれかで開く（ほかの言葉の人は英語）。どこかのページで言葉のボタンを押すと、ほかのページもその言葉になる。
+
+```html
+<script src="lang.js"></script>      ゲームのスクリプトの前に（こちらは defer をつけない）
+```
+```js
+let lang = window.AdLang ? AdLang.get() : "en";      // "en" "ja" "es"
+if (window.AdLang) AdLang.set("ja");                 // 言葉のボタンが押されたとき
+```
+
+つないであるのは `river.html`、`buttons.html`、`lumo-update.html`、`stamps.html`。`daisy-returns.html` はルモ（GPT）のゲームなので、まだ（いまは自分で言葉をおぼえていて、はじめは英語）。
+
 ## いまの5本
 
 | id | ゲーム | クリア | つなぎ方 |
