@@ -1935,6 +1935,31 @@ body{
   50%      { opacity: 1;    transform: scale(1.45); }
 }
 
+/* ── ギフト箱の吹き出し（2026-12-25 ナコロン「クリックヒアみたいな、人が気がつく吹き出し」「宝石のキラキラみたいなのに囲まれた」）──
+   家の絵（house.png）は無変更。ギフト箱のリンクの中に SVG を1枚置くだけなので、吹き出しを押しても箱が開く。
+   またたきは JS の giftBubble が0.55秒に1回、見せる組を差し替える方式。アニメーションは使わない＝合成レイヤーは増えない。
+   言葉と宝石は JS の giftBubble。大きさと場所はここ（1cqw ＝ ギフト箱の幅の1%） */
+.gift-bubble{
+  position: absolute;
+  left: 16%;
+  bottom: 91%;
+  width: max(128cqw, 104px);
+  height: auto;
+  overflow: visible;
+}
+.gift-bubble text{
+  font-family: 'Fredoka', 'Baloo 2', system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  font-size: 32px;
+  fill: #4a2a10;
+}
+.gift-bubble .tw{ visibility: hidden; }
+.gift-bubble .tw.on{ visibility: visible; }
+.gift-bubble.hop{ transform: translateY(-3px); }
+@media (max-width: 600px){
+  .gift-bubble{ width: 22.5vw; left: auto; right: -9vw; }   /* 箱が画面の右はしに近いので、右はしから測る */
+}
+
 .hotspot.is-gift:hover .gift-word,
 .hotspot.is-gift:focus-visible .gift-word,
 .hotspot.is-gift.is-lit .gift-word{
@@ -2721,6 +2746,49 @@ const SOCIAL = [
   }
   buildMenu();
 
+  /* ── ギフト箱の吹き出し（CSSは「ギフト箱の吹き出し」） ── */
+  function giftBubble() {   /* 呼ぶのはいちばん下。家の絵のリンクを置いたあと */
+    const box = document.querySelector(".hotspot.is-gift");
+    if (!box) return;
+    const WORDS = "Open me!";
+    /* 宝石 [x, y, 大きさ, 色, 傾き]。吹き出しのふちに沿って、字にはかからないように */
+    const GEMS = [ [22, 22, 1.02, "ruby", -24], [62, 14, .66, "aqua", 6], [104, 12, .92, "amber", 0], [146, 14, .66, "green", -6], [181, 25, .98, "aqua", 26],
+                   [185, 61, .7, "ruby", 40], [152, 75, .86, "green", 14], [114, 78, .62, "amber", -8], [18, 62, .74, "amber", -32] ];
+    /* 色は、面ごとに明るい順 */
+    const CUT = { ruby: ["#ffd0d8", "#f7778b", "#dc3450", "#a3152f"], aqua: ["#e2fffb", "#8be8df", "#38b3b0", "#177a7e"], amber: ["#fff3cc", "#ffd063", "#f0a02c", "#b4660f"], green: ["#dcffdc", "#86e092", "#3aa95e", "#1a6e3d"] };
+    function gem(g) {
+      const c = CUT[g[3]];
+      return '<g transform="translate(' + g[0] + ' ' + g[1] + ') rotate(' + g[4] + ') scale(' + g[2] + ')" stroke-linejoin="round">' +
+        '<path d="M0-12 9.5-3 0 12-9.5-3Z" fill="' + c[2] + '" stroke="#4a2410" stroke-width="2.6"/>' +
+        '<path d="M0-12-9.5-3H-3.4Z" fill="' + c[1] + '"/><path d="M0-12-3.4-3H3.4Z" fill="' + c[0] + '"/><path d="M0-12 3.4-3H9.5Z" fill="' + c[1] + '"/>' +
+        '<path d="M-9.5-3H-3.4L0 12Z" fill="' + c[2] + '"/><path d="M-3.4-3H3.4L0 12Z" fill="' + c[1] + '"/><path d="M3.4-3H9.5L0 12Z" fill="' + c[3] + '"/></g>';
+    }
+    const SHAPE = "M43 17H157A28 28 0 0 1 157 73H92Q76 92 50 101 62 86 62 73H43A28 28 0 0 1 43 17Z";
+    box.insertAdjacentHTML("afterbegin",
+      '<svg class="gift-bubble" viewBox="0 0 200 104" aria-hidden="true" focusable="false">' +
+        '<defs><linearGradient id="gbPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#f8e6b8"/></linearGradient></defs>' +
+        '<path d="' + SHAPE + '" transform="translate(1 4)" fill="#1c1206" stroke="#1c1206" stroke-width="5" opacity=".34"/>' +
+        '<path d="' + SHAPE + '" fill="url(#gbPaper)" stroke="#7a4517" stroke-width="4" stroke-linejoin="round"/>' +
+        '<text x="100" y="56" text-anchor="middle">' + WORDS + '</text>' + GEMS.map(gem).join("") +
+        '<g class="tw on">' + sparkArt([[13, 11, 15, "cream", -6], [117, 4, 10, "aqua", 0], [194, 48, 12, "cream", 8], [139, 84, 9, "orange", 0]], "giftA", 1.4) + '</g>' +
+        '<g class="tw">' + sparkArt([[80, 4, 10, "cream", 0], [191, 13, 15, "cream", 8], [6, 50, 10, "aqua", 0], [168, 86, 11, "cream", -8]], "giftB", 1.4) + '</g>' +
+      '</svg>');
+    const bubble = box.querySelector(".gift-bubble"), sets = bubble.querySelectorAll(".tw");
+    if (reducedMotion || !("IntersectionObserver" in window)) { sets.forEach(function (g) { g.classList.add("on"); }); return; }
+    let n = 0, onScreen = false, timer = 0, scrolledAt = 0;
+    function step() {
+      if (Date.now() - scrolledAt < 250) return;
+      n++;
+      sets[0].classList.toggle("on", n % 2 === 0);
+      sets[1].classList.toggle("on", n % 2 === 1);
+      if (n % 9 === 0) { bubble.classList.add("hop"); window.setTimeout(function () { bubble.classList.remove("hop"); }, 130); }   /* 5秒に1回、ぴょこっとする */
+    }
+    function update() { window.clearInterval(timer); timer = onScreen && !document.hidden ? window.setInterval(step, 550) : 0; }
+    new IntersectionObserver(function (entries) { onScreen = entries[entries.length - 1].isIntersecting; update(); }).observe(bubble);
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("scroll", function () { scrolledAt = Date.now(); }, { passive: true });
+  }
+
   /* 読み込み直後に札imgを全てデコード済みにしておく（スクロール到達前に開封完了） */
   document.querySelectorAll(".tag-img").forEach(function (im) {
     if (im.decode) im.decode().catch(function () {});
@@ -2864,6 +2932,7 @@ const SOCIAL = [
   HOTSPOTS.forEach(function (spot) {
     stage.appendChild(buildHotspot(spot));
   });
+  giftBubble();
 
 })();
 </script>
