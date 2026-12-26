@@ -34,19 +34,25 @@ if (window.AdStamps) AdStamps.give("vs", { ac: 音のAudioContext（消音のと
 ```js
 let lang = window.AdLang ? AdLang.get() : "en";      // "en" "ja" "es"
 if (window.AdLang) AdLang.set("ja");                 // 言葉のボタンが押されたとき
+AdLang.buttons(box, k => { … });                     // EN・日本語・ES の3つのボタンを box の中に作る。押すと k（"ja" など）で呼ばれる
+AdLang.font("DotGothic16", 400, "使う字を全部");       // 日本語の書体を、使う字だけ Google Fonts から取る
 ```
 
-つないであるのは `river.html`、`buttons.html`、`lumo-update.html`、`stamps.html`。`daisy-returns.html` はルモ（GPT）のゲームなので、まだ（いまは自分で言葉をおぼえていて、はじめは英語）。
+つないであるのは `index.html`、`fun.html`、`stamps.html`、`river.html`、`buttons.html`、`lumo-update.html`。`daisy-returns.html` はルモ（GPT）のゲームなので、まだ（いまは自分で言葉をおぼえていて、はじめは英語）。`friend-pop.html` と、部屋のページは英語だけ。
+
+`fun.html` の `GAMES` は、名前と説明が `[英語, 日本語, スペイン語]`。英語だけなら文字1つでもいい。
+
+**日本語の決まり（ナコロン、2026-12-25）:** 英語をそのまま訳さない。大人が漢字で書く言葉は、漢字で書く（「どうが」ではなく「動画」）。幼稚園生向けに見えると損。人の呼び方は小説と同じ（ルモとアレックスは「僕」「君」、デイジーは「私」か「あたし」、Mr. T は「おじさん」で、自分のことは「私」）。
 
 ## いまの5本
 
 | id | ゲーム | クリア | つなぎ方 |
 |---|---|---|---|
-| vs | DAISY VS. MR. T | 10面まで、ぜんぶ勝つ | まだ。`ad.returnToSender.trial.1` の `globe` を見て、あとで押している（ルモ（GPT）のゲームなので、クロはさわっていない。上の2行を `daisy-returns.html` に入れると、勝ったその場で押される） |
+| vs | DAISY VS. MR. T | 10面まで全部勝つ | まだ。`ad.returnToSender.trial.1` の `globe` を見て、あとで押している（ルモ（GPT）のゲームなので、クロはさわっていない。上の2行を `daisy-returns.html` に入れると、勝ったその場で押される） |
 | pop | FRIEND POP | レベル5をクリア | `levelClear()` |
 | lumo | LUMO VS. THE UPDATE | 朝まで飛ぶ | `dawn()` |
 | river | WHAT THE RIVER BROUGHT | 屋根の下の窓に着く | `title()` |
-| buttons | LUMO'S BUTTONS | 光を12こ、おぼえる | `twelve()` |
+| buttons | LUMO'S BUTTONS | 光を12個、覚える | `twelve()` |
 
 ## 新しいゲームをふやすとき
 
