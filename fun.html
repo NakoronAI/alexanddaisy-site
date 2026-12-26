@@ -62,6 +62,33 @@ body{
 }
 .back:hover, .back:focus-visible{ color: #fff; }
 
+/* ---------- the languages, at the very top: nobody should leave because of the English ----------
+   Phones and tablets: a black strip. PC (1010px, like the sign): in the empty sky of the upper right corner.
+   Its height is there from the start, so nothing jumps when the script fills it.
+   No position and no z-index here: either of them costs a layer more on tablets (measured). */
+.langbar{
+  box-sizing: border-box; height: 58px; padding: 0 10px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: #000; border-bottom: 4px solid #3a2a9a;
+}
+.langbar .dots{ --dot: 2px; flex: none; }
+.langbar div{ flex: 0 1 330px; display: flex; gap: 8px; }
+.langbar button{
+  flex: 1; min-width: 0; height: 40px; padding: 0 2px; white-space: nowrap;
+  color: #fff; background: #1c1650; border: 3px solid #6f8bff;
+  font: clamp(9px, 2.6vw, 12px)/1 "Press Start 2P", "DotGothic16", monospace;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.langbar button:nth-child(2){ font-size: 19px; }
+.langbar button[aria-pressed="true"]{ color: #1a0f07; background: #ffe14a; border-color: #fff; }
+.langbar button:hover, .langbar button:focus-visible{ outline: none; border-color: #ffe14a; }
+@media (min-width: 1010px){
+  .langbar{ align-self: flex-end; height: 32px; margin: 6px 14px -38px 0; padding: 0; background: none; border: 0; }
+  .langbar div{ flex: none; }
+  .langbar button{ flex: none; min-width: 84px; height: 32px; padding: 0 9px; font-size: 10px; }
+  .langbar button:nth-child(2){ font-size: 17px; }
+}
+
 .wrap{
   position: relative;
   z-index: 1;
@@ -418,6 +445,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
 
 <canvas id="stars" aria-hidden="true"></canvas>
 
+<div class="langbar" id="langbar"></div>
 <a class="back" href="index.html">&#9664; BACK TO THE HOUSE</a>
 
 <main class="wrap">
@@ -514,11 +542,27 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     }
     said.forEach(write);
   }
+  var GLOBE = { pal: { k: "#6f8bff", w: "#1c1650" }, rows: [
+    "....kkkkk....", "..kkwkwkwkk..", ".kwwkwkwkwwk.", ".kkkkkkkkkkk.", "kwwkwwkwwkwwk", "kwwkwwkwwkwwk", "kkkkkkkkkkkkk",
+    "kwwkwwkwwkwwk", "kwwkwwkwwkwwk", ".kkkkkkkkkkk.", ".kwwkwkwkwwk.", "..kkwkwkwkk..", "....kkkkk...."] };
   setLang(window.AdLang ? AdLang.get() : "en");
   label(document.querySelector("title"), L.title);
   label(document.querySelector(".back"), L.back);
   label(document.querySelector(".press"), L.tap);
-  if (window.AdLang) AdLang.buttons(document.getElementById("langs"), setLang);
+  /* two places to change it, always the same: the strip at the top, and under the menu */
+  (function () {
+    var bar = document.getElementById("langbar"), box = document.createElement("div"), both = [box, document.getElementById("langs")];
+    if (!window.AdLang) { bar.remove(); return; }
+    both.forEach(function (b) {
+      AdLang.buttons(b, function (k) {
+        setLang(k);
+        both.forEach(function (o) { [].forEach.call(o.children, function (c) { c.setAttribute("aria-pressed", String(c.lang === k)); }); });
+      });
+    });
+    ["English", "日本語", "Español"].forEach(function (n, i) { box.children[i].textContent = n; });
+    if (lang !== 1) AdLang.font("DotGothic16", 400, "日本語");       /* these three letters in dots for everybody */
+    bar.appendChild(dots(GLOBE, "")); bar.appendChild(box);
+  })();
 
   /* ---------- pixel art (one letter = one pixel) ---------- */
   /* The pictures beside the games: 32 x 32 dots, one letter = one dot, each a small scene from its game.
