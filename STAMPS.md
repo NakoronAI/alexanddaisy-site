@@ -64,7 +64,7 @@ AdPad.a                              // A ボタンの呼び名。PlayStation �
 
 | id | ゲーム | クリア | つなぎ方 |
 |---|---|---|---|
-| vs | DAISY VS. MR. T | 10面まで全部勝つ | まだ。`ad.returnToSender.trial.1` の `globe` を見て、あとで押している（ルモ（GPT）のゲームなので、クロはさわっていない。上の2行を `daisy-returns.html` に入れると、勝ったその場で押される） |
+| vs | DAISY VS. MR. T | 10面まで全部勝つ | `award()`（ルモ（GPT）のゲーム。2026-12-26 につないだ） |
 | pop | FRIEND POP | レベル5をクリア | `levelClear()` |
 | lumo | LUMO VS. THE UPDATE | 朝まで飛ぶ | `dawn()` |
 | river | WHAT THE RIVER BROUGHT | 屋根の下の窓に着く | `title()` |

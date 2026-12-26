@@ -1,5 +1,11 @@
 # Daisy vs. Mr. T ｜ Daisy, Don’t. (Classic)
 
+## 2026-12-26　Fun Room のスタンプにつないだ（クロ）
+
+- ナコロンの許可で、クロが `daisy-returns.html` に3か所だけ足した。①ゲームのスクリプトの前に `<script src="stamps.js" defer></script>`　②`award()` でレベル10に勝った行に `AdStamps.give('vs', …)`　③`sounds()` の返り値に `get ac()`（スタンプの「ポン」という音のため）。1,872,558 バイト。
+- レベル10にはじめて勝った瞬間に、画面の上にスタンプカードが4.6秒おりる。さわれないし、ゲームは止まらない。2回目からは出ない。`stamps.js` が読めないときは、何も起きない。
+- 勝敗、得点、セーブ、景品、絵は変えていない。**次に書き直すときも、この3か所を残してほしい。** しくみは `STAMPS.md`。
+
 ## 2026-12-25　デイジー対おじさん／入口の名称と横長画面
 
 - ナコロンが選んだ名称は「Daisy vs. Mr. T」。`fun.html` の先頭のゲームの名前とヒント（hit it back with your book）だけ変更。アイコン、順序、行き先は維持。旧「aim for Uncle's horns」は Classic の説明。クロ側の変更は不要。
