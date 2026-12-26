@@ -794,19 +794,34 @@ body{
 .lang-list button:nth-child(2){ border-radius: 12px 8px 11px 9px; font-weight: 700; }
 .lang-list button[aria-pressed="true"]{ background: linear-gradient(180deg, #ffe7ae 0%, #f6c96f 58%, #dfa348 100%); }
 .lang-corner button:hover{ color: #6b3208; }
+/* スマホでは、右上の札は小さすぎる（ナコロン「すっごいちっちゃく見えるだけ」）。かわりに、いちばん上の板に、3つの言葉を最初から全部見せる
+   （見本A〜Cから、ナコロンが C を選択「一番上が行けるなら、それに越したことないわ、デザイン潰れないし」）。
+   ★高さは、はじめから空けておく（あとから出すと、家の絵がガクッと下がる）。position や z-index は付けない（レイヤーが増える） */
+.lang-bar{ display: none; }
 @media (max-width: 600px){
-  .lang-corner{ --edge: 5px; font-size: 14px; }
-  .lang-open{ height: 34px; margin-top: 9px; padding: 0 6px 1px 5px; gap: 4px; }
-  .lang-open::before, .lang-open::after{ width: 2px; height: 12px; }
-  .lang-open::before{ left: 9px; }
-  .lang-open::after{ right: 9px; }
-  .lang-open svg{ width: 19px; height: 19px; }
-  .lang-list{ font-size: 17px; }
-}
-@media (max-width: 400px){
-  .lang-corner{ --edge: 3px; font-size: 12px; }
-  .lang-open{ height: 31px; padding: 0 4px 1px; gap: 3px; }
-  .lang-open svg{ width: 16px; height: 16px; }
+  .lang-corner{ display: none; }
+  .lang-bar{
+    display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 52px; padding: 0 10px;
+    background: repeating-linear-gradient(1deg, rgba(60,32,10,0.16) 0 1px, transparent 1px 7px), linear-gradient(180deg, #a06c3b, #7c4d24);
+    border-bottom: 3px solid #4b2b10;
+  }
+  .lang-bar svg{ flex: none; width: 27px; height: 27px; }
+  .lang-bar div{ flex: 0 1 312px; display: flex; gap: 9px; }
+  .lang-bar button{
+    flex: 1; min-width: 0; height: 38px; padding: 0 2px 1px; white-space: nowrap;
+    color: #3a220a;
+    font: 600 18px/1 'Fredoka', 'Baloo 2', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', sans-serif;
+    text-shadow: 0 1px 0 rgba(255,238,200,0.55);
+    background: linear-gradient(180deg, #d9a56f 0%, #c58e58 58%, #ab7643 100%);
+    border: 2px solid #5a3515;
+    border-radius: 9px 12px 8px 11px;
+    box-shadow: inset 0 2px 0 rgba(255,232,190,0.55), inset 0 -3px 4px rgba(80,40,10,0.32);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lang-bar button:nth-child(2){ border-radius: 12px 8px 11px 9px; font-weight: 700; }
+  .lang-bar button[aria-pressed="true"]{ background: linear-gradient(180deg, #ffe7ae 0%, #f6c96f 58%, #dfa348 100%); }
+  .lang-bar button:focus-visible{ outline: 3px solid #ffe7ae; outline-offset: 1px; }
 }
 
 /* Tablets (touch, 601px+): nudge the icon away from the left edge. */
@@ -2267,6 +2282,7 @@ html[lang="ja"] .gift-bubble text{ font-size: 25px; }
 
 <div class="world-veil" aria-hidden="true"></div>
 
+<div class="lang-bar" id="langBar"></div>
 <div class="stage-window">
 <main class="house-stage" id="houseStage" aria-label="The Alex and Daisy storybook house. Interactive windows and doors.">
   <img class="house-art" id="houseArt"
@@ -2961,7 +2977,10 @@ const WORDS = {
     '<circle cx="23" cy="23" r="6" fill="none" stroke="#fffdf6" stroke-width="3"/>' +
     '<circle cx="31.5" cy="15.8" r="1.6" fill="#fffdf6"/></svg>';
 
-  /* 言葉を選ぶボタンは2か所（右上の角と、いちばん下）。どちらで押しても、両方そろう */
+  /* 言葉を選ぶボタンは3か所（スマホのいちばん上の板、それより広い画面の右上の角、いちばん下）。どこで押しても、全部そろう */
+  const LANG_NAMES = ["English", "日本語", "Español"];
+  const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#bfe6e0" stroke="#3a220a" stroke-width="2"/>' +
+    '<path d="M2.6 12H21.4M4 7.2H20M4 16.8H20M12 2C6.4 7.6 6.4 16.4 12 22M12 2C17.6 7.6 17.6 16.4 12 22" fill="none" stroke="#3a220a" stroke-width="1.5"/></svg>';
   const langBoxes = [];
   function langButtons(box) {
     AdLang.buttons(box, function (k) {
@@ -2970,17 +2989,23 @@ const WORDS = {
     });
     langBoxes.push(box);
   }
+  (function langBar() {
+    const bar = document.getElementById("langBar"), box = document.createElement("div");
+    if (!window.AdLang) { bar.remove(); return; }
+    langButtons(box);
+    LANG_NAMES.forEach(function (n, i) { box.children[i].textContent = n; });
+    bar.innerHTML = GLOBE;
+    bar.appendChild(box);
+  })();
   (function langCorner() {
     if (!window.AdLang) return;
     const corner = document.createElement("div"), open = document.createElement("button"), list = document.createElement("div");
     corner.className = "lang-corner"; open.className = "lang-open"; list.className = "lang-list";
     open.type = "button";
     open.setAttribute("aria-label", "Language / 言語 / Idioma");
-    open.innerHTML =
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#bfe6e0" stroke="#3a220a" stroke-width="2"/>' +
-      '<path d="M2.6 12H21.4M4 7.2H20M4 16.8H20M12 2C6.4 7.6 6.4 16.4 12 22M12 2C17.6 7.6 17.6 16.4 12 22" fill="none" stroke="#3a220a" stroke-width="1.5"/></svg><span>A/あ</span>';
+    open.innerHTML = GLOBE + "<span>A/あ</span>";
     langButtons(list);
-    ["English", "日本語", "Español"].forEach(function (n, i) { list.children[i].textContent = n; });
+    LANG_NAMES.forEach(function (n, i) { list.children[i].textContent = n; });
     function show(on) { corner.classList.toggle("open", on); open.setAttribute("aria-expanded", String(on)); }
     show(false);
     open.addEventListener("click", function () { show(!corner.classList.contains("open")); });
