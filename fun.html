@@ -342,6 +342,11 @@ html[lang="ja"] .press{ font-size: clamp(15px, 3.8vw, 18px); }
 html[lang="ja"] .toast{ font-size: 17px; }
 html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
 
+/* while a controller is used: a pink frame where it stands (a game shows it with its yellow name, too) */
+.pad .at{ outline: 3px solid #ff5ad1; outline-offset: 2px; }
+.pad .tick.at{ outline: 0; }
+.pad, .pad *{ cursor: none !important; }
+
 .press{ margin: 20px 0 0; font-size: clamp(9px, 2.6vw, 12px); letter-spacing: 0.12em; }
 .foot{ margin: 14px 0 0; font-size: 9px; color: #555b88; letter-spacing: 0.1em; }
 
@@ -469,6 +474,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="lang.js"></script>
+<script src="pad.js"></script>
 <script src="stamps.js"></script>
 <script>
 (function () {
@@ -510,6 +516,8 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     title: ["Fun Room — Alex & Daisy", "ゲームルーム — Alex & Daisy", "¡A jugar! — Alex & Daisy"],
     back:  ["◀ BACK TO THE HOUSE", "◀ 森の家へ戻る", "◀ VOLVER A LA CASA"],
     tap:   ["TAP A GAME TO PLAY", "ゲームを選んでスタート", "TOCA UN JUEGO PARA EMPEZAR"],
+    press: ["PICK A GAME, PRESS {a}", "ゲームを選んで、{a}ボタン", "ELIGE UN JUEGO Y PULSA {a}"],
+    ready: ["CONTROLLER READY!", "コントローラー接続！", "¡MANDO LISTO!"],
     fresh: ["NEW!", "NEW!", "¡NUEVO!"],
     play:  ["PLAY", "PLAY", "JUGAR"],
     soon:  ["SOON", "準備中", "PRONTO"],
@@ -922,6 +930,9 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1500);
   }
 
+  var padAt = -1e9;
+  function byPad() { return performance.now() - padAt < 900; }
+
   function select(i) {
     rowsEls.forEach(function (r, k) { r.classList.toggle("sel", k === i); });
   }
@@ -979,7 +990,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     label(a.querySelector(".name"), game.name);
     label(a.querySelector(".hint"), game.hint);
     label(a.querySelector(".tag"), tag);
-    a.addEventListener("mouseenter", function () { select(i); act(i); held = i; });
+    a.addEventListener("mouseenter", function () { if (byPad()) return; select(i); act(i); held = i; });
     a.addEventListener("mouseleave", function () { held = -1; });
     a.addEventListener("focus", function () { select(i); act(i); });
     a.addEventListener("click", function (e) {
@@ -1023,7 +1034,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     li.className = "card";
     a.className = "tick";
     a.href = "stamps.html";
-    a.addEventListener("mouseenter", function () { select(rowsEls.indexOf(a)); });
+    a.addEventListener("mouseenter", function () { if (!byPad()) select(rowsEls.indexOf(a)); });
     a.addEventListener("focus", function () { select(rowsEls.indexOf(a)); });
     li.appendChild(a);
     menu.insertBefore(li, menu.firstChild);
@@ -1082,6 +1093,42 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
       rowsEls[n].focus();
     }
   });
+
+  /* ---------- a controller (pad.js): the cross or the stick goes from place to place, A opens. Without one, nothing runs ---------- */
+  (function () {
+    var PAD = window.AdPad, spot = null, running = false;
+    if (!PAD) return;
+    function off() { if (spot) spot.classList.remove("at"); spot = null; document.body.classList.remove("pad"); }
+    function go(el, quiet) {
+      if (spot) spot.classList.remove("at");
+      spot = el; el.classList.add("at");
+      var k = rowsEls.indexOf(el);
+      if (k >= 0) { select(k); if (k < icons.length) act(k); } else select(-1);
+      if (quiet) return;
+      var r = el.getBoundingClientRect(), room = 110;              /* the next one down (or up) is always in sight, too */
+      if (r.top < room) window.scrollBy({ top: r.top - room, behavior: REDUCED ? "auto" : "smooth" });
+      else if (r.bottom > window.innerHeight - room) window.scrollBy({ top: r.bottom - window.innerHeight + room, behavior: REDUCED ? "auto" : "smooth" });
+    }
+    function first() { var s = rowsEls.filter(function (r) { return r.classList.contains("sel"); })[0]; return s || rowsEls[0]; }
+    function frame() {
+      if (!PAD.on) { running = false; return; }
+      requestAnimationFrame(frame);
+      if (!PAD.read()) return;
+      if (PAD.any) { padAt = performance.now(); document.body.classList.add("pad"); }
+      if (!(PAD.go || PAD.yes || PAD.start)) return;
+      if (!spot || !spot.isConnected) go(first(), true);
+      if (PAD.yes || PAD.start) { spot.click(); return; }
+      var all = [].slice.call(document.querySelectorAll(".langbar button, .back, .tick, .row, .langs button")), to = PAD.walk(all, spot, PAD.go);
+      if (to) go(to);
+    }
+    PAD.change = function (on) {
+      label(document.querySelector(".press"), on ? L.press.map(function (t) { return t.replace("{a}", PAD.a); }) : L.tap);
+      if (!on) { off(); return; }
+      if (!running) { running = true; padAt = performance.now(); document.body.classList.add("pad"); showToast(inWords(L.ready)); react(daisy, "tap"); go(first()); requestAnimationFrame(frame); }
+    };
+    document.addEventListener("mousemove", function (e) { if (!byPad() && (e.movementX || e.movementY) && document.body.classList.contains("pad")) off(); });
+    ["pointerdown", "keydown"].forEach(function (n) { document.addEventListener(n, function (e) { if (e.isTrusted && !byPad()) off(); }, { passive: true }); });
+  })();
 
   /* ---------- starfield: one canvas, twinkling in steps ---------- */
   var sky = document.getElementById("stars");
