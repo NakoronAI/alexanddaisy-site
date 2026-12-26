@@ -74,6 +74,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 <div id="void" aria-hidden="true"><p></p></div>
 <div id="sr" aria-live="polite"></div>
 <div id="load" aria-hidden="true"><svg viewBox="0 0 78 26"><circle cx="13" cy="13" r="10" fill="#e0525a"/><circle cx="39" cy="13" r="10" fill="#44b868"/><circle cx="65" cy="13" r="10" fill="#5a94ea"/></svg></div>
+<script src="stamps.js" defer></script>
 <script>
 {
 "use strict";
@@ -610,6 +611,7 @@ async function twelve() {
   } else {
     await read(L.f1); glass.face = "U"; doll.f = 1; await read(L.f2, "", 0, 1); say(L.f3); phase = "you"; let c; do c = await listen(1e9); while (!RGB.includes(c)); phase = ""; light(c, .4); note(c, 0); S.which = 1 + ci(c); keep("whichone"); save(); glass.face = "N"; if (c === "b") { doll.hop = 1; out(L.fb2); say(L.fb); await wait(2.6); out(); } else { if (c === "g") doll.hop = 1; await read(c === "r" ? L.fr : L.fg, "", 0, 1.8); } sfx.heal();
   }
+  if (window.AdStamps) AdStamps.give("buttons", { ac:S.snd ? AC : null, lang:S.lang });
   score += 1000; hud(); say(L.go); pulse = "r"; phase = "you"; let c; do c = await listen(1e9); while (c !== "r" && c !== "b"); pulse = null; phase = ""; light(c, .3);
   if (c === "r") { glass.face = "H"; sfx.on(); hush(); flies = []; song.forEach(q => firefly(q.c, GX + 66, GY + 40)); await wait(.6); return false; }
   S.runs++; save(); scene = "over"; glass.face = "Z"; await read(L.bye, "", 0, 1.6); glass.to = 0; hush(); darkTo = .5; await melody(.42); await wait(1); darkTo = 0; glass.to = 1; await after(); return true;

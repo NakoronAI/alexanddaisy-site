@@ -335,6 +335,7 @@ body.side{
   </div>
 </div>
 
+<script src="stamps.js" defer></script>
 <script>
 (function () {
   "use strict";
@@ -504,7 +505,7 @@ body.side{
 
   var grid = [], drops = 0, shots = 0, level = 1, score = 0, cfg;
   var state = "title", angle = 90, cur = 0, nxt = 0, ball = null;
-  var pops = [], falls = [], t = 0, overT = 0, clearT = 0, readyT = 0;
+  var pops = [], falls = [], t = 0, overT = 0, clearT = 0, clearFor = 2.2, readyT = 0;
 
   function levelCfg(l) {
     return { rows: Math.min(3 + l, 8), types: Math.min(3 + Math.floor(l / 2), 6), dropEvery: Math.max(5, 9 - Math.floor(l / 2)) };
@@ -676,7 +677,9 @@ body.side{
   function levelClear() {
     var bonus = 300 + level * 200;
     score += bonus;
-    state = "clear"; clearT = 0;
+    state = "clear"; clearT = 0; clearFor = 2.2;
+    /* the stamp of this game (stamps.js): level 5. The first time the next level waits until it is pressed */
+    if (level >= 5 && window.AdStamps && AdStamps.give("pop", { ac: AC })) clearFor = 5;
     banner("CLEAR!<br>+" + bonus);
     SFX.clear();
     mood(daisy, "happy"); mood(lumo, "happy");
@@ -1147,7 +1150,7 @@ body.side{
     } else if (state === "clear") {
       clearT += dt;
       if (((clearT * 3) | 0) !== (((clearT - dt) * 3) | 0)) { daisy.hop = 0; lumo.hop = 0; }
-      if (clearT > 2.2) { hideBanner(); level++; startLevel(); }
+      if (clearT > clearFor) { hideBanner(); level++; startLevel(); }
     } else if (state === "over") {
       overT += dt;
       if (overT > 2.0) { hideBanner(); if (qualifies(score)) startName(); else showBoard(-1); }

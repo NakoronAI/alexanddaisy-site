@@ -241,6 +241,35 @@ body{
 .row.sel .cur{ visibility: visible; }
 .row.sel .name{ color: #ffe14a; }
 
+/* ---------- the stamp card: a paper ticket on top of the menu, and a seal on every finished game ---------- */
+.menu .card + li{ border-top: 0; }
+.tick{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 6px;
+  padding: 10px 16px;
+  color: #4a2f22;
+  background: #f4e8cd;
+  text-decoration: none;
+  font-size: clamp(9px, 2.6vw, 14px);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(50% - 6px), calc(100% - 4px) calc(50% - 6px), calc(100% - 4px) calc(50% + 6px), 100% calc(50% + 6px), 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 calc(50% + 6px), 4px calc(50% + 6px), 4px calc(50% - 6px), 0 calc(50% - 6px));
+  -webkit-tap-highlight-color: transparent;
+}
+.tick b{ font-weight: 400; white-space: nowrap; }
+.tick s{ flex: none; width: 2px; height: 28px; background: repeating-linear-gradient(#c3ab7c 0 4px, transparent 4px 8px); }
+.tick .seals{ display: flex; align-items: center; gap: clamp(3px, 1.2vw, 8px); margin-left: auto; }
+.tick .dots, .seal{ --dot: var(--seal-dot, 1px); flex: none; }
+.tick .door{ margin-left: clamp(3px, 1.4vw, 12px); }
+.tick:hover, .tick.sel{ background: #fffdf2; }
+.tick:focus{ outline: none; }
+.tick.sel b{ color: #c33a2d; }
+.row{ position: relative; }
+.seal.on-ico{ position: absolute; right: -5px; bottom: -5px; }
+.row .tag.done{ color: #ffe14a; }
+
 .press{ margin: 20px 0 0; font-size: clamp(9px, 2.6vw, 12px); letter-spacing: 0.12em; }
 .foot{ margin: 14px 0 0; font-size: 9px; color: #555b88; letter-spacing: 0.1em; }
 
@@ -361,6 +390,7 @@ body{
 <div class="ground" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="stamps.js"></script>
 <script>
 (function () {
   "use strict";
@@ -785,6 +815,87 @@ body{
     rowsEls.push(a);
   });
   select(0);
+
+  /* ---------- the stamp card ----------
+     Which games are stamped: stamps.js. The card itself: stamps.html. Here is only the ticket that leads to it, with
+     the last five stamps and the door, and a seal on the picture of every finished game.
+     A blinking seal = a stamp that waits; it is pressed on the card, while you watch.
+     Without stamps.js the menu simply looks as it did before. */
+  (function () {
+    var A = window.AdStamps;
+    if (!A) return;
+    var SEAL = [".....sssss.....", "...sssssssss...", "..ssppsssppss..", ".sssppsssppsss.", ".sssppsssppsss.", "ssppsssssssppss", "ssppsspppssppss",
+        "ssppspppppsppss", "sssspppppppssss", "sssspppppppssss", ".ssspppppppsss.", ".ssssppsppssss.", "..sssssssssss..", "...sssssssss...",
+        ".....sssss....."];
+    var RING = ["......rr.......", "...r......rr...", "..r............", "...............", ".............r.", "r.............r", "r..............",
+        "...............", "..............r", "r.............r", ".r.............", "...............", "............r..", "...rr......r...",
+        ".......rr......"];
+    var DOOR = [".kkkkkkkkk.", "kdddddddddk", "kdLLLLLLLdk", "kdLdsssdLdk", "kdLsssssLdk", "kdLsssssLdk", "kdLdsssdLdk", "kdLLLLLLLdk", "kddddddddok",
+        "kddddddddok", "kdLLLdLLLdk", "kdLddLddLdk", "kdLddLddLdk", "kdLLLdLLLdk", "kkkkkkkkkkk"];
+    var AJAR = [".kkkkkkkkk.", "kddddddkyyk", "kdLLLLdkyyk", "kdLdsLdkyyk", "kdLssLdkyyk", "kdLssLdkyyk", "kdLdsLdkyyk", "kdLLLLdkyyk", "kdddddokyyk",
+        "kdddddokyyk", "kdLLLLdkyyk", "kdLddLdkyyk", "kdLddLdkyyk", "kdLLLLdkyyk", "kkkkkkkkkkk"];
+    var WOOD = { k: "#4a2f22", d: "#744c32", L: "#966a48", s: "#f4dfa8", o: "#ffd24a", y: "#ffd65a" };
+    /* the empty place and the seal side by side; --f says which of the two shows */
+    function seal(ink, cls) {
+      var cv = document.createElement("canvas"), g = cv.getContext("2d");
+      cv.width = 31; cv.height = 15;
+      g.drawImage(paint(RING, { r: "#b29e78" }, 1), 0, 0);
+      g.drawImage(paint(SEAL, { s: ink, p: "#fff6e0" }, 1), 16, 0);
+      return pic(cv, cls, 15);
+    }
+    var li = document.createElement("li"), a = document.createElement("a"), waiting = [], on = 1;
+    li.className = "card";
+    a.className = "tick";
+    a.href = "stamps.html";
+    a.addEventListener("mouseenter", function () { select(rowsEls.indexOf(a)); });
+    a.addEventListener("focus", function () { select(rowsEls.indexOf(a)); });
+    li.appendChild(a);
+    menu.insertBefore(li, menu.firstChild);
+    rowsEls.push(a);                              /* last in the list = one step up from the first game */
+
+    function fill() {
+      var have = A.list().map(function (x) { return x.id; }), owed = A.owed(), all = have.concat(owed);
+      var page = Math.max(0, Math.ceil(all.length / A.full) - 1), here = all.slice(page * A.full, (page + 1) * A.full);
+      var open = have.length >= A.full, seen = false, box = document.createElement("span");
+      try { seen = localStorage.getItem("adStampsDoor") !== null; } catch (e) { /* then it says so every time */ }
+      a.innerHTML = "<b></b><s></s>";
+      a.firstChild.textContent = owed.length ? "NEW STAMP!" : open && !seen ? "DOOR OPEN!" : "STAMP CARD";
+      a.setAttribute("aria-label", "Stamp card. " + have.length + (have.length === 1 ? " stamp." : " stamps.") + (owed.length ? " A new stamp is waiting." : open ? " The door is open." : ""));
+      box.className = "seals";
+      waiting = [];
+      for (var i = 0; i < A.full; i++) {
+        var game = A.games.filter(function (g) { return g.id === here[i]; })[0], el = seal(game ? game.ink : "#000", "");
+        el.style.setProperty("--f", game ? 1 : 0);
+        if (game && owed.indexOf(game.id) >= 0) waiting.push(el);
+        box.appendChild(el);
+      }
+      box.appendChild(dots({ rows: open ? AJAR : DOOR, pal: WOOD }, "door"));
+      a.appendChild(box);
+      GAMES.forEach(function (game, i) {
+        var g = A.games.filter(function (x) { return x.href === game.href; })[0], ico = icons[i].el, old = ico.querySelector(".seal"), tag = rowsEls[i].querySelector(".tag");
+        if (old || !g || all.indexOf(g.id) < 0) return;
+        var el = seal(g.ink, "seal on-ico");
+        el.style.setProperty("--f", 1);
+        ico.style.position = "relative";
+        ico.appendChild(el);
+        tag.textContent = "CLEAR!";
+        tag.className = "tag done";
+      });
+    }
+    function sizeSeals() {
+      var dpr = window.devicePixelRatio || 1;
+      menu.style.setProperty("--seal-dot", Math.max(1, Math.round((window.innerWidth < 380 ? 1.15 : window.innerWidth < 600 ? 1.4 : 1.6) * dpr)) / dpr + "px");
+    }
+    fill();
+    sizeSeals();
+    window.addEventListener("resize", sizeSeals);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) fill(); });
+    setInterval(function () {
+      if (!waiting.length || document.hidden || REDUCED) return;
+      on = 1 - on;
+      waiting.forEach(function (el) { el.style.setProperty("--f", on); });
+    }, 480);
+  })();
 
   document.addEventListener("keydown", function (e) {
     var cur = rowsEls.findIndex(function (r) { return r.classList.contains("sel"); });

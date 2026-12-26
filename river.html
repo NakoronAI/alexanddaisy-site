@@ -75,6 +75,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 <div id="bar"><div><button id="rest"></button><div id="dr" role="img"></div><div class="lg" id="lg"></div></div><div><button id="lang" aria-haspopup="true"></button><button id="snd"></button><div id="lm"></div><button id="it"></button></div></div>
 <div id="kb" role="dialog" aria-modal="true"></div>
 <div id="sr" aria-live="polite"></div>
+<script src="stamps.js" defer></script>
 <script>
 {
 "use strict";
@@ -875,6 +876,7 @@ function title() {
   m.push([say(S.runs ? L.again : L.begin), () => { sfx.ok(); const r = S.runs - S.base; newRun(); turn(!S.runs ? "p1" : S.attic && !S.fin && met().length > 4 ? "f1" : S.fin && r < 1 ? "q9" : "q" + Math.min(4, r)); }, S.at ? "q" : ""]); choices(m); if (S.runs) info.append(eggs(1)); if (!S.runs && !S.at) info.append(el("div", { className:"note", textContent:say(L.note) }));
   else { const w = el("button", { id:"wipe", textContent:say(L.wipe) }); let armed = false; w.addEventListener("click", e => { e.stopPropagation(); if (!armed) { armed = true; w.textContent = say(L.sure); return; } S = fresh(); save(); title(); }); info.append(w); }
   if (S.ok && S.got.lumo) info.append(el("div", { className:"note rem", textContent:say(S.fin && S.name ? L.here : L.rem) })); if (SITE) info.append(el("a", { id:"out", href:"fun.html", textContent:"FUN ROOM" })); seat();
+  if (S.attic && window.AdStamps) AdStamps.give("river", { ac:S.snd ? AC : null, lang:S.lang });      /* the stamp (stamps.js): the window under the roof */
 }
 function seat() {                                                        /* the title always floats clear of the buttons */
   const top = Math.floor($("#box").getBoundingClientRect().top / dot), low = wide ? HZ + 5 - sy : Math.min(HZ + 58, top - 14); if (!wide) sy = clamp(CAM.title[0] + HZ + 58 - low, 0, MH - rows); logoY = low;

@@ -144,6 +144,7 @@ body.side{ display: grid; align-items: start; justify-content: center; grid-temp
 </div>
 <div class="keys" id="keys">MOUSE OR ARROWS TO FLY<i> &nbsp; </i>CLICK OR SPACE: LAMP<i> &nbsp; </i>P: PAUSE</div>
 
+<script src="stamps.js" defer></script>
 <script>
 {
 "use strict";
@@ -498,7 +499,7 @@ function* blackLumo() {
   b.m = "warm"; song = null; ship.star = 0; say(SAY.warm, 3.4); SFX.word(); yield 3.4; b.m = "out"; fadeTo = 1; add(10000); yield 1.6; boss = null;
 }
 function* dawn() {
-  chapter = 7; place = 5; if (ship.down) next(); ship.on = false; giga.on = false; sky.sun = 0; sky.eyes = 0; sky.stars = sky.stars && 1; items.length = drops.length = fry.length = 0; fadeTo = 0; play("dawn"); yield 1; ship.on = true; ship.x = ship.tx = 40; ship.y = ship.ty = H + 30; ship.auto = [70, 250]; yield 1.6; ship.auto = null; yield* sentence(WORDS[7][0]); yield .6; ship.auto = [191, 99]; yield 1.8; sky.wake = 1; tone(84, 0, .3, "sine", .06); for (let i = 0; i < 9; i++) fx.push({ k:"heart", x:172 + rnd(-12, 12), y:58, vx:rnd(-12, 12), vy:rnd(-30, -14), gr:0, life:rnd(1.4, 3), max:3 }); say(SAY.home, 4.2, "low"); ship.cheer = 4; yield 4.6; say([0, 1, 2].map(i => UI.found[i].replace("{a}", found.size).replace("{b}", ALL.length)), 3, "low"); yield 2.4; ship.auto = [108, 262]; yield .9; ship.auto = null; yield* sentence(WORDS[7][1]); fadeTo = 1; yield 1; sky.sun = 0; sky.wake = 0;
+  chapter = 7; place = 5; if (ship.down) next(); ship.on = false; giga.on = false; sky.sun = 0; sky.eyes = 0; sky.stars = sky.stars && 1; items.length = drops.length = fry.length = 0; fadeTo = 0; play("dawn"); yield 1; ship.on = true; ship.x = ship.tx = 40; ship.y = ship.ty = H + 30; ship.auto = [70, 250]; yield 1.6; ship.auto = null; yield* sentence(WORDS[7][0]); yield .6; ship.auto = [191, 99]; yield 1.8; sky.wake = 1; tone(84, 0, .3, "sine", .06); for (let i = 0; i < 9; i++) fx.push({ k:"heart", x:172 + rnd(-12, 12), y:58, vx:rnd(-12, 12), vy:rnd(-30, -14), gr:0, life:rnd(1.4, 3), max:3 }); say(SAY.home, 4.2, "low"); ship.cheer = 4; yield 4.6; say([0, 1, 2].map(i => UI.found[i].replace("{a}", found.size).replace("{b}", ALL.length)), 3, "low"); yield 2.4; ship.auto = [108, 262]; if (window.AdStamps && AdStamps.give("lumo", { ac:muted ? null : AC, lang:LANGS[lang] })) yield 4.4; yield .9; ship.auto = null; yield* sentence(WORDS[7][1]); fadeTo = 1; yield 1; sky.sun = 0; sky.wake = 0;
 }
 
 /* ============================================================
