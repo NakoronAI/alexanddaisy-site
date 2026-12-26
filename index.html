@@ -718,6 +718,53 @@ body{
   gap: 20px;
   justify-content: flex-start;
 }
+/* 言葉の札（2026-12-25 ナコロン「多国語で呼び込みしたい」）。言葉は、来た人の端末に合わせて勝手に決まる（lang.js）。
+   これは、ちがう言葉で見たい人のための小さい3枚。絵は使わず、CSSだけで描いた木の板。
+   ★position・transform・rotate を付けないこと。付けると、ゆれる YouTube のボタンの上に重なる順番になって、合成レイヤーが1枚増える（試して確認）。
+     手作りらしいふぞろいは、角の丸みと高さのちがいで */
+.lang-tags{
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-left: auto;
+  padding-bottom: 3px;
+}
+.menu-social .social-btn{ flex: none; }        /* となりに札が来ても、ボタンの大きさは変えない */
+.lang-tags button{
+  min-width: 42px;
+  height: 42px;
+  padding: 0 9px 1px;
+  white-space: nowrap;
+  color: #3a220a;
+  font: 600 1rem/1 'Fredoka', 'Baloo 2', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', sans-serif;
+  text-shadow: 0 1px 0 rgba(255,238,200,0.55);
+  background: linear-gradient(180deg, #d9a56f 0%, #c58e58 58%, #ab7643 100%);
+  border: 2px solid #6d441f;
+  border-radius: 9px 12px 8px 11px;
+  box-shadow:
+    inset 0 2px 0 rgba(255,232,190,0.55),
+    inset 0 -3px 4px rgba(80,40,10,0.32),
+    0 3px 8px rgba(20,14,6,0.4);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lang-tags button:nth-child(1){ margin-bottom: 2px; }
+.lang-tags button:nth-child(2){ margin-bottom: 0; border-radius: 12px 8px 11px 9px; font-weight: 700; }
+.lang-tags button:nth-child(3){ margin-bottom: 3px; border-radius: 8px 11px 12px 8px; }
+.lang-tags button[aria-pressed="true"]{ background: linear-gradient(180deg, #ffe7ae 0%, #f6c96f 58%, #dfa348 100%); }
+.lang-tags button:hover{ color: #6b3208; }
+.lang-tags button:focus-visible{ outline: 3px solid #ffe7ae; outline-offset: 2px; }
+@media (max-width: 400px){
+  .lang-tags{ gap: 5px; }
+  .lang-tags button{ min-width: 38px; padding: 0 7px 1px; font-size: 0.93rem; }
+}
+@media (max-width: 345px){ .menu-social{ flex-wrap: wrap; } }        /* とても細い画面では、下の段に */
+@media (max-width: 380px){
+  .menu-social{ gap: 13px; }
+  .lang-tags{ gap: 4px; }
+  .lang-tags button{ min-width: 36px; font-size: 0.875rem; }
+}
+
 /* Tablets (touch, 601px+): nudge the icon away from the left edge. */
 @media (hover: none) and (pointer: coarse) and (min-width: 601px){
   .menu-social{ padding-left: 56px; }
@@ -1450,6 +1497,16 @@ body{
 .menu-tag.tag-small{ width: clamp(146px, 22vw, 192px); aspect-ratio: 320 / 134; }
 .menu-tag.tag-wide{  width: clamp(232px, 53vw, 348px); aspect-ratio: 720 / 184; }
 .menu-tag.tag-about{ width: clamp(300px, 66vw, 440px); aspect-ratio: 720 / 184; } /* 後日再検討用・現在未使用 */
+/* 日本語の札の字。Fredoka には日本語がないので、同じ丸い太字に（lang.js の font が、使う字だけ読みこむ） */
+html[lang="ja"] .menu-tag .tag-label,
+html[lang="ja"] .menu-btn.menu-feature,
+html[lang="ja"] .gift-bubble text{
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', sans-serif;
+  font-weight: 700;
+}
+html[lang="ja"] .menu-tag .tag-label{ letter-spacing: 0; }
+html[lang="ja"] .gift-bubble text{ font-size: 25px; }
+
 /* 木札の文字。body の Georgia(serif) は真面目すぎたので、木札だけ丸文字にする。
    金ボタン(.menu-feature)は別クラスなので Georgia のまま＝Fable遺産は無傷。
    影は「木に焼き印を押した」形：上に暗い縁、下に明るいハイライト、外に焦げの滲み。
@@ -1938,7 +1995,7 @@ body{
 /* ── ギフト箱の吹き出し（2026-12-25 ナコロン「クリックヒアみたいな、人が気がつく吹き出し」「宝石のキラキラみたいなのに囲まれた」）──
    家の絵（house.png）は無変更。ギフト箱のリンクの中に SVG を1枚置くだけなので、吹き出しを押しても箱が開く。
    またたきは JS の giftBubble が0.55秒に1回、見せる組を差し替える方式。アニメーションは使わない＝合成レイヤーは増えない。
-   言葉と宝石は JS の giftBubble。大きさと場所はここ（1cqw ＝ ギフト箱の幅の1%） */
+   宝石は JS の giftBubble、言葉は WORDS。大きさと場所はここ（1cqw ＝ ギフト箱の幅の1%） */
 .gift-bubble{
   position: absolute;
   left: 16%;
@@ -2190,6 +2247,7 @@ body{
   <div class="menu-social" id="menuSocial"></div>
 </nav>
 
+<script src="lang.js"></script>
 <script>
 /* ╔══════════════════════════════════════════════════════════════╗
    ║                                                              ║
@@ -2314,12 +2372,62 @@ const SOCIAL = [
     aria: "Alex and Daisy on YouTube" }
 ];
 
+/* 3か国語（2026-12-25 ナコロン）。左の英語は、上の HOTSPOTS・MENU・SOCIAL に書いてある言葉そのまま。ここにない言葉は、英語のまま出る。
+   日本語は、直訳にしない。ひらがなばかりにしない（「あんまり幼稚園生向けみたいに思われるのも損だし」）。 */
+const WORDS = {
+  ja: {
+    "About Alex & Daisy": "アレックスとデイジー", "Fun Room": "ゲームルーム",
+    "Alex": "アレックス", "Daisy": "デイジー", "Giga": "ギガ", "Mr. T": "ミスターT", "Lumo": "ルモ",
+    "Downloads": "ダウンロード", "Videos": "動画", "Storybook": "絵本", "Posters & Wallpapers": "ポスターと壁紙", "Open me!": "開けてみて！",
+    "Alex & Daisy — Welcome to the House": "Alex & Daisy — 森の家へようこそ",
+    /* ここから下は、画面を読みあげるソフトのための言葉 */
+    "About Alex and Daisy": "アレックスとデイジー", "Play games in the Fun Room": "ゲームルームで遊ぶ",
+    "Visit Alex's room": "アレックスの部屋", "Visit Daisy's room": "デイジーの部屋", "Visit Giga's room": "ギガの部屋", "Visit Mr. T's room": "ミスターTの部屋", "Visit Lumo's room": "ルモの部屋",
+    "Open the door to the videos": "動画の部屋", "Watch the videos": "動画を見る", "Download posters and wallpapers": "ポスターと壁紙のダウンロード",
+    "Open the storybook": "絵本を開く", "Open the gift box": "宝箱を開ける"
+  },
+  es: {
+    "About Alex & Daisy": "Conoce a Alex y Daisy", "Fun Room": "¡A jugar!",
+    "Downloads": "Descargas", "Storybook": "Cuento", "Posters & Wallpapers": "Pósters y fondos", "Open me!": "¡Ábreme!",
+    "Alex & Daisy — Welcome to the House": "Alex & Daisy — Bienvenidos a la casa",
+    "About Alex and Daisy": "Conoce a Alex y Daisy", "Play games in the Fun Room": "Entra a jugar",
+    "Visit Alex's room": "El cuarto de Alex", "Visit Daisy's room": "El cuarto de Daisy", "Visit Giga's room": "El cuarto de Giga", "Visit Mr. T's room": "El cuarto de Mr. T", "Visit Lumo's room": "El cuarto de Lumo",
+    "Open the door to the videos": "La puerta de los videos", "Watch the videos": "Mira los videos", "Download posters and wallpapers": "Descarga pósters y fondos de pantalla",
+    "Open the storybook": "Abre el cuento", "Open the gift box": "Abre el cofre"
+  }
+};
+
 /* ╔══════════════════════════════════════════════════════════════╗
    ║   ENGINE                                                     ║
    ╚══════════════════════════════════════════════════════════════╝ */
 
 (function () {
   "use strict";
+
+  /* ── 言葉（WORDS） ── speak(場所, 英語) で、いまの言葉で書く。attr があれば、その属性に書く。言葉の札が押されたら、全部書きなおす */
+  const spoken = [];
+  let lang = window.AdLang ? AdLang.get() : "en";
+  function write(s) {
+    const t = (WORDS[lang] || {})[s.words] || s.words;
+    if (s.attr) s.el.setAttribute(s.attr, t);
+    else s.el.textContent = t;
+  }
+  function speak(el, words, attr) {
+    const s = { el: el, words: words, attr: attr };
+    spoken.push(s);
+    write(s);
+  }
+  function setLang(k) {
+    lang = k;
+    document.documentElement.lang = k;
+    if (k === "ja" && !setLang.ja) {
+      setLang.ja = true;
+      AdLang.font("M PLUS Rounded 1c", 700, Object.values(WORDS.ja).join(""));
+    }
+    spoken.forEach(write);
+  }
+  setLang(lang);
+  speak(document.querySelector("title"), document.title);
 
   const stage    = document.getElementById("houseStage");
 
@@ -2474,7 +2582,7 @@ const SOCIAL = [
       + (spot.type === "door" ? " is-door" : "")
       + (spot.type === "gift" ? " is-gift" : "");
     a.href = spot.href;
-    a.setAttribute("aria-label", spot.aria || spot.label || spot.name);
+    speak(a, spot.aria || spot.label || spot.name, "aria-label");
     setLinkTarget(a, spot.href);
 
     a.style.top    = spot.top    + "%";
@@ -2485,7 +2593,7 @@ const SOCIAL = [
     if (spot.label !== "") {
       const tag = document.createElement("span");
       tag.className = "hotspot-label";
-      tag.textContent = spot.label || spot.name;
+      speak(tag, spot.label || spot.name);
       a.appendChild(tag);
     }
 
@@ -2708,14 +2816,14 @@ const SOCIAL = [
       row.forEach(function (item) {
         const a = document.createElement("a");
         a.href = item.href;
-        a.setAttribute("aria-label", item.aria || item.label);
+        speak(a, item.aria || item.label, "aria-label");
         setLinkTarget(a, item.href);
         if (item.feature) {
           /* Aboutボタン：金のmenu-feature（Fableの遺産）。
              2026-07 一時③木札化→実機判定で金に復帰。木札案は後日再検討。
              tag-aboutのCSSは再検討用に温存 */
           a.className = "menu-btn menu-feature";
-          a.textContent = item.label;
+          speak(a.appendChild(document.createTextNode("")), item.label);
           addAboutSparks(a);
         } else {
           /* 木札ボタン：札=img（decoding=sync＝木目と文字を同フレーム描画）、文字=HTML上載せ */
@@ -2730,7 +2838,7 @@ const SOCIAL = [
           img.decoding = "sync";
           const lbl = document.createElement("span");
           lbl.className = "tag-label";
-          lbl.textContent = item.label;
+          speak(lbl, item.label);
           a.appendChild(img);
           a.appendChild(lbl);
           if (TAG_SPARKS[item.label]) addTagSparks(a, item.label);
@@ -2750,7 +2858,6 @@ const SOCIAL = [
   function giftBubble() {   /* 呼ぶのはいちばん下。家の絵のリンクを置いたあと */
     const box = document.querySelector(".hotspot.is-gift");
     if (!box) return;
-    const WORDS = "Open me!";
     /* 宝石 [x, y, 大きさ, 色, 傾き]。吹き出しのふちに沿って、字にはかからないように */
     const GEMS = [ [22, 22, 1.02, "ruby", -24], [62, 14, .66, "aqua", 6], [104, 12, .92, "amber", 0], [146, 14, .66, "green", -6], [181, 25, .98, "aqua", 26],
                    [185, 61, .7, "ruby", 40], [152, 75, .86, "green", 14], [114, 78, .62, "amber", -8], [18, 62, .74, "amber", -32] ];
@@ -2769,11 +2876,12 @@ const SOCIAL = [
         '<defs><linearGradient id="gbPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#f8e6b8"/></linearGradient></defs>' +
         '<path d="' + SHAPE + '" transform="translate(1 4)" fill="#1c1206" stroke="#1c1206" stroke-width="5" opacity=".34"/>' +
         '<path d="' + SHAPE + '" fill="url(#gbPaper)" stroke="#7a4517" stroke-width="4" stroke-linejoin="round"/>' +
-        '<text x="100" y="56" text-anchor="middle">' + WORDS + '</text>' + GEMS.map(gem).join("") +
+        '<text x="100" y="56" text-anchor="middle"></text>' + GEMS.map(gem).join("") +
         '<g class="tw on">' + sparkArt([[13, 11, 15, "cream", -6], [117, 4, 10, "aqua", 0], [194, 48, 12, "cream", 8], [139, 84, 9, "orange", 0]], "giftA", 1.4) + '</g>' +
         '<g class="tw">' + sparkArt([[80, 4, 10, "cream", 0], [191, 13, 15, "cream", 8], [6, 50, 10, "aqua", 0], [168, 86, 11, "cream", -8]], "giftB", 1.4) + '</g>' +
       '</svg>');
     const bubble = box.querySelector(".gift-bubble"), sets = bubble.querySelectorAll(".tw");
+    speak(bubble.querySelector("text"), "Open me!");
     if (reducedMotion || !("IntersectionObserver" in window)) { sets.forEach(function (g) { g.classList.add("on"); }); return; }
     let n = 0, onScreen = false, timer = 0, scrolledAt = 0;
     function step() {
@@ -2820,6 +2928,12 @@ const SOCIAL = [
       setLinkTarget(a, s.href);
       holder.appendChild(a);
     });
+    if (window.AdLang) {
+      const box = document.createElement("div");
+      box.className = "lang-tags";
+      AdLang.buttons(box, setLang);
+      holder.appendChild(box);
+    }
   }
   buildSocial();
 
