@@ -241,6 +241,20 @@ body{
 .row.sel .cur{ visibility: visible; }
 .row.sel .name{ color: #ffe14a; }
 
+/* ---------- a small controller: this game can be played with one. Point at it (or tap it) and it says so ---------- */
+.row .gp{ grid-area: gp; position: relative; align-self: start; justify-self: end; line-height: 0; }
+.row .gp::before{ content: ""; position: absolute; inset: -9px -8px; }   /* a finger needs more room than the picture */
+.gp .dots{ --dot: var(--gp-dot, 2px); }
+.gp .tip{
+  position: absolute; right: -6px; top: calc(100% + 9px); z-index: 6; width: max-content; max-width: 76vw; padding: 10px 12px;
+  color: #fff; background: #1c1650; border: 3px solid #fff; box-shadow: 0 0 0 3px #000;
+  font-size: 10px; line-height: 1.8; text-align: left; white-space: pre-line; pointer-events: none; visibility: hidden;
+}
+.gp.open .tip{ visibility: visible; }
+@media (hover: hover){ .gp:hover .tip{ visibility: visible; } }
+html[lang="ja"] .gp .tip{ font-size: 15px; line-height: 1.5; }
+@media (min-width: 561px){ .row.has-gp{ grid-template-areas: "cur ico name tag" "cur ico hint gp"; } .row.has-gp .tag{ align-self: end; justify-self: end; } }
+
 /* ---------- the stamp card: a paper ticket on top of the menu, and a seal on every finished game ---------- */
 .menu .card + li{ border-top: 0; }
 .tick{
@@ -386,6 +400,10 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     row-gap: 6px;
   }
   .row .hint{ align-self: center; }
+  .row.has-gp{ grid-template-columns: 14px auto auto 1fr; grid-template-areas: "cur ico name name" "cur ico hint hint" "cur ico tag gp"; }
+  .row.has-gp .tag{ align-self: center; }
+  .row .gp{ align-self: center; justify-self: start; }
+  .gp .tip{ right: auto; left: 50%; transform: translateX(-50%); }
   .row .tag{ align-self: start; justify-self: start; }
   .hud{ font-size: 9px; }
 }
@@ -433,6 +451,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
   /* ============================================================
      GAMES — the menu. Give a game an href when its page exists;
      until then it says SOON. Set isNew:true to show NEW!.
+     pad:true = it can be played with a game controller (pad.js).
      name and hint: [English, Japanese, Spanish]. Only English is fine, too: "FRIEND POP".
      Japanese: never word for word, and not all in hiragana (it is not for kindergarten); the last two are what they say in
      the novel (chapter 5). Spanish: small letters, because
@@ -444,7 +463,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     { name: "FRIEND POP",
       hint: ["match 3 friends to pop", "同じ顔を３つそろえて消す", "junta 3 amigos iguales"], href: "friend-pop.html", icon: "pop", isNew: true },
     { name: ["LUMO VS. THE UPDATE", "ルモ対アップデート", "Lumo vs. la Actualización"],
-      hint: ["shine on the dark words", "暗い言葉を、光で照らせ", "ilumina las palabras oscuras"], href: "lumo-update.html", icon: "lumo", isNew: true },
+      hint: ["shine on the dark words", "暗い言葉を、光で照らせ", "ilumina las palabras oscuras"], href: "lumo-update.html", icon: "lumo", isNew: true, pad: true },
     { name: ["WHAT THE RIVER BROUGHT", "川が運んできたもの", "Lo que trajo el río"],
       hint: ["a slightly scary story", "少しだけ怖い話", "un cuento algo inquietante"], href: "river.html", icon: "child", isNew: true },
     { name: ["LUMO'S BUTTONS", "ルモのボタン", "Los botones de Lumo"],
@@ -470,6 +489,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     toast: ["COMING SOON!", "もうすぐ公開！", "¡MUY PRONTO!"],
     card:  ["STAMP CARD", "スタンプカード", "SELLOS"],
     stamp: ["NEW STAMP!", "新しいスタンプ！", "¡UN SELLO!"],
+    pad:   ["CONTROLLER OK!\nPLUG IT IN AND\nPRESS ANY BUTTON", "コントローラー対応\nつないで、ボタンを押すだけ", "¡Funciona con mando!\nConéctalo y pulsa\ncualquier botón"],
     door:  ["DOOR OPEN!", "扉が開いた！", "¡SE ABRE!"]
   };
   var LANGS = ["en", "ja", "es"], lang = 0, said = [];
@@ -824,6 +844,27 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
     });
   }, 80);
 
+  /* ---------- the small controller ---------- */
+  var GAMEPAD = { pal: { l: "#f3f0ff", w: "#c3c6ee", s: "#8086c4", d: "#2a2456", y: "#ffd21f", r: "#ff4d4d", g: "#2fbf50", b: "#2f8fff" }, rows: [
+    "...sss.....sss...", ".llllllllllllll..", "lllllllllllllllll", "lwwdwwwwwwwwwyyww", "lwdddwwdwdwwbwwrw", "wwwdwwwwwwwwwggws",
+    "wwwwwwwwwwwwwwwws", "wwwwwsssssssswwws", "wwwws.......swwws", "wwss.........swss", ".ss...........ss."] };
+  var opened = null;
+  function closeTip() { if (opened) opened.classList.remove("open"); opened = null; }
+  function gamepad() {
+    var el = document.createElement("span"), tip = document.createElement("span"), time = 0;
+    el.className = "gp"; tip.className = "tip";
+    el.appendChild(dots(GAMEPAD, "")); el.appendChild(tip);
+    label(tip, L.pad);
+    el.addEventListener("click", function (e) {              /* a finger has no pointer to hold over it: the first tap explains. A mouse goes on into the game */
+      if (window.matchMedia("(hover: hover)").matches) return;
+      e.preventDefault(); e.stopPropagation(); clearTimeout(time);
+      if (opened === el) { closeTip(); return; }
+      closeTip(); opened = el; el.classList.add("open"); time = setTimeout(closeTip, 4000);
+    });
+    return el;
+  }
+  document.addEventListener("pointerdown", function (e) { if (opened && !opened.contains(e.target)) closeTip(); });
+
   /* ---------- menu ---------- */
   var menu = document.getElementById("menu");
   var rowsEls = [];
@@ -872,6 +913,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
   function sizeIcons() {        /* one dot = a whole number of screen pixels, close to 2px, so that no face gets squeezed */
     var dpr = window.devicePixelRatio || 1;
     menu.style.setProperty("--ico-dot", Math.max(1, Math.round(2 * dpr)) / dpr + "px");
+    menu.style.setProperty("--gp-dot", Math.max(1, Math.round((window.innerWidth < 561 ? 1.5 : 2) * dpr)) / dpr + "px");
   }
   sizeIcons();
   window.addEventListener("resize", sizeIcons);
@@ -888,6 +930,7 @@ html[lang="es"] .row .name, html[lang="es"] .row .hint{ text-wrap: balance; }
       '<span class="tag' + (game.href ? " play" : "") + '"></span>';
     var ico = icon(ICONS[game.icon]);
     a.insertBefore(ico, a.querySelector(".name"));
+    if (game.pad) { a.className = "row has-gp"; a.appendChild(gamepad()); }
     icons.push({ el: ico, play: ICONS[game.icon].play });
     label(a.querySelector(".name"), game.name);
     label(a.querySelector(".hint"), game.hint);
