@@ -1499,6 +1499,10 @@ body{
   left: 0;
   right: 0;
   bottom: 87.5%;
+  /* この書体は字の上下に見えない余白が長く、上の金札に重なって合成レイヤーが1枚増える。字のまわり6pxで切る */
+  padding: 6px 0;
+  margin-bottom: -6px;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   gap: 0.03em;
@@ -1524,9 +1528,10 @@ body{
 .game-word i:nth-child(4){ color: #ffb45e; transform: translateY(-0.06em) rotate(5deg); }
 .game-word i:nth-child(5){ color: #7ed6d0; transform: rotate(-5deg); }
 .game-word i:nth-child(6){ color: #ffe9b0; transform: translateY(0.03em)  rotate(9deg); }
-/* スマホとタブレット（横向きも）は段の間がせまいので、文字のぶんだけ上をあける */
+/* スマホとタブレット（横向きも）は段の間がせまいので、文字のぶんだけ上をあける。
+   すぐ上の金札は独立レイヤーで、きらめきが下へ24pxはみ出している。そこに文字が重なると合成レイヤーが増えるので、その下まであける */
 @media (max-width: 900px), (hover: none) and (pointer: coarse){
-  .menu-row.has-games{ padding-top: 8px; }
+  .menu-row.has-games{ padding-top: 26px; }
 }
 
 .page-footer{
@@ -2247,6 +2252,10 @@ const MENU = [
   [ { label: "About Alex & Daisy", href: "about.html",
       aria: "About Alex and Daisy", feature: true } ],
 
+  /* ゲームがホームページの本丸なので、Aboutのすぐ下（2026-12-25 ナコロン） */
+  [ { label: "Fun Room", href: "fun.html",
+      aria: "Play games in the Fun Room", games: true } ],
+
   [ { label: "Alex",  href: "alex.html",  aria: "Visit Alex's room"  },
     { label: "Daisy", href: "daisy.html", aria: "Visit Daisy's room" },
     { label: "Giga",  href: "giga.html",  aria: "Visit Giga's room"  } ],
@@ -2260,10 +2269,7 @@ const MENU = [
   [ { label: "Videos", href: "videos.html",
       aria: "Watch the videos" },
     { label: "Gift", href: "gift.html",
-      aria: "Open the gift box" } ],
-
-  [ { label: "Fun Room", href: "fun.html",
-      aria: "Play games in the Fun Room", games: true } ]
+      aria: "Open the gift box" } ]
 ];
 
 const SOCIAL = [
