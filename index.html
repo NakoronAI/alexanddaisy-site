@@ -1533,6 +1533,13 @@ body{
 @media (max-width: 900px), (hover: none) and (pointer: coarse){
   .menu-row.has-games{ padding-top: 26px; }
 }
+/* PCは、段の間をゆったり（2026-12-25 ナコロン「ピチピチにくっつきすぎ」）。
+   Downloads・Videos・Storybook を1段にまとめて空いた120pxを、すき間に回した。ページの長さは前と同じ */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine){
+  .menu-row{ margin-bottom: 62px; }
+  .menu-row:first-child{ margin-bottom: 40px; }
+  .menu-row.has-games{ padding-top: 34px; }
+}
 
 .page-footer{
   margin-top: 108px;
@@ -1977,7 +1984,8 @@ body{
     --water-line: 125px;
   }
   .visit-rooms h2{ margin-bottom: 42px; top: -18px; }
-  .menu-row{ margin-bottom: 28px; }
+  .menu-row{ margin-bottom: 46px; }
+  .menu-row.has-games{ padding-top: 44px; }
   .menu-social{ margin-top: 40px; padding-top: 44px; }
   .page-footer{ margin-top: 96px; }
 }
@@ -2263,13 +2271,13 @@ const MENU = [
   [ { label: "Mr. T", href: "mr-t.html", aria: "Visit Mr. T's room" },
     { label: "Lumo",  href: "lumo.html", aria: "Visit Lumo's room"  } ],
 
+  /* 宝箱（gift.html）への入口は、家の絵の中のギフト箱だけ。ここには絵本を置く（2026-12-25 ナコロン） */
   [ { label: "Downloads", href: "#downloads",
-      aria: "Download posters and wallpapers" } ],
-
-  [ { label: "Videos", href: "videos.html",
+      aria: "Download posters and wallpapers" },
+    { label: "Videos", href: "videos.html",
       aria: "Watch the videos" },
-    { label: "Gift", href: "gift.html",
-      aria: "Open the gift box" } ]
+    { label: "Storybook", href: "storybook.html",
+      aria: "Open the storybook" } ]
 ];
 
 const SOCIAL = [
@@ -2541,7 +2549,7 @@ const SOCIAL = [
     "Giga":      [ [311, 25, 16, "orange", 8], [296, -8, 9, "cream", 0] ],
     "Lumo":      [ [306, 117, 32, "cream", 8], [258, 139, 13, "aqua", -4], [331, 72, 10, "orange", 0] ],
     "Downloads": [ [12, 14, 20, "aqua", -6] ],
-    "Gift":      [ [308, 13, 25, "amber", 6], [331, 56, 11, "aqua", 0] ]
+    "Storybook": [ [308, 13, 25, "amber", 6], [331, 56, 11, "aqua", 0] ]
   };
   /* 色は [中心寄り, 外側]。見出しや電球と同じ4色の家族 */
   const SPARK_TONES = {
